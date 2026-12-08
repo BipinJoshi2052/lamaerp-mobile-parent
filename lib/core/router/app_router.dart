@@ -7,9 +7,7 @@ import '../../features/auth/application/auth_controller.dart';
 import '../../features/auth/application/auth_state.dart';
 import '../../features/auth/presentation/onboarding_screen.dart';
 import '../../features/auth/presentation/sign_in_screen.dart';
-import '../../features/auth/presentation/sign_in_password_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
-import '../../features/auth/presentation/verify_email_code_screen.dart';
 import '../../features/home/presentation/home_shell.dart';
 import '../../features/attendance/attendance_screen.dart';
 import '../../features/homework/homework_list_screen.dart';
@@ -32,29 +30,26 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       final loc = state.matchedLocation;
       final onSplash = loc == '/splash';
       final onOnboarding = loc == '/onboarding';
-      final onTenant = loc == '/sign-in';
-      final onAuthFlow = loc.startsWith('/sign-in') || loc == '/verify-email-code';
+      final onSignIn = loc == '/sign-in';
 
       if (status == AuthStatus.checking) {
         return onSplash ? null : '/splash';
       }
       if (status == AuthStatus.needsTenant) {
-        if (onOnboarding || onTenant) return null;
+        if (onOnboarding || onSignIn) return null;
         return OnboardingFlag.seen ? '/sign-in' : '/onboarding';
       }
       if (status == AuthStatus.needsSignIn) {
-        return onAuthFlow ? null : '/sign-in';
+        return onSignIn ? null : '/sign-in';
       }
       // authenticated
-      if (onSplash || onOnboarding || onAuthFlow) return '/home';
+      if (onSplash || onOnboarding || onSignIn) return '/home';
       return null;
     },
     routes: [
       GoRoute(path: '/splash', builder: (c, s) => const SplashScreen()),
       GoRoute(path: '/onboarding', builder: (c, s) => const OnboardingScreen()),
       GoRoute(path: '/sign-in', builder: (c, s) => const SignInScreen()),
-      GoRoute(path: '/sign-in/password', builder: (c, s) => const SignInPasswordScreen()),
-      GoRoute(path: '/verify-email-code', builder: (c, s) => VerifyEmailCodeScreen(email: s.extra as String? ?? '')),
       GoRoute(path: '/home', builder: (c, s) => const HomeShell()),
       GoRoute(
         path: '/attendance/:studentUserId',

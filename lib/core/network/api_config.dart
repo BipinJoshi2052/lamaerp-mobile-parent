@@ -26,4 +26,10 @@ class ApiConfig {
   static const clientTypeHeader = 'X-Client-Type';
   static const clientTypeValue = 'mobile';
   static const tenantHeader = 'X-Tenant-Id';
+
+  /// Endpoints like tenant/resolve return file URLs (logos, attachments) as a path relative to
+  /// the gateway (e.g. "/api/files/blob/public/..."), not a full URL — Image.network and friends
+  /// need an absolute one. Already-absolute values (a CDN URL, say) pass through untouched.
+  static String resolveUrl(String urlOrPath) =>
+      urlOrPath.startsWith('http://') || urlOrPath.startsWith('https://') ? urlOrPath : '$baseUrl$urlOrPath';
 }
