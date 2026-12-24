@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../l10n/l10n.dart';
 
 /// Page 1 of the design — shown only while AuthController.checkSession() is resolving
 /// (AuthStatus.checking). The router redirects away the instant that finishes, so this never
@@ -26,7 +27,7 @@ class SplashScreen extends StatelessWidget {
               const Text('Lama School',
                   style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800)),
               const SizedBox(height: 8),
-              Text('For students, parents and teachers',
+              Text(context.l10n.splashTagline,
                   style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 15)),
               const Spacer(flex: 4),
               const SizedBox(
@@ -35,7 +36,7 @@ class SplashScreen extends StatelessWidget {
                 child: CircularProgressIndicator(strokeWidth: 2.5, valueColor: AlwaysStoppedAnimation(AppColors.accent)),
               ),
               const SizedBox(height: 40),
-              Text('Software Shark Tech · Made in Nepal',
+              Text(context.l10n.splashCredit,
                   style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 12)),
               const SizedBox(height: 24),
             ],

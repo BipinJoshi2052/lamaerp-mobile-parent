@@ -1,4 +1,5 @@
-/// GET /api/sis/guardians/me/students' response shape (GuardianStudentDto).
+/// The student whose data is on screen: one of a guardian's children
+/// (GET /api/sis/guardians/me/students), or the signed-in student themselves ([fromSelf]).
 class GuardianStudent {
   final String studentId;
   final String studentUserId;
@@ -9,6 +10,7 @@ class GuardianStudent {
   final String? sectionName;
   final String? relation;
   final bool isPrimaryContact;
+  final String? photoUrl;
 
   GuardianStudent({
     required this.studentId,
@@ -20,18 +22,34 @@ class GuardianStudent {
     required this.sectionName,
     required this.relation,
     required this.isPrimaryContact,
+    required this.photoUrl,
   });
 
   factory GuardianStudent.fromJson(Map json) => GuardianStudent(
-        studentId: json['StudentId'] as String,
-        studentUserId: json['StudentUserId'] as String,
-        studentName: json['StudentName'] as String? ?? '',
-        classId: json['ClassId'] as String? ?? '',
-        className: json['ClassName'] as String?,
-        sectionId: json['SectionId'] as String? ?? '',
-        sectionName: json['SectionName'] as String?,
-        relation: json['Relation'] as String?,
-        isPrimaryContact: json['IsPrimaryContact'] as bool? ?? false,
+        studentId: json['studentId'] as String,
+        studentUserId: json['studentUserId'] as String,
+        studentName: json['studentName'] as String? ?? '',
+        classId: json['classId'] as String? ?? '',
+        className: json['className'] as String?,
+        sectionId: json['sectionId'] as String? ?? '',
+        sectionName: json['sectionName'] as String?,
+        relation: json['relation'] as String?,
+        isPrimaryContact: json['isPrimaryContact'] as bool? ?? false,
+        photoUrl: (json['thumbUrl'] ?? json['photoUrl']) as String?,
+      );
+
+  /// GET /api/sis/students/me's response shape (StudentDto).
+  factory GuardianStudent.fromSelf(Map json) => GuardianStudent(
+        studentId: json['id'] as String,
+        studentUserId: json['userId'] as String,
+        studentName: json['name'] as String? ?? '',
+        classId: json['classId'] as String? ?? '',
+        className: json['className'] as String?,
+        sectionId: json['sectionId'] as String? ?? '',
+        sectionName: json['sectionName'] as String?,
+        relation: null,
+        isPrimaryContact: false,
+        photoUrl: (json['thumbUrl'] ?? json['photoUrl']) as String?,
       );
 
   String get classSection => [className, sectionName].where((e) => e != null && e.isNotEmpty).join(' ');

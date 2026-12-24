@@ -1,0 +1,8 @@
+# Translations live in lib/l10n/app_<language>.arb. app_en.arb is the template: add a key there
+# first, then in every other language. `flutter pub get` or `flutter run` regenerates the Dart
+# code in lib/l10n/generated; never edit that by hand.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-dir: lib/l10n/generated
+nullable-getter: false

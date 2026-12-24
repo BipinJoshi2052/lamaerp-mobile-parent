@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/dates/app_dates.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../l10n/l10n.dart';
 import '../application/home_providers.dart';
+import 'person_avatar.dart';
 
 Future<void> showSwitchChildSheet(BuildContext context, WidgetRef ref) {
   return showModalBottomSheet(
@@ -17,7 +20,9 @@ class _SwitchChildSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final childrenAsync = ref.watch(myChildrenProvider);
-    final selected = ref.watch(selectedChildProvider);
+    final selected = ref.watch(currentChildProvider);
+    final showAll = ref.watch(showAllChildrenProvider);
+    final l10n = context.l10n;
 
     return SafeArea(
       child: Padding(
@@ -30,44 +35,52 @@ class _SwitchChildSheet extends ConsumerWidget {
               child: Container(width: 40, height: 4, margin: const EdgeInsets.only(bottom: 16),
                   decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(2))),
             ),
-            const Text('Switch child', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+            Text(l10n.switchChild, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
             const SizedBox(height: 16),
             childrenAsync.when(
               data: (children) => Column(
-                children: children.map((c) {
-                  final isSelected = c.studentUserId == selected?.studentUserId;
+                children: [
+                  if (children.length > 1)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const CircleAvatar(
+                        backgroundColor: AppColors.navyBase,
+                        child: Icon(Icons.groups, color: Colors.white),
+                      ),
+                      title: Text(l10n.allChildren, style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text(l10n.childrenCount(ref.watch(appDatesProvider).digits(children.length))),
+                      trailing: showAll ? const Icon(Icons.check_circle, color: AppColors.navyBase) : null,
+                      onTap: () {
+                        ref.read(showAllChildrenProvider.notifier).state = true;
+                        Navigator.of(context).pop();
+                      },
+                    ),
+                  ...children.map((c) {
+                  final isSelected = !showAll && c.studentUserId == selected?.studentUserId;
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: CircleAvatar(
-                      backgroundColor: AppColors.tileAmber,
-                      child: Text(_initials(c.studentName), style: const TextStyle(color: AppColors.navyBase, fontWeight: FontWeight.w800)),
-                    ),
+                    leading: PersonAvatar(name: c.studentName, photoUrl: c.photoUrl),
                     title: Text(c.studentName, style: const TextStyle(fontWeight: FontWeight.w700)),
                     subtitle: Text(c.classSection.isEmpty ? (c.relation ?? '') : c.classSection),
                     trailing: isSelected ? const Icon(Icons.check_circle, color: AppColors.navyBase) : null,
                     onTap: () {
                       ref.read(selectedChildProvider.notifier).state = c;
+                      ref.read(showAllChildrenProvider.notifier).state = false;
                       Navigator.of(context).pop();
                     },
                   );
-                }).toList(),
+                }),
+                ],
               ),
               loading: () => const Padding(padding: EdgeInsets.symmetric(vertical: 24), child: Center(child: CircularProgressIndicator())),
-              error: (e, st) => const Padding(
-                padding: EdgeInsets.symmetric(vertical: 16),
-                child: Text('Could not load your children. Pull to refresh on Home.', style: TextStyle(color: AppColors.danger)),
+              error: (e, st) => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Text(l10n.loadChildrenFailed, style: const TextStyle(color: AppColors.danger)),
               ),
             ),
           ],
         ),
       ),
     );
-  }
-
-  String _initials(String name) {
-    final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
-    if (parts.isEmpty) return '?';
-    if (parts.length == 1) return parts[0].substring(0, 1).toUpperCase();
-    return (parts[0].substring(0, 1) + parts[1].substring(0, 1)).toUpperCase();
   }
 }

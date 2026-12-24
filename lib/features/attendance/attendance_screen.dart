@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
+import '../../core/dates/app_dates.dart';
 import '../../core/network/providers.dart';
 import '../../core/theme/app_colors.dart';
+import '../../l10n/l10n.dart';
+import '../../core/widgets/error_retry.dart';
+import '../home/application/home_providers.dart';
 
 class AttendanceDay {
   final DateTime date;
@@ -11,9 +14,9 @@ class AttendanceDay {
   final String? remarks;
   AttendanceDay({required this.date, required this.status, required this.remarks});
   factory AttendanceDay.fromJson(Map json) => AttendanceDay(
-        date: DateTime.parse(json['Date'] as String),
-        status: json['Status'] as int,
-        remarks: json['Remarks'] as String?,
+        date: DateTime.parse(json['date'] as String),
+        status: json['status'] as int,
+        remarks: json['remarks'] as String?,
       );
 }
 
@@ -30,25 +33,25 @@ class MonthlyAttendance {
     required this.presentPercentage,
   });
   factory MonthlyAttendance.fromJson(Map json) => MonthlyAttendance(
-        records: (json['Records'] as List).map((e) => AttendanceDay.fromJson(e as Map)).toList(),
-        presentDays: json['PresentDays'] as int? ?? 0,
-        absentDays: json['AbsentDays'] as int? ?? 0,
-        lateDays: json['LateDays'] as int? ?? 0,
-        totalDays: json['TotalDays'] as int? ?? 0,
-        presentPercentage: (json['PresentPercentage'] as num?)?.toDouble() ?? 0,
+        records: (json['records'] as List).map((e) => AttendanceDay.fromJson(e as Map)).toList(),
+        presentDays: json['presentDays'] as int? ?? 0,
+        absentDays: json['absentDays'] as int? ?? 0,
+        lateDays: json['lateDays'] as int? ?? 0,
+        totalDays: json['totalDays'] as int? ?? 0,
+        presentPercentage: (json['presentPercentage'] as num?)?.toDouble() ?? 0,
       );
 }
 
 final _monthProvider = StateProvider<DateTime>((ref) => DateTime(DateTime.now().year, DateTime.now().month));
 
-final _attendanceProvider = FutureProvider.autoDispose.family<MonthlyAttendance?, ({String studentUserId, DateTime month})>((ref, args) async {
+final _attendanceProvider = FutureProvider.autoDispose.family<MonthlyAttendance, ({String studentUserId, DateTime month})>((ref, args) async {
   final api = ref.watch(apiClientProvider);
   final result = await api.get(
-    '/api/attendance/student/${args.studentUserId}',
+    ref.watch(isStudentProvider) ? '/api/attendance/me' : '/api/attendance/student/${args.studentUserId}',
     query: {'year': args.month.year, 'month': args.month.month},
     fromData: (d) => MonthlyAttendance.fromJson(d as Map),
   );
-  return result.data;
+  return result.dataOrThrow;
 });
 
 class AttendanceScreen extends ConsumerWidget {
@@ -58,76 +61,171 @@ class AttendanceScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final month = ref.watch(_monthProvider);
+
+    if (studentUserId == allChildrenRouteSegment) {
+      final childrenAsync = ref.watch(myChildrenProvider);
+      return Scaffold(
+        appBar: AppBar(title: Text(context.l10n.attendance)),
+        body: childrenAsync.when(
+          data: (children) {
+            if (children.isEmpty) {
+              return Center(child: Text(context.l10n.noChildrenLinked, style: const TextStyle(color: AppColors.textSecondary)));
+            }
+            return RefreshIndicator(
+              onRefresh: () async {
+                for (final c in children) {
+                  ref.invalidate(_attendanceProvider((studentUserId: c.studentUserId, month: month)));
+                }
+              },
+              child: ListView(
+                padding: const EdgeInsets.all(20),
+                children: [
+                  _MonthSelector(month: month),
+                  const SizedBox(height: 20),
+                  for (final c in children) ...[
+                    Text(c.studentName, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                    const SizedBox(height: 10),
+                    _ChildAttendanceBody(studentUserId: c.studentUserId, month: month),
+                    const SizedBox(height: 24),
+                  ],
+                ],
+              ),
+            );
+          },
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, st) => ErrorRetry(title: context.l10n.loadChildrenFailed, error: e, onRetry: () => ref.invalidate(myChildrenProvider)),
+        ),
+      );
+    }
+
     final async = ref.watch(_attendanceProvider((studentUserId: studentUserId, month: month)));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Attendance')),
+      appBar: AppBar(title: Text(context.l10n.attendance)),
       body: async.when(
         data: (data) {
-          if (data == null) return const Center(child: Text('Could not load attendance.'));
           return RefreshIndicator(
             onRefresh: () async => ref.invalidate(_attendanceProvider((studentUserId: studentUserId, month: month))),
             child: ListView(
               padding: const EdgeInsets.all(20),
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: _StatCard(
-                        color: AppColors.successBg, fg: AppColors.success,
-                        title: 'Present', value: '${data.presentPercentage.toStringAsFixed(0)}%',
-                        subtitle: '${data.presentDays} of ${data.totalDays} days',
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _StatCard(
-                        color: AppColors.dangerBg, fg: AppColors.danger,
-                        title: 'Absent', value: '${data.absentDays}',
-                        subtitle: '${data.lateDays} late',
-                      ),
-                    ),
-                  ],
-                ),
+                _MonthSelector(month: month),
                 const SizedBox(height: 20),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    IconButton(onPressed: () => ref.read(_monthProvider.notifier).state = DateTime(month.year, month.month - 1),
-                        icon: const Icon(Icons.chevron_left)),
-                    Text(DateFormat.yMMMM().format(month), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-                    IconButton(onPressed: () => ref.read(_monthProvider.notifier).state = DateTime(month.year, month.month + 1),
-                        icon: const Icon(Icons.chevron_right)),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                if (data.records.isEmpty)
-                  const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('No attendance recorded this month.', style: TextStyle(color: AppColors.textSecondary))))
-                else
-                  Card(
-                    child: Column(
-                      children: data.records.map((r) {
-                        final (label, color, icon) = switch (r.status) {
-                          1 => ('Present', AppColors.success, Icons.check_circle),
-                          2 => ('Late', AppColors.warning, Icons.schedule),
-                          _ => ('Absent', AppColors.danger, Icons.cancel),
-                        };
-                        return ListTile(
-                          leading: Icon(icon, color: color),
-                          title: Text(DateFormat.yMMMd().format(r.date)),
-                          subtitle: r.remarks != null && r.remarks!.isNotEmpty ? Text(r.remarks!) : null,
-                          trailing: Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w700)),
-                        );
-                      }).toList(),
-                    ),
-                  ),
+                _AttendanceContent(data: data),
               ],
             ),
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, st) => const Center(child: Text('Could not load attendance.', style: TextStyle(color: AppColors.danger))),
+        error: (e, st) => ErrorRetry(
+          title: context.l10n.loadAttendanceFailed,
+          error: e,
+          onRetry: () => ref.invalidate(_attendanceProvider((studentUserId: studentUserId, month: month))),
+        ),
       ),
+    );
+  }
+}
+
+/// One child's attendance for the shared month selected in "All children" mode — no month
+/// selector of its own, no RefreshIndicator of its own (the parent list handles both).
+class _ChildAttendanceBody extends ConsumerWidget {
+  final String studentUserId;
+  final DateTime month;
+  const _ChildAttendanceBody({required this.studentUserId, required this.month});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(_attendanceProvider((studentUserId: studentUserId, month: month)));
+    return async.when(
+      data: (data) => _AttendanceContent(data: data),
+      loading: () => const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Center(child: CircularProgressIndicator())),
+      error: (e, st) => ErrorRetry(
+        title: context.l10n.loadAttendanceFailed,
+        error: e,
+        onRetry: () => ref.invalidate(_attendanceProvider((studentUserId: studentUserId, month: month))),
+      ),
+    );
+  }
+}
+
+class _MonthSelector extends ConsumerWidget {
+  final DateTime month;
+  const _MonthSelector({required this.month});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dates = ref.watch(appDatesProvider);
+    final bsMonths = dates.bsMonthsIn(month);
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        IconButton(onPressed: () => ref.read(_monthProvider.notifier).state = DateTime(month.year, month.month - 1),
+            icon: const Icon(Icons.chevron_left)),
+        Column(
+          children: [
+            Text(dates.adMonth(month), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+            if (bsMonths != null) Text(bsMonths, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+          ],
+        ),
+        IconButton(onPressed: () => ref.read(_monthProvider.notifier).state = DateTime(month.year, month.month + 1),
+            icon: const Icon(Icons.chevron_right)),
+      ],
+    );
+  }
+}
+
+class _AttendanceContent extends ConsumerWidget {
+  final MonthlyAttendance data;
+  const _AttendanceContent({required this.data});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dates = ref.watch(appDatesProvider);
+    final l10n = context.l10n;
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: _StatCard(
+                color: AppColors.successBg, fg: AppColors.success,
+                title: l10n.present, value: dates.digits('${data.presentPercentage.toStringAsFixed(0)}%'),
+                subtitle: l10n.presentOfDays(dates.digits(data.presentDays), dates.digits(data.totalDays)),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _StatCard(
+                color: AppColors.dangerBg, fg: AppColors.danger,
+                title: l10n.absent, value: dates.digits(data.absentDays),
+                subtitle: l10n.lateCount(dates.digits(data.lateDays)),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (data.records.isEmpty)
+          Padding(padding: const EdgeInsets.all(24), child: Center(child: Text(l10n.noAttendance, style: const TextStyle(color: AppColors.textSecondary))))
+        else
+          Card(
+            child: Column(
+              children: data.records.map((r) {
+                final (label, color, icon) = switch (r.status) {
+                  1 => (l10n.present, AppColors.success, Icons.check_circle),
+                  2 => (l10n.lateLabel, AppColors.warning, Icons.schedule),
+                  _ => (l10n.absent, AppColors.danger, Icons.cancel),
+                };
+                return ListTile(
+                  leading: Icon(icon, color: color),
+                  title: Text(dates.full(r.date)),
+                  subtitle: r.remarks != null && r.remarks!.isNotEmpty ? Text(r.remarks!) : null,
+                  trailing: Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w700)),
+                );
+              }).toList(),
+            ),
+          ),
+      ],
     );
   }
 }

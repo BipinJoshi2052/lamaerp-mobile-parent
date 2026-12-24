@@ -89,7 +89,7 @@ class _SignInPasswordScreenState extends ConsumerState<SignInPasswordScreen> {
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
-                  onPressed: () => context.push('/coming-soon/${Uri.encodeComponent('Forgot password')}'),
+                  onPressed: () => context.push('/forgot-password', extra: _emailCtrl.text.trim()),
                   child: const Text('Forgot password?'),
                 ),
               ),

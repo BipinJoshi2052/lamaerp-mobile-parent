@@ -2,6 +2,12 @@ plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    // Requires android/app/google-services.json — see FinalLamaErp's
+    // documentation/mobile-parent-app/push-notifications-setup.md.
+    // TEMP: disabled for a local test build on a machine with no google-services.json —
+    // re-enable before any real build. Firebase.initializeApp() in main.dart is already
+    // try/catch-wrapped, so the app runs fine without it, just with push notifications disabled.
+    // id("com.google.gms.google-services")
 }
 
 android {
@@ -12,6 +18,9 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // flutter_local_notifications (used by push_service.dart for local/foreground
+        // notifications) requires this on Android.
+        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -42,6 +51,10 @@ kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
 
 flutter {

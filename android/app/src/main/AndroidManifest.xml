@@ -3,10 +3,23 @@
          this permission only covers the Flutter tool's dev connection (hot reload etc.), not the
          app's own API calls. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Android 13+ runtime grant for showing notifications; requested at runtime via
+         FirebaseMessaging.instance.requestPermission() in push_service.dart. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
         android:label="Lama School"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- Backend pushes to Android are data-only (no notification block — see
+             FirebasePushSender.BuildMessage in the main repo), so these two only matter for the
+             rare message that does carry one; our own tray notifications are built explicitly
+             with channel "lama_default" in push_service.dart. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="lama_default" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@mipmap/ic_launcher" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

@@ -14,6 +14,11 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>ne</string>
+	</array>
 	<key>CFBundleName</key>
 	<string>lamaerp_mobile_parent</string>
 	<key>CFBundlePackageType</key>
@@ -49,6 +54,15 @@
 	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<!-- Lets a push reliably reach firebase_messaging's background handler (push_service.dart)
+	     when the app isn't foregrounded — also requires the "Push Notifications" and
+	     "Background Modes" capabilities enabled in Xcode (Signing & Capabilities), which isn't
+	     safely hand-editable here; see FinalLamaErp's
+	     documentation/mobile-parent-app/push-notifications-setup.md. -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>

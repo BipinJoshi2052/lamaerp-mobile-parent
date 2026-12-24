@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/dates/app_dates.dart';
 import '../../core/theme/app_colors.dart';
+import '../../l10n/l10n.dart';
 import 'homework_models.dart';
 
-class HomeworkDetailScreen extends StatelessWidget {
+class HomeworkDetailScreen extends ConsumerWidget {
   final String studentUserId;
   final String homeworkId;
   final HomeworkItem? preloaded;
@@ -11,12 +13,14 @@ class HomeworkDetailScreen extends StatelessWidget {
   const HomeworkDetailScreen({super.key, required this.studentUserId, required this.homeworkId, this.preloaded});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dates = ref.watch(appDatesProvider);
+    final l10n = context.l10n;
     final item = preloaded;
     return Scaffold(
-      appBar: AppBar(title: const Text('Homework')),
+      appBar: AppBar(title: Text(l10n.homework)),
       body: item == null
-          ? const Center(child: Text('Open this from the homework list.', style: TextStyle(color: AppColors.textSecondary)))
+          ? Center(child: Text(l10n.openFromHomeworkList, style: const TextStyle(color: AppColors.textSecondary)))
           : ListView(
               padding: const EdgeInsets.all(20),
               children: [
@@ -29,7 +33,7 @@ class HomeworkDetailScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
-                        item.isDue ? 'Due ${DateFormat.yMMMd().format(item.dueDate)}' : (item.isChecked ? 'Checked' : 'Submitted'),
+                        item.isDue ? l10n.dueOn(dates.short(item.dueDate)) : (item.isChecked ? l10n.filterChecked : l10n.filterSubmitted),
                         style: TextStyle(
                           color: item.isDue ? AppColors.warning : (item.isChecked ? AppColors.success : AppColors.info),
                           fontWeight: FontWeight.w700, fontSize: 12,
@@ -41,14 +45,14 @@ class HomeworkDetailScreen extends StatelessWidget {
                 const SizedBox(height: 14),
                 Text('${item.subjectName} · ${item.homeworkTitle}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 6),
-                Text('Due ${DateFormat.yMMMd().format(item.dueDate)}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                Text(l10n.dueOn(dates.full(item.dueDate)), style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                 if (item.description != null && item.description!.isNotEmpty) ...[
                   const SizedBox(height: 16),
                   Card(child: Padding(padding: const EdgeInsets.all(16), child: Text(item.description!, style: const TextStyle(height: 1.5)))),
                 ],
                 if (item.isChecked) ...[
                   const SizedBox(height: 20),
-                  const Text('Teacher feedback', style: TextStyle(fontWeight: FontWeight.w800)),
+                  Text(l10n.teacherFeedback, style: const TextStyle(fontWeight: FontWeight.w800)),
                   const SizedBox(height: 8),
                   Card(
                     child: Padding(
@@ -56,7 +60,7 @@ class HomeworkDetailScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if (item.grade != null) Text('Grade: ${item.grade}', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.success)),
+                          if (item.grade != null) Text(l10n.grade(item.grade!), style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.success)),
                           if (item.remarks != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(item.remarks!)),
                         ],
                       ),
@@ -65,7 +69,7 @@ class HomeworkDetailScreen extends StatelessWidget {
                 ],
                 if (item.studentComments != null && item.studentComments!.isNotEmpty) ...[
                   const SizedBox(height: 20),
-                  const Text('Note to teacher', style: TextStyle(fontWeight: FontWeight.w800)),
+                  Text(l10n.noteToTeacher, style: const TextStyle(fontWeight: FontWeight.w800)),
                   const SizedBox(height: 8),
                   Card(child: Padding(padding: const EdgeInsets.all(16), child: Text(item.studentComments!))),
                 ],

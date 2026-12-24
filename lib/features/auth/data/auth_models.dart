@@ -1,4 +1,10 @@
 /// GET /api/auth/tenant/resolve's response shape.
+///
+/// NOTE on casing: the gateway's ResponseEnvelopeMiddleware wraps every /api/* response in
+/// { success, data, message }, but `data` itself is the original endpoint's own JSON untouched —
+/// and ASP.NET Core minimal APIs serialize with System.Text.Json's Web defaults, which camelCase
+/// every property. So every key here is camelCase (`identifier`, not `Identifier`), even though
+/// the C# record/anonymous-object property is PascalCase.
 class TenantInfo {
   final String identifier;
   final String? code;
@@ -15,11 +21,11 @@ class TenantInfo {
   });
 
   factory TenantInfo.fromJson(Map json) => TenantInfo(
-        identifier: json['Identifier'] as String,
-        code: json['Code'] as String?,
-        name: json['Name'] as String? ?? '',
-        verticalName: json['VerticalName'] as String?,
-        logoUrl: json['LogoUrl'] as String?,
+        identifier: json['identifier'] as String,
+        code: json['code'] as String?,
+        name: json['name'] as String? ?? '',
+        verticalName: json['verticalName'] as String?,
+        logoUrl: json['logoUrl'] as String?,
       );
 }
 
@@ -54,21 +60,21 @@ class LoginResult {
   });
 
   factory LoginResult.fromJson(Map json) => LoginResult(
-        userId: json['UserId'] as String? ?? '',
-        name: json['Name'] as String? ?? '',
-        email: json['Email'] as String? ?? '',
-        role: json['Role'] as String? ?? '',
-        accessToken: json['AccessToken'] as String?,
-        refreshToken: json['RefreshToken'] as String?,
-        expiresAtUtc: json['ExpiresAtUtc'] != null ? DateTime.tryParse(json['ExpiresAtUtc'] as String) : null,
-        tenantIdentifier: json['TenantIdentifier'] as String?,
-        twoFactorRequired: json['TwoFactorRequired'] as bool? ?? false,
-        pendingFactor: json['PendingFactor'] as String?,
-        subscriptionExpired: json['SubscriptionExpired'] as bool? ?? false,
-        subscriptionExpiringInDays: json['SubscriptionExpiringInDays'] as int?,
+        userId: json['userId'] as String? ?? '',
+        name: json['name'] as String? ?? '',
+        email: json['email'] as String? ?? '',
+        role: json['role'] as String? ?? '',
+        accessToken: json['accessToken'] as String?,
+        refreshToken: json['refreshToken'] as String?,
+        expiresAtUtc: json['expiresAtUtc'] != null ? DateTime.tryParse(json['expiresAtUtc'] as String) : null,
+        tenantIdentifier: json['tenantIdentifier'] as String?,
+        twoFactorRequired: json['twoFactorRequired'] as bool? ?? false,
+        pendingFactor: json['pendingFactor'] as String?,
+        subscriptionExpired: json['subscriptionExpired'] as bool? ?? false,
+        subscriptionExpiringInDays: json['subscriptionExpiringInDays'] as int?,
       );
 
-  bool get hasTokens => accessToken != null && refreshToken != null;
+  bool get hasTokens => (accessToken ?? '').isNotEmpty && (refreshToken ?? '').isNotEmpty;
 }
 
 /// GET /api/auth/me's response shape — just the JWT claims, no phone/address (Account screen's
@@ -91,11 +97,22 @@ class CurrentUser {
   });
 
   factory CurrentUser.fromJson(Map json) => CurrentUser(
-        userId: json['UserId'] as String? ?? '',
-        name: json['Name'] as String? ?? '',
-        email: json['Email'] as String? ?? '',
-        role: json['Role'] as String? ?? '',
-        tenantIdentifier: json['TenantIdentifier'] as String?,
-        tenantVerticalName: json['TenantVerticalName'] as String?,
+        userId: json['userId'] as String? ?? '',
+        name: json['name'] as String? ?? '',
+        email: json['email'] as String? ?? '',
+        role: json['role'] as String? ?? '',
+        tenantIdentifier: json['tenantIdentifier'] as String?,
+        tenantVerticalName: json['tenantVerticalName'] as String?,
       );
+
+  Map<String, dynamic> toJson() => {
+        'userId': userId,
+        'name': name,
+        'email': email,
+        'role': role,
+        'tenantIdentifier': tenantIdentifier,
+        'tenantVerticalName': tenantVerticalName,
+      };
+
+  bool get isStudent => role.trim().toLowerCase() == 'student';
 }

@@ -15,4 +15,19 @@ class ApiResult<T> {
 
   factory ApiResult.failure(String error, {int? statusCode}) =>
       ApiResult._(ok: false, error: error, statusCode: statusCode);
+
+  /// For FutureProviders: throws on failure so the screen shows an error, not an empty list.
+  T get dataOrThrow {
+    if (!ok) throw ApiException(error ?? 'Something went wrong. Please try again.', statusCode: statusCode);
+    return data as T;
+  }
+}
+
+class ApiException implements Exception {
+  final String message;
+  final int? statusCode;
+  const ApiException(this.message, {this.statusCode});
+
+  @override
+  String toString() => message;
 }

@@ -3,22 +3,20 @@ import 'package:go_router/go_router.dart';
 import '../../../core/storage/app_prefs.dart';
 import '../../../core/storage/onboarding_flag.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../l10n/l10n.dart';
 
 class _Slide {
   final IconData icon;
   final Color iconBg;
-  final String title;
-  final String subtitle;
+  final String Function(AppLocalizations) title;
+  final String Function(AppLocalizations) subtitle;
   const _Slide(this.icon, this.iconBg, this.title, this.subtitle);
 }
 
-const _slides = [
-  _Slide(Icons.fact_check, AppColors.tileGreen, 'Know what happened\nat school today',
-      'Attendance, homework, results and fees in one place. In English or नेपाली.'),
-  _Slide(Icons.menu_book, AppColors.tileBlue, 'Homework and results,\nas soon as they\'re ready',
-      'Get notified the moment a teacher posts homework, marks a result, or sends a notice.'),
-  _Slide(Icons.family_restroom, AppColors.tilePurple, 'One app for every child',
-      'Switch between your children in a tap — attendance, fees and homework, all kept separate.'),
+final _slides = [
+  _Slide(Icons.fact_check, AppColors.tileGreen, (l) => l.onboardingTitle1, (l) => l.onboardingBody1),
+  _Slide(Icons.menu_book, AppColors.tileBlue, (l) => l.onboardingTitle2, (l) => l.onboardingBody2),
+  _Slide(Icons.family_restroom, AppColors.tilePurple, (l) => l.onboardingTitle3, (l) => l.onboardingBody3),
 ];
 
 class OnboardingScreen extends StatefulWidget {
@@ -70,10 +68,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             ),
                           ),
                           const SizedBox(height: 40),
-                          Text(s.title, textAlign: TextAlign.center,
+                          Text(s.title(context.l10n), textAlign: TextAlign.center,
                               style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800, height: 1.2)),
                           const SizedBox(height: 16),
-                          Text(s.subtitle, textAlign: TextAlign.center,
+                          Text(s.subtitle(context.l10n), textAlign: TextAlign.center,
                               style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 15, height: 1.5)),
                         ],
                       ),
@@ -100,7 +98,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   children: [
                     TextButton(
                       onPressed: _finish,
-                      child: const Text('Skip', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w700)),
+                      child: Text(context.l10n.skip, style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w700)),
                     ),
                     const Spacer(),
                     SizedBox(
@@ -114,7 +112,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             _controller.nextPage(duration: const Duration(milliseconds: 280), curve: Curves.easeOut);
                           }
                         },
-                        child: Text(_index == _slides.length - 1 ? 'Get started' : 'Next'),
+                        child: Text(_index == _slides.length - 1 ? context.l10n.getStarted : context.l10n.next),
                       ),
                     ),
                   ],

@@ -31,19 +31,19 @@ class HomeworkItem {
   });
 
   factory HomeworkItem.fromJson(Map json) => HomeworkItem(
-        id: json['Id'] as String?,
-        homeworkId: json['HomeworkId'] as String? ?? '',
-        homeworkTitle: json['HomeworkTitle'] as String? ?? '',
-        subjectName: json['SubjectName'] as String? ?? '',
-        dueDate: DateTime.parse(json['DueDate'] as String),
-        submittedAt: json['SubmittedAt'] != null ? DateTime.tryParse(json['SubmittedAt'] as String) : null,
-        studentComments: json['StudentComments'] as String?,
-        grade: json['Grade'] as String?,
-        remarks: json['Remarks'] as String?,
-        status: json['Status'] as String? ?? 'Pending',
-        description: json['Description'] as String?,
-        className: json['ClassName'] as String?,
-        sectionName: json['SectionName'] as String?,
+        id: json['id'] as String?,
+        homeworkId: json['homeworkId'] as String? ?? '',
+        homeworkTitle: json['homeworkTitle'] as String? ?? '',
+        subjectName: json['subjectName'] as String? ?? '',
+        dueDate: DateTime.parse(json['dueDate'] as String),
+        submittedAt: json['submittedAt'] != null ? DateTime.tryParse(json['submittedAt'] as String) : null,
+        studentComments: json['studentComments'] as String?,
+        grade: json['grade'] as String?,
+        remarks: json['remarks'] as String?,
+        status: json['status'] as String? ?? 'Pending',
+        description: json['description'] as String?,
+        className: json['className'] as String?,
+        sectionName: json['sectionName'] as String?,
       );
 
   bool get isDue => submittedAt == null;

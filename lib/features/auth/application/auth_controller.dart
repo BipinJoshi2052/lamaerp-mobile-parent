@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_result.dart';
 import '../../../core/network/providers.dart';
+import '../../../core/push/push_providers.dart';
+import '../../../core/push/push_service.dart';
 import '../../../core/storage/secure_storage.dart';
+import '../../../l10n/l10n.dart';
 import '../data/auth_models.dart';
 import '../data/auth_repository.dart';
 import 'auth_state.dart';
@@ -11,12 +14,25 @@ import 'auth_state.dart';
 final authRepositoryProvider = Provider((ref) => AuthRepository(ref.watch(apiClientProvider)));
 
 final authControllerProvider = StateNotifierProvider<AuthController, AuthState>(
-  (ref) => AuthController(ref.watch(authRepositoryProvider))..checkSession(),
+  (ref) => AuthController(
+    ref.watch(authRepositoryProvider),
+    ref.watch(pushServiceProvider),
+    () => ref.read(l10nProvider),
+  )..checkSession(),
 );
 
 class AuthController extends StateNotifier<AuthState> {
   final AuthRepository _repo;
-  AuthController(this._repo) : super(const AuthState.initial());
+  final PushService _push;
+  final AppLocalizations Function() _l10n;
+  AuthController(this._repo, this._push, this._l10n) : super(const AuthState.initial()) {
+    _repo.onSessionExpired = _handleSessionExpired;
+  }
+
+  /// Returned by [signInWithPassword] when the password was right but a second code is needed:
+  /// one we just emailed, or one from the user's authenticator app.
+  static const pendingEmailCode = 'pending_2fa_email';
+  static const pendingAuthenticatorCode = 'pending_2fa_authenticator';
 
   /// Called once at app start: is there a saved tenant + a usable session already?
   Future<void> checkSession() async {
@@ -40,46 +56,84 @@ class AuthController extends StateNotifier<AuthState> {
 
     final me = await _repo.fetchMe();
     if (me.ok && me.data != null) {
+      await SecureStorage.saveUser(me.data!.toJson());
       state = state.copyWith(status: AuthStatus.authenticated, user: me.data);
-    } else {
+      unawaited(_push.start());
+      return;
+    }
+
+    if (me.statusCode == 401) {
       // Access token invalid/expired and refresh (tried inside fetchMe's own 401 handling)
-      // didn't pan out either — back to sign-in, but the school is still remembered.
+      // was rejected too — back to sign-in, but the school is still remembered.
       await SecureStorage.clearSession();
+      state = state.copyWith(status: AuthStatus.needsSignIn);
+      return;
+    }
+
+    // Offline, or the server is having trouble: that says nothing about the session, so keep it
+    // and open the app as the last known user. If the session really is dead, the first request
+    // that gets through reports it via onSessionExpired.
+    final saved = await SecureStorage.user;
+    if (saved != null) {
+      state = state.copyWith(status: AuthStatus.authenticated, user: CurrentUser.fromJson(saved));
+      unawaited(_push.start());
+    } else {
       state = state.copyWith(status: AuthStatus.needsSignIn);
     }
   }
 
+  Future<void> _handleSessionExpired() async {
+    if (state.status != AuthStatus.authenticated) return;
+    _push.forgetRegistration();
+    state = state.copyWith(status: AuthStatus.needsSignIn, clearUser: true);
+    await SecureStorage.clearSession();
+  }
+
   Future<String?> resolveTenant(String codeOrDomain) async {
     final result = await _repo.resolveTenant(codeOrDomain);
-    if (!result.ok || result.data == null) return result.error ?? 'Could not verify that organization.';
+    if (!result.ok || result.data == null) return result.error ?? _l10n().errorVerifySchool;
 
     state = state.copyWith(tenant: result.data, status: AuthStatus.needsSignIn);
     return null;
   }
 
   Future<String?> requestEmailCode(String email) async {
-    final result = await _repo.requestEmailCode(email);
+    final tenantId = state.tenant?.identifier;
+    if (tenantId == null) return _l10n().errorEnterSchoolCodeFirst;
+    final result = await _repo.requestEmailCode(email, tenantId: tenantId);
     return result.ok ? null : result.error;
   }
 
   Future<String?> verifyEmailCode(String email, String code) async {
-    final result = await _repo.verifyEmailCode(email, code);
+    final tenantId = state.tenant?.identifier;
+    if (tenantId == null) return _l10n().errorEnterSchoolCodeFirst;
+    final result = await _repo.verifyEmailCode(email, code, tenantId: tenantId);
     return _handleLoginResult(result);
   }
 
-  Future<String?> signInWithPassword(String email, String password) async {
-    final result = await _repo.signInWithPassword(email, password);
+  /// Null on success, one of the pending constants above, or an error message to show.
+  Future<String?> signInWithPassword(String email, String password, {String? otp}) async {
+    final tenantId = state.tenant?.identifier;
+    if (tenantId == null) return _l10n().errorEnterSchoolCodeFirst;
+    final result = await _repo.signInWithPassword(email, password, tenantId: tenantId, otp: otp);
     return _handleLoginResult(result);
+  }
+
+  Future<String?> requestPasswordReset(String email) async {
+    final tenantId = state.tenant?.identifier;
+    if (tenantId == null) return _l10n().errorEnterSchoolCodeFirst;
+    final result = await _repo.requestPasswordReset(email, tenantId: tenantId);
+    return result.ok ? null : result.error;
   }
 
   Future<String?> _handleLoginResult(ApiResult<LoginResult> result) async {
-    if (!result.ok || result.data == null) return result.error ?? 'Sign in failed. Please try again.';
+    if (!result.ok || result.data == null) return result.error ?? _l10n().errorSignInFailed;
     final login = result.data!;
 
     if (login.twoFactorRequired) {
-      return 'pending_2fa';
+      return login.pendingFactor == 'authenticator' ? pendingAuthenticatorCode : pendingEmailCode;
     }
-    if (!login.hasTokens) return 'Sign in failed. Please try again.';
+    if (!login.hasTokens) return _l10n().errorSignInFailed;
 
     // Tenant identifier is only persisted once sign-in actually succeeds — resolving an
     // organization alone shouldn't commit to it as "the remembered school" on this device.
@@ -90,21 +144,24 @@ class AuthController extends StateNotifier<AuthState> {
       tenantIdentifier: tenant?.identifier ?? login.tenantIdentifier ?? '',
     );
 
-    state = state.copyWith(
-      status: AuthStatus.authenticated,
-      user: CurrentUser(
-        userId: login.userId,
-        name: login.name,
-        email: login.email,
-        role: login.role,
-        tenantIdentifier: login.tenantIdentifier,
-        tenantVerticalName: null,
-      ),
+    final user = CurrentUser(
+      userId: login.userId,
+      name: login.name,
+      email: login.email,
+      role: login.role,
+      tenantIdentifier: login.tenantIdentifier,
+      tenantVerticalName: null,
     );
+    await SecureStorage.saveUser(user.toJson());
+
+    state = state.copyWith(status: AuthStatus.authenticated, user: user);
+    unawaited(_push.start());
     return null;
   }
 
   Future<void> signOut() async {
+    // Deactivate while the access token is still valid — it's cleared right after.
+    await _push.deactivate();
     await _repo.signOut();
     await SecureStorage.clearSession();
     state = state.copyWith(status: AuthStatus.needsSignIn, clearUser: true);

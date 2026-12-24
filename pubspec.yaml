@@ -31,6 +31,10 @@ dependencies:
   flutter:
     sdk: flutter
 
+  # Translations (lib/l10n) and Flutter's own Nepali strings, e.g. in the date picker
+  flutter_localizations:
+    sdk: flutter
+
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
@@ -50,7 +54,16 @@ dependencies:
   # Small non-secret local settings (remembered school code, language, date format)
   shared_preferences: ^2.3.3
 
-  intl: ^0.19.0
+  # flutter_localizations decides which intl version works, so follow it
+  intl: ^0.20.3
+
+  # Push notifications (FCM on both platforms, mirroring the MAUI parents app)
+  firebase_core: ^3.8.0
+  firebase_messaging: ^15.1.5
+  flutter_local_notifications: ^18.0.1
+  device_info_plus: ^11.2.0
+  package_info_plus: ^8.1.2
+  android_id: ^0.4.0
 
 dev_dependencies:
   flutter_test:
@@ -73,6 +86,9 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # Generates lib/l10n/generated from the .arb files (see l10n.yaml)
+  generate: true
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -46,3 +46,9 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Firebase config — downloaded per-developer from the Firebase console, not secret-free enough
+# to commit (see FinalLamaErp's documentation/mobile-parent-app/push-notifications-setup.md for
+# where to get these).
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist

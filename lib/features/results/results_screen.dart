@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
+import '../../core/dates/app_dates.dart';
 import '../../core/network/providers.dart';
 import '../../core/theme/app_colors.dart';
+import '../../l10n/l10n.dart';
+import '../../core/widgets/error_retry.dart';
+import '../home/application/home_providers.dart';
 
 class ExamResult {
   final String examId, examName, examType, className, sectionName, division, status;
@@ -20,32 +23,52 @@ class ExamResult {
   });
 
   factory ExamResult.fromJson(Map json) => ExamResult(
-        examId: json['ExamId'] as String,
-        examName: json['ExamName'] as String? ?? '',
-        examType: json['ExamType'] as String? ?? '',
-        className: json['ClassName'] as String? ?? '',
-        sectionName: json['SectionName'] as String? ?? '',
-        division: json['Division'] as String? ?? '',
-        status: json['Status'] as String? ?? '',
-        obtained: (json['Obtained'] as num?)?.toDouble() ?? 0,
-        fullMarks: (json['FullMarks'] as num?)?.toDouble() ?? 0,
-        percent: (json['Percent'] as num?)?.toDouble() ?? 0,
-        gpa: (json['Gpa'] as num?)?.toDouble() ?? 0,
-        isFail: json['IsFail'] as bool? ?? false,
-        isPublished: json['IsPublished'] as bool? ?? false,
-        rank: json['Rank'] as int? ?? 0,
-        startDate: DateTime.parse(json['StartDate'] as String),
+        examId: json['examId'] as String,
+        examName: json['examName'] as String? ?? '',
+        examType: json['examType'] as String? ?? '',
+        className: json['className'] as String? ?? '',
+        sectionName: json['sectionName'] as String? ?? '',
+        division: json['division'] as String? ?? '',
+        status: json['status'] as String? ?? '',
+        obtained: (json['obtained'] as num?)?.toDouble() ?? 0,
+        fullMarks: (json['fullMarks'] as num?)?.toDouble() ?? 0,
+        percent: (json['percent'] as num?)?.toDouble() ?? 0,
+        gpa: (json['gpa'] as num?)?.toDouble() ?? 0,
+        isFail: json['isFail'] as bool? ?? false,
+        isPublished: json['isPublished'] as bool? ?? false,
+        rank: json['rank'] as int? ?? 0,
+        startDate: DateTime.parse(json['startDate'] as String),
       );
+
+  /// GET /api/exams/me/exams' row (StudentExamDto). It lists every published exam; the marks are
+  /// only filled in once that exam's results are published.
+  factory ExamResult.fromStudentExam(Map json) => ExamResult.fromJson({
+        ...json,
+        'examName': json['name'],
+        'examType': json['type'],
+        'isPublished': json['resultPublished'],
+      });
 }
 
 final _resultsProvider = FutureProvider.autoDispose.family<List<ExamResult>, String>((ref, studentId) async {
   final api = ref.watch(apiClientProvider);
+  if (ref.watch(isStudentProvider)) {
+    final mine = await api.get(
+      '/api/exams/me/exams',
+      fromData: (d) => (d as List)
+          .map((e) => e as Map)
+          .where((e) => e['resultPublished'] == true && e['obtained'] != null)
+          .map(ExamResult.fromStudentExam)
+          .toList(),
+    );
+    return mine.dataOrThrow;
+  }
   final result = await api.get(
     '/api/exams/students/$studentId/results',
     query: {'publishedOnly': true},
     fromData: (d) => (d as List).map((e) => ExamResult.fromJson(e as Map)).toList(),
   );
-  return result.data ?? [];
+  return result.dataOrThrow;
 });
 
 class ResultsScreen extends ConsumerWidget {
@@ -54,72 +77,148 @@ class ResultsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (studentId == allChildrenRouteSegment) {
+      final childrenAsync = ref.watch(myChildrenProvider);
+      return Scaffold(
+        appBar: AppBar(title: Text(context.l10n.results)),
+        body: childrenAsync.when(
+          data: (children) {
+            if (children.isEmpty) {
+              return Center(child: Text(context.l10n.noChildrenLinked, style: const TextStyle(color: AppColors.textSecondary)));
+            }
+            return RefreshIndicator(
+              onRefresh: () async {
+                for (final c in children) {
+                  ref.invalidate(_resultsProvider(c.studentId));
+                }
+              },
+              child: ListView(
+                padding: const EdgeInsets.all(20),
+                children: [
+                  for (final c in children) ...[
+                    Text(c.studentName, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                    const SizedBox(height: 10),
+                    _ChildResultsBody(studentId: c.studentId),
+                    const SizedBox(height: 24),
+                  ],
+                ],
+              ),
+            );
+          },
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, st) => ErrorRetry(title: context.l10n.loadChildrenFailed, error: e, onRetry: () => ref.invalidate(myChildrenProvider)),
+        ),
+      );
+    }
+
     final async = ref.watch(_resultsProvider(studentId));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Results')),
+      appBar: AppBar(title: Text(context.l10n.results)),
       body: async.when(
         data: (results) {
           if (results.isEmpty) {
-            return const Center(child: Text('No published results yet.', style: TextStyle(color: AppColors.textSecondary)));
+            return Center(child: Text(context.l10n.noResults, style: const TextStyle(color: AppColors.textSecondary)));
           }
-          final sorted = [...results]..sort((a, b) => b.startDate.compareTo(a.startDate));
           return RefreshIndicator(
             onRefresh: () async => ref.invalidate(_resultsProvider(studentId)),
-            child: ListView.separated(
-              padding: const EdgeInsets.all(20),
-              itemCount: sorted.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
-              itemBuilder: (context, i) {
-                final r = sorted[i];
-                return Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(child: Text(r.examName, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15))),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: r.isFail ? AppColors.dangerBg : AppColors.tilePurple,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text('GPA ${r.gpa.toStringAsFixed(2)} · ${r.division}',
-                                  style: TextStyle(color: r.isFail ? AppColors.danger : const Color(0xFF7C3AED), fontWeight: FontWeight.w700, fontSize: 12)),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        Text(DateFormat.yMMMd().format(r.startDate), style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _Stat(label: 'Rank', value: r.rank > 0 ? '${r.rank}' : '—'),
-                            ),
-                            Expanded(
-                              child: _Stat(label: 'Marks', value: '${r.obtained.toStringAsFixed(0)} / ${r.fullMarks.toStringAsFixed(0)}'),
-                            ),
-                            Expanded(
-                              child: _Stat(label: 'Percent', value: '${r.percent.toStringAsFixed(1)}%'),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
+            child: _ResultsList(results: results, padding: const EdgeInsets.all(20)),
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, st) => const Center(child: Text('Could not load results.', style: TextStyle(color: AppColors.danger))),
+        error: (e, st) => ErrorRetry(
+          title: context.l10n.loadResultsFailed,
+          error: e,
+          onRetry: () => ref.invalidate(_resultsProvider(studentId)),
+        ),
       ),
+    );
+  }
+}
+
+/// One child's published results — reused inside "All children" mode's section list.
+class _ChildResultsBody extends ConsumerWidget {
+  final String studentId;
+  const _ChildResultsBody({required this.studentId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(_resultsProvider(studentId));
+    return async.when(
+      data: (results) => results.isEmpty
+          ? Text(context.l10n.noResults, style: const TextStyle(color: AppColors.textSecondary))
+          : _ResultsList(results: results, shrinkWrap: true),
+      loading: () => const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Center(child: CircularProgressIndicator())),
+      error: (e, st) => ErrorRetry(
+        title: context.l10n.loadResultsFailed,
+        error: e,
+        onRetry: () => ref.invalidate(_resultsProvider(studentId)),
+      ),
+    );
+  }
+}
+
+class _ResultsList extends ConsumerWidget {
+  final List<ExamResult> results;
+  final bool shrinkWrap;
+  final EdgeInsets padding;
+  const _ResultsList({required this.results, this.shrinkWrap = false, this.padding = EdgeInsets.zero});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dates = ref.watch(appDatesProvider);
+    final l10n = context.l10n;
+    final sorted = [...results]..sort((a, b) => b.startDate.compareTo(a.startDate));
+    return ListView.separated(
+      padding: padding,
+      shrinkWrap: shrinkWrap,
+      physics: shrinkWrap ? const NeverScrollableScrollPhysics() : null,
+      itemCount: sorted.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 12),
+      itemBuilder: (context, i) {
+        final r = sorted[i];
+        return Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(child: Text(r.examName, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15))),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: r.isFail ? AppColors.dangerBg : AppColors.tilePurple,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text([l10n.gpa(dates.digits(r.gpa.toStringAsFixed(2))), if (r.division.isNotEmpty) r.division].join(' · '),
+                          style: TextStyle(color: r.isFail ? AppColors.danger : const Color(0xFF7C3AED), fontWeight: FontWeight.w700, fontSize: 12)),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(dates.full(r.startDate), style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _Stat(label: l10n.rank, value: r.rank > 0 ? dates.digits(r.rank) : '—'),
+                    ),
+                    Expanded(
+                      child: _Stat(label: l10n.marks, value: dates.digits('${r.obtained.toStringAsFixed(0)} / ${r.fullMarks.toStringAsFixed(0)}')),
+                    ),
+                    Expanded(
+                      child: _Stat(label: l10n.percent, value: dates.digits('${r.percent.toStringAsFixed(1)}%')),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

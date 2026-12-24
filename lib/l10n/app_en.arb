@@ -1,0 +1,254 @@
+{
+  "@@locale": "en",
+  "tryAgain": "Try again",
+  "errorCantReachServer": "Can't reach the server.",
+  "errorTimedOut": "The request timed out.",
+  "errorCheckInternet": "Check your internet connection.",
+  "errorPleaseTryAgain": "Please try again.",
+  "errorSessionEnded": "Your session has ended. Please sign in again.",
+  "errorUnexpectedResponse": "Unexpected response from server.",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "errorUnreadableResponse": "Could not read the server response.",
+  "errorVerifySchool": "Could not verify that organization.",
+  "errorEnterSchoolCodeFirst": "Please enter your school code first.",
+  "errorSignInFailed": "Sign in failed. Please try again.",
+  "splashTagline": "For students, parents and teachers",
+  "splashCredit": "Software Shark Tech · Made in Nepal",
+  "onboardingTitle1": "Know what happened\nat school today",
+  "onboardingBody1": "Attendance, homework and results in one place.",
+  "onboardingTitle2": "Homework and results,\nas soon as they're ready",
+  "onboardingBody2": "Get notified the moment a teacher posts homework, marks a result, or sends a notice.",
+  "onboardingTitle3": "One app for every child",
+  "onboardingBody3": "Switch between your children in a tap — attendance, fees and homework, all kept separate.",
+  "skip": "Skip",
+  "next": "Next",
+  "getStarted": "Get started",
+  "signIn": "Sign in",
+  "signInIntro": "Students, parents and teachers use the same app. We show the right screens for you.",
+  "schoolCode": "School code",
+  "enterSchoolCode": "Enter your school code.",
+  "change": "Change",
+  "continueButton": "Continue",
+  "email": "Email",
+  "password": "Password",
+  "enterEmailAndPassword": "Enter your email and password.",
+  "verificationCode": "Verification code",
+  "enterVerificationCode": "Enter the verification code.",
+  "emailCodeHint": "We emailed you a 6-digit code. It works for 10 minutes.",
+  "authenticatorCodeHint": "Enter the code from your authenticator app, or a recovery code.",
+  "verifyAndSignIn": "Verify and sign in",
+  "useAnotherAccount": "Use another account",
+  "resendCode": "Resend code",
+  "forgotPasswordQuestion": "Forgot password?",
+  "forgotPassword": "Forgot password",
+  "forgotPasswordIntro": "Enter your email and we'll send you a link to choose a new password.",
+  "enterEmail": "Enter your email.",
+  "sendResetLink": "Send reset link",
+  "checkYourEmail": "Check your email",
+  "resetLinkSent": "If {email} has an account at your school, a reset link is on its way. Open it to choose a new password, then come back and sign in.",
+  "@resetLinkSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "backToSignIn": "Back to sign in",
+  "home": "Home",
+  "fees": "Fees",
+  "messages": "Messages",
+  "menu": "Menu",
+  "account": "Account",
+  "feesSoon": "Self-service fee payment isn't wired up yet.",
+  "messagesSoon": "Teacher-parent messaging isn't wired up yet.",
+  "comingSoon": "{feature} is coming soon",
+  "@comingSoon": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "comingSoonBody": "We're still building this. Check back soon.",
+  "namaste": "Namaste, {name}",
+  "@namaste": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifications": "Notifications",
+  "studentRecordMissing": "Your student record isn't set up yet. Ask your school's admin office.",
+  "noChildrenLinkedHelp": "No children linked to your account yet. Ask your school's admin office to link you as a guardian.",
+  "noChildrenLinked": "No children linked to your account yet.",
+  "allChildren": "All children",
+  "childrenCount": "{count} children",
+  "@childrenCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "loadDetailsFailed": "Couldn't load your details.",
+  "loadChildrenFailed": "Couldn't load your children.",
+  "loadClassFailed": "Couldn't load your class.",
+  "pullToRetry": "Pull down to try again.",
+  "attendance": "Attendance",
+  "homework": "Homework",
+  "results": "Results",
+  "bus": "Bus",
+  "schoolBus": "School bus",
+  "timetable": "Timetable",
+  "notices": "Notices",
+  "leave": "Leave",
+  "more": "More",
+  "libraryLabel": "Library",
+  "documents": "Documents",
+  "calendar": "Calendar",
+  "switchChild": "Switch child",
+  "myClass": "My class",
+  "children": "Children",
+  "settings": "Settings",
+  "language": "Language",
+  "dateFormat": "Date format",
+  "dateFormatBs": "Bikram Sambat with AD",
+  "dateFormatAd": "AD only",
+  "signOut": "Sign out",
+  "loadAttendanceFailed": "Could not load attendance.",
+  "present": "Present",
+  "absent": "Absent",
+  "lateLabel": "Late",
+  "presentOfDays": "{present} of {total} days",
+  "@presentOfDays": {
+    "placeholders": {
+      "present": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "lateCount": "{count} late",
+  "@lateCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "noAttendance": "No attendance recorded this month.",
+  "filterDue": "Due",
+  "filterSubmitted": "Submitted",
+  "filterChecked": "Checked",
+  "filterAll": "All",
+  "nothingHere": "Nothing here.",
+  "loadHomeworkFailed": "Could not load homework.",
+  "dueOn": "Due {date}",
+  "@dueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "openFromHomeworkList": "Open this from the homework list.",
+  "teacherFeedback": "Teacher feedback",
+  "grade": "Grade: {grade}",
+  "@grade": {
+    "placeholders": {
+      "grade": {
+        "type": "String"
+      }
+    }
+  },
+  "noteToTeacher": "Note to teacher",
+  "loadResultsFailed": "Could not load results.",
+  "noResults": "No published results yet.",
+  "gpa": "GPA {gpa}",
+  "@gpa": {
+    "placeholders": {
+      "gpa": {
+        "type": "String"
+      }
+    }
+  },
+  "rank": "Rank",
+  "marks": "Marks",
+  "percent": "Percent",
+  "loadTimetableFailed": "Could not load the timetable.",
+  "noTimetable": "No timetable set yet.",
+  "noClassesOn": "No classes on {day}.",
+  "@noClassesOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "breakLabel": "Break",
+  "breakTime": "Break · {start} to {end}",
+  "@breakTime": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "substitute": "{name} (substitute)",
+  "@substitute": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sunday": "Sunday",
+  "monday": "Monday",
+  "tuesday": "Tuesday",
+  "wednesday": "Wednesday",
+  "thursday": "Thursday",
+  "friday": "Friday",
+  "saturday": "Saturday",
+  "requestLeave": "Request leave",
+  "forWhichChild": "For which child?",
+  "chooseChildForLeave": "Choose which child this leave is for.",
+  "loadStudentFailed": "Could not load the student. Go back and try again.",
+  "from": "From",
+  "to": "To",
+  "reason": "Reason",
+  "reasonSick": "Sick",
+  "reasonFamily": "Family",
+  "reasonFestival": "Festival",
+  "reasonOther": "Other",
+  "note": "Note",
+  "leaveNoteHint": "e.g. Going to Pokhara for a family wedding.",
+  "sendRequest": "Send request",
+  "leaveSent": "Leave request sent.",
+  "leaveSendFailed": "Could not send the request.",
+  "earlierRequests": "Earlier requests",
+  "noEarlierRequests": "No earlier requests.",
+  "loadEarlierRequestsFailed": "Could not load earlier requests.",
+  "statusApproved": "Approved",
+  "statusRejected": "Rejected",
+  "statusPending": "Pending",
+  "upcomingEvents": "Upcoming events",
+  "seeAll": "See all",
+  "today": "Today",
+  "allDay": "All day",
+  "noEventsThisMonth": "No events this month.",
+  "noEventsThisDay": "No events on this day.",
+  "loadEventsFailed": "Could not load events.",
+  "showWholeMonth": "Show whole month",
+  "markAllRead": "Mark all as read",
+  "noNotifications": "No notifications yet.",
+  "noNotices": "No notices yet.",
+  "loadNotificationsFailed": "Could not load notifications.",
+  "loadOlder": "Load older",
+  "couldNotMarkRead": "Could not mark as read."
+}
