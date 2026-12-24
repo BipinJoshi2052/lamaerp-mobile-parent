@@ -407,12 +407,6 @@ abstract class AppLocalizations {
   /// **'Account'**
   String get account;
 
-  /// No description provided for @feesSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Self-service fee payment isn\'t wired up yet.'**
-  String get feesSoon;
-
   /// No description provided for @messagesSoon.
   ///
   /// In en, this message translates to:
@@ -1060,6 +1054,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not mark as read.'**
   String get couldNotMarkRead;
+
+  /// No description provided for @totalDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Total due'**
+  String get totalDue;
+
+  /// No description provided for @totalInvoiced.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoiced'**
+  String get totalInvoiced;
+
+  /// No description provided for @totalPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get totalPaid;
+
+  /// No description provided for @advanceBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance balance'**
+  String get advanceBalance;
+
+  /// No description provided for @nothingDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing due. Thank you!'**
+  String get nothingDue;
+
+  /// No description provided for @duesIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Some dues could not be loaded, so this total may be too low. Pull down to try again.'**
+  String get duesIncomplete;
+
+  /// No description provided for @previousDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous due'**
+  String get previousDue;
+
+  /// No description provided for @invoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoices'**
+  String get invoices;
+
+  /// No description provided for @invoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice'**
+  String get invoice;
+
+  /// No description provided for @noInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'No invoices yet.'**
+  String get noInvoices;
+
+  /// No description provided for @loadFeesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load fees.'**
+  String get loadFeesFailed;
+
+  /// No description provided for @issuedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued {date}'**
+  String issuedOn(String date);
+
+  /// No description provided for @payBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay by {date}'**
+  String payBy(String date);
+
+  /// No description provided for @amountDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {amount}'**
+  String amountDue(String amount);
+
+  /// No description provided for @invoiceTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get invoiceTotal;
+
+  /// No description provided for @discount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get discount;
+
+  /// No description provided for @balanceDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance due'**
+  String get balanceDue;
+
+  /// No description provided for @payments.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get payments;
+
+  /// No description provided for @noPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments on this invoice yet.'**
+  String get noPayments;
+
+  /// No description provided for @loadPaymentsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load payments.'**
+  String get loadPaymentsFailed;
+
+  /// No description provided for @receiptNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt {number}'**
+  String receiptNumber(String number);
+
+  /// No description provided for @openFromFees.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this from the Fees page.'**
+  String get openFromFees;
+
+  /// No description provided for @statusUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid'**
+  String get statusUnpaid;
+
+  /// No description provided for @statusPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly paid'**
+  String get statusPartial;
+
+  /// No description provided for @statusPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get statusPaid;
+
+  /// No description provided for @statusOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get statusOverdue;
+
+  /// No description provided for @statusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get statusCancelled;
 }
 
 class _AppLocalizationsDelegate

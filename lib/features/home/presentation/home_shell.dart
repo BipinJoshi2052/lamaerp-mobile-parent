@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../account/account_tab.dart';
+import '../../fees/fees_tab.dart';
 import '../../menu/menu_tab.dart';
 import '../../placeholder/coming_soon_screen.dart';
 import '../../../l10n/l10n.dart';
@@ -15,6 +16,9 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
 
+  /// Fees makes several requests, so it isn't built until it's first opened.
+  bool _feesOpened = false;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -23,7 +27,7 @@ class _HomeShellState extends State<HomeShell> {
         index: _index,
         children: [
           const HomeTab(),
-          ComingSoonBody(title: l10n.fees, subtitle: l10n.feesSoon, icon: Icons.credit_card),
+          _feesOpened ? const FeesTab() : const SizedBox.shrink(),
           ComingSoonBody(title: l10n.messages, subtitle: l10n.messagesSoon, icon: Icons.chat_bubble_outline),
           const MenuTab(),
           const AccountTab(),
@@ -31,7 +35,10 @@ class _HomeShellState extends State<HomeShell> {
       ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _index,
-        onTap: (i) => setState(() => _index = i),
+        onTap: (i) => setState(() {
+          _index = i;
+          if (i == 1) _feesOpened = true;
+        }),
         items: [
           BottomNavigationBarItem(icon: const Icon(Icons.home_outlined), activeIcon: const Icon(Icons.home), label: l10n.home),
           BottomNavigationBarItem(icon: const Icon(Icons.credit_card_outlined), activeIcon: const Icon(Icons.credit_card), label: l10n.fees),

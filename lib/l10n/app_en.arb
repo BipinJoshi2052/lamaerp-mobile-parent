@@ -59,7 +59,6 @@
   "messages": "Messages",
   "menu": "Menu",
   "account": "Account",
-  "feesSoon": "Self-service fee payment isn't wired up yet.",
   "messagesSoon": "Teacher-parent messaging isn't wired up yet.",
   "comingSoon": "{feature} is coming soon",
   "@comingSoon": {
@@ -250,5 +249,60 @@
   "noNotices": "No notices yet.",
   "loadNotificationsFailed": "Could not load notifications.",
   "loadOlder": "Load older",
-  "couldNotMarkRead": "Could not mark as read."
+  "couldNotMarkRead": "Could not mark as read.",
+  "totalDue": "Total due",
+  "totalInvoiced": "Invoiced",
+  "totalPaid": "Paid",
+  "advanceBalance": "Advance balance",
+  "nothingDue": "Nothing due. Thank you!",
+  "duesIncomplete": "Some dues could not be loaded, so this total may be too low. Pull down to try again.",
+  "previousDue": "Previous due",
+  "invoices": "Invoices",
+  "invoice": "Invoice",
+  "noInvoices": "No invoices yet.",
+  "loadFeesFailed": "Could not load fees.",
+  "issuedOn": "Issued {date}",
+  "@issuedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "payBy": "Pay by {date}",
+  "@payBy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "amountDue": "Due {amount}",
+  "@amountDue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceTotal": "Total",
+  "discount": "Discount",
+  "balanceDue": "Balance due",
+  "payments": "Payments",
+  "noPayments": "No payments on this invoice yet.",
+  "loadPaymentsFailed": "Could not load payments.",
+  "receiptNumber": "Receipt {number}",
+  "@receiptNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "openFromFees": "Open this from the Fees page.",
+  "statusUnpaid": "Unpaid",
+  "statusPartial": "Partly paid",
+  "statusPaid": "Paid",
+  "statusOverdue": "Overdue",
+  "statusCancelled": "Cancelled"
 }

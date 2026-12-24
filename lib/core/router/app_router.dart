@@ -12,6 +12,8 @@ import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/home/presentation/home_shell.dart';
 import '../../features/attendance/attendance_screen.dart';
 import '../../features/calendar/calendar_screen.dart';
+import '../../features/fees/fee_invoice_screen.dart';
+import '../../features/fees/fee_models.dart';
 import '../../features/homework/homework_list_screen.dart';
 import '../../features/homework/homework_detail_screen.dart';
 import '../../features/homework/homework_models.dart';
@@ -87,6 +89,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: '/leave/:studentUserId',
         builder: (c, s) => LeaveScreen(studentUserId: s.pathParameters['studentUserId']!),
       ),
+      GoRoute(path: '/fee-invoice', builder: (c, s) => FeeInvoiceScreen(invoice: s.extra as FeeInvoice?)),
       GoRoute(path: '/calendar', builder: (c, s) => const CalendarScreen()),
       GoRoute(path: '/notifications', builder: (c, s) => const NotificationsScreen()),
       GoRoute(path: '/notices', builder: (c, s) => const NotificationsScreen(noticesOnly: true)),

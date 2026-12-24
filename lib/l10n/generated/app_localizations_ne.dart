@@ -175,9 +175,6 @@ class AppLocalizationsNe extends AppLocalizations {
   String get account => 'खाता';
 
   @override
-  String get feesSoon => 'एपबाटै शुल्क तिर्ने सुविधा अझै तयार भएको छैन।';
-
-  @override
   String get messagesSoon => 'शिक्षक–अभिभावक सन्देश सुविधा अझै तयार भएको छैन।';
 
   @override
@@ -526,4 +523,94 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get couldNotMarkRead => 'पढिसकेको चिन्ह लगाउन सकिएन।';
+
+  @override
+  String get totalDue => 'कुल बाँकी';
+
+  @override
+  String get totalInvoiced => 'बिल गरिएको';
+
+  @override
+  String get totalPaid => 'तिरेको';
+
+  @override
+  String get advanceBalance => 'अग्रिम मौज्दात';
+
+  @override
+  String get nothingDue => 'कुनै रकम बाँकी छैन। धन्यवाद!';
+
+  @override
+  String get duesIncomplete =>
+      'केही बाँकी रकम खोल्न सकिएन, त्यसैले यो जम्मा कम देखिएको हुन सक्छ। फेरि प्रयास गर्न तल तान्नुहोस्।';
+
+  @override
+  String get previousDue => 'अघिल्लो बाँकी';
+
+  @override
+  String get invoices => 'बिलहरू';
+
+  @override
+  String get invoice => 'बिल';
+
+  @override
+  String get noInvoices => 'अझै कुनै बिल छैन।';
+
+  @override
+  String get loadFeesFailed => 'शुल्क विवरण खोल्न सकिएन।';
+
+  @override
+  String issuedOn(String date) {
+    return 'जारी मिति $date';
+  }
+
+  @override
+  String payBy(String date) {
+    return '$date भित्र तिर्नुहोस्';
+  }
+
+  @override
+  String amountDue(String amount) {
+    return 'बाँकी $amount';
+  }
+
+  @override
+  String get invoiceTotal => 'जम्मा';
+
+  @override
+  String get discount => 'छुट';
+
+  @override
+  String get balanceDue => 'तिर्न बाँकी';
+
+  @override
+  String get payments => 'भुक्तानी';
+
+  @override
+  String get noPayments => 'यो बिलमा अझै कुनै भुक्तानी भएको छैन।';
+
+  @override
+  String get loadPaymentsFailed => 'भुक्तानी विवरण खोल्न सकिएन।';
+
+  @override
+  String receiptNumber(String number) {
+    return 'रसिद $number';
+  }
+
+  @override
+  String get openFromFees => 'यो शुल्क पृष्ठबाट खोल्नुहोस्।';
+
+  @override
+  String get statusUnpaid => 'नतिरेको';
+
+  @override
+  String get statusPartial => 'आंशिक तिरेको';
+
+  @override
+  String get statusPaid => 'तिरिसकेको';
+
+  @override
+  String get statusOverdue => 'म्याद नाघेको';
+
+  @override
+  String get statusCancelled => 'रद्द';
 }

@@ -59,6 +59,12 @@ class AppDates {
     return _nepali ? s.replaceAllMapped(RegExp('[0-9]'), (m) => '०१२३४५६७८९'[int.parse(m[0]!)]) : s;
   }
 
+  /// "Rs. 12,500.00", grouped and rounded the way the portal shows money.
+  String money(double amount, {String symbol = 'Rs.'}) {
+    final value = digits(NumberFormat('#,##0.00', 'en_US').format(amount.abs()));
+    return '${amount < 0 ? '-' : ''}$symbol $value';
+  }
+
   /// "10 Poush 2083 (Dec 25, 2026)", or "Dec 25, 2026".
   String full(DateTime d) {
     final ad = _nepali ? digits('${d.day} ${_adMonthsNe[d.month - 1]} ${d.year}') : DateFormat.yMMMd('en_US').format(d);

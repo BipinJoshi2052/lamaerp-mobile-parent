@@ -178,9 +178,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get account => 'Account';
 
   @override
-  String get feesSoon => 'Self-service fee payment isn\'t wired up yet.';
-
-  @override
   String get messagesSoon => 'Teacher-parent messaging isn\'t wired up yet.';
 
   @override
@@ -528,4 +525,94 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get couldNotMarkRead => 'Could not mark as read.';
+
+  @override
+  String get totalDue => 'Total due';
+
+  @override
+  String get totalInvoiced => 'Invoiced';
+
+  @override
+  String get totalPaid => 'Paid';
+
+  @override
+  String get advanceBalance => 'Advance balance';
+
+  @override
+  String get nothingDue => 'Nothing due. Thank you!';
+
+  @override
+  String get duesIncomplete =>
+      'Some dues could not be loaded, so this total may be too low. Pull down to try again.';
+
+  @override
+  String get previousDue => 'Previous due';
+
+  @override
+  String get invoices => 'Invoices';
+
+  @override
+  String get invoice => 'Invoice';
+
+  @override
+  String get noInvoices => 'No invoices yet.';
+
+  @override
+  String get loadFeesFailed => 'Could not load fees.';
+
+  @override
+  String issuedOn(String date) {
+    return 'Issued $date';
+  }
+
+  @override
+  String payBy(String date) {
+    return 'Pay by $date';
+  }
+
+  @override
+  String amountDue(String amount) {
+    return 'Due $amount';
+  }
+
+  @override
+  String get invoiceTotal => 'Total';
+
+  @override
+  String get discount => 'Discount';
+
+  @override
+  String get balanceDue => 'Balance due';
+
+  @override
+  String get payments => 'Payments';
+
+  @override
+  String get noPayments => 'No payments on this invoice yet.';
+
+  @override
+  String get loadPaymentsFailed => 'Could not load payments.';
+
+  @override
+  String receiptNumber(String number) {
+    return 'Receipt $number';
+  }
+
+  @override
+  String get openFromFees => 'Open this from the Fees page.';
+
+  @override
+  String get statusUnpaid => 'Unpaid';
+
+  @override
+  String get statusPartial => 'Partly paid';
+
+  @override
+  String get statusPaid => 'Paid';
+
+  @override
+  String get statusOverdue => 'Overdue';
+
+  @override
+  String get statusCancelled => 'Cancelled';
 }
