@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/storage/app_prefs.dart';
 import '../../../core/storage/onboarding_flag.dart';
@@ -37,7 +38,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
       body: Container(
         decoration: const BoxDecoration(gradient: AppColors.navyGradient),
         child: SafeArea(
@@ -121,6 +124,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

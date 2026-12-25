@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -23,6 +24,7 @@ class HomeTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authControllerProvider).user;
+    final schoolName = ref.watch(authControllerProvider).tenant?.name;
     final childrenAsync = ref.watch(myChildrenProvider);
     final selected = ref.watch(currentChildProvider);
     final showAll = ref.watch(showAllChildrenProvider);
@@ -44,7 +46,10 @@ class HomeTab extends ConsumerWidget {
       child: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
-            child: Container(
+            // White clock and battery icons on the navy header.
+            child: AnnotatedRegion<SystemUiOverlayStyle>(
+              value: SystemUiOverlayStyle.light,
+              child: Container(
               decoration: const BoxDecoration(gradient: AppColors.navyGradient),
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
               child: SafeArea(
@@ -62,7 +67,7 @@ class HomeTab extends ConsumerWidget {
                               Text(l10n.namaste(user?.name.split(' ').first ?? ''),
                                   style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
                               const SizedBox(height: 2),
-                              Text(user?.tenantIdentifier ?? '', style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 13)),
+                              Text(schoolName ?? user?.tenantIdentifier ?? '', style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 13)),
                             ],
                           ),
                         ),
@@ -140,6 +145,7 @@ class HomeTab extends ConsumerWidget {
                   ],
                 ),
               ),
+            ),
             ),
           ),
           SliverPadding(
@@ -260,6 +266,8 @@ class _QuickTilesGrid extends StatelessWidget {
     final examId = showAll ? allChildrenRouteSegment : student?.studentId;
 
     return GridView.count(
+      // A grid without its own padding adds the status bar's height above itself.
+      padding: EdgeInsets.zero,
       crossAxisCount: 4,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),

@@ -48,9 +48,7 @@ class AuthController extends StateNotifier<AuthState> {
       // Re-fetch the org's branding for the sign-in screen header — a cold restart has the
       // tenant identifier in storage but not the display info (name/logo), which only ever
       // lived in memory from the last resolve call.
-      unawaited(_repo.resolveTenant(tenantId).then((r) {
-        if (r.ok && r.data != null) state = state.copyWith(tenant: r.data);
-      }));
+      _loadSchoolInfo(tenantId);
       return;
     }
 
@@ -58,6 +56,7 @@ class AuthController extends StateNotifier<AuthState> {
     if (me.ok && me.data != null) {
       await SecureStorage.saveUser(me.data!.toJson());
       state = state.copyWith(status: AuthStatus.authenticated, user: me.data);
+      _loadSchoolInfo(tenantId);
       unawaited(_push.start());
       return;
     }
@@ -76,10 +75,18 @@ class AuthController extends StateNotifier<AuthState> {
     final saved = await SecureStorage.user;
     if (saved != null) {
       state = state.copyWith(status: AuthStatus.authenticated, user: CurrentUser.fromJson(saved));
+      _loadSchoolInfo(tenantId);
       unawaited(_push.start());
     } else {
       state = state.copyWith(status: AuthStatus.needsSignIn);
     }
+  }
+
+  /// The school's name and logo aren't stored, so a restarted app has to ask for them again.
+  void _loadSchoolInfo(String tenantId) {
+    unawaited(_repo.resolveTenant(tenantId).then((r) {
+      if (mounted && r.ok && r.data != null) state = state.copyWith(tenant: r.data);
+    }));
   }
 
   Future<void> _handleSessionExpired() async {

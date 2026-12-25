@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/l10n.dart';
 
@@ -10,7 +11,9 @@ class SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
       body: Container(
         decoration: const BoxDecoration(gradient: AppColors.navyGradient),
         child: SafeArea(
@@ -42,6 +45,7 @@ class SplashScreen extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

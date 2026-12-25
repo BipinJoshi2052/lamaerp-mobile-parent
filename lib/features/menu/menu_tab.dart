@@ -67,6 +67,8 @@ class _MenuGrid extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         GridView.count(
+          // A grid without its own padding adds the status bar's height above itself.
+          padding: EdgeInsets.zero,
           crossAxisCount: 3,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),

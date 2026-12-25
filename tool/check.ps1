@@ -1,0 +1,50 @@
+# Checks the app, saves it to GitHub, builds it and installs it on the emulator.
+# Stops at the first step that fails, so broken code is never pushed.
+#
+#   powershell -ExecutionPolicy Bypass -File tool\check.ps1 "What changed"
+#   Add -Phone to build for a real phone instead of the emulator.
+param(
+  [Parameter(Mandatory = $true, Position = 0)][string]$Message,
+  [switch]$Phone
+)
+Set-Location (Split-Path $PSScriptRoot)
+$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
+$log = 'build\check.log'
+New-Item -ItemType Directory -Force build | Out-Null
+"Started $(Get-Date)" | Out-File $log
+
+function Step([string]$Name, [string]$Command) {
+  Write-Host "`n== $Name" -ForegroundColor Cyan
+  "`n== $Name" | Out-File $log -Append
+  # Through cmd so that warnings are logged as plain text.
+  cmd /c "$Command 2>&1" | Tee-Object -FilePath $log -Append
+  if ($LASTEXITCODE -ne 0) {
+    "STOPPED at: $Name" | Tee-Object -FilePath $log -Append | Write-Host -ForegroundColor Red
+    exit 1
+  }
+}
+
+Step 'Analyze' 'flutter analyze --no-fatal-infos'
+Step 'Test' 'flutter test'
+
+git add -A
+if (git status --porcelain) {
+  git commit -m $Message
+  if ($LASTEXITCODE -ne 0) { Write-Host 'STOPPED at: Commit' -ForegroundColor Red; exit 1 }
+}
+Step 'Push' 'git push'
+
+# Always a debug build: release builds connect to the live server.
+if ($Phone) {
+  Step 'Build for phone' 'flutter build apk --debug'
+  Write-Host "`nDone: build\app\outputs\flutter-apk\app-debug.apk" -ForegroundColor Green
+  exit 0
+}
+Step 'Build for emulator' 'flutter build apk --debug --target-platform android-x64'
+if (-not ((& $adb devices) -match '^emulator-\d+\s+device')) {
+  Write-Host "`nBuilt, but the emulator isn't running, so nothing was installed." -ForegroundColor Yellow
+  exit 1
+}
+Step 'Install' "`"$adb`" -e install -r build\app\outputs\flutter-apk\app-debug.apk"
+Step 'Open' "`"$adb`" -e shell am start -n np.com.softwaresharktech.lamaerp_mobile_parent/.MainActivity"
+Write-Host "`nAll done." -ForegroundColor Green
