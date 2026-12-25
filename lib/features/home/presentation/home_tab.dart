@@ -280,8 +280,8 @@ class _QuickTilesGrid extends StatelessWidget {
           onTap: () => examId == null ? null : context.push('/results/$examId'),
         ),
         QuickTile(
-          icon: Icons.directions_bus_outlined, bg: AppColors.tileAmber, fg: AppColors.accentDark, label: l10n.bus,
-          onTap: () => context.push('/coming-soon/${Uri.encodeComponent(l10n.schoolBus)}'),
+          icon: Icons.edit_note_outlined, bg: AppColors.tileAmber, fg: AppColors.accentDark, label: l10n.exams,
+          onTap: () => id == null ? null : context.push('/exams/$id'),
         ),
         QuickTile(
           icon: Icons.schedule_outlined, bg: AppColors.tileGray, fg: AppColors.textSecondary, label: l10n.timetable,

@@ -304,5 +304,77 @@
   "statusPartial": "Partly paid",
   "statusPaid": "Paid",
   "statusOverdue": "Overdue",
-  "statusCancelled": "Cancelled"
+  "statusCancelled": "Cancelled",
+  "exams": "Exams",
+  "noExams": "No exams yet.",
+  "loadExamsFailed": "Could not load exams.",
+  "examUpcoming": "Upcoming",
+  "examOngoing": "Ongoing",
+  "examFinished": "Finished",
+  "noExamSchedule": "The timetable isn't ready yet.",
+  "dateNotSet": "Date not set",
+  "examRoom": "Room: {venue}",
+  "@examRoom": {
+    "placeholders": {
+      "venue": {
+        "type": "String"
+      }
+    }
+  },
+  "reportCard": "Report card",
+  "viewReportCard": "View report card",
+  "loadReportCardFailed": "Could not load the report card.",
+  "reportCardUnavailable": "The full report card isn't available for this exam. It is only shown for the current class, once results are published.",
+  "subjectMarks": "Subjects",
+  "theoryMarks": "Theory {marks}",
+  "@theoryMarks": {
+    "placeholders": {
+      "marks": {
+        "type": "String"
+      }
+    }
+  },
+  "practicalMarks": "Practical {marks}",
+  "@practicalMarks": {
+    "placeholders": {
+      "marks": {
+        "type": "String"
+      }
+    }
+  },
+  "passMarks": "Pass {marks}",
+  "@passMarks": {
+    "placeholders": {
+      "marks": {
+        "type": "String"
+      }
+    }
+  },
+  "resultLabel": "Result",
+  "resultPass": "Pass",
+  "resultFail": "Fail",
+  "gradeLabel": "Grade",
+  "gpaLabel": "GPA",
+  "divisionLabel": "Division",
+  "rankOf": "{rank} of {total}",
+  "@rankOf": {
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "howFinalIsMade": "How the final result is made up",
+  "thisExam": "This exam",
+  "weight": "Weight {percent}",
+  "@weight": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  }
 }

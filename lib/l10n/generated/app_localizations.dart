@@ -1216,6 +1216,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancelled'**
   String get statusCancelled;
+
+  /// No description provided for @exams.
+  ///
+  /// In en, this message translates to:
+  /// **'Exams'**
+  String get exams;
+
+  /// No description provided for @noExams.
+  ///
+  /// In en, this message translates to:
+  /// **'No exams yet.'**
+  String get noExams;
+
+  /// No description provided for @loadExamsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load exams.'**
+  String get loadExamsFailed;
+
+  /// No description provided for @examUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get examUpcoming;
+
+  /// No description provided for @examOngoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Ongoing'**
+  String get examOngoing;
+
+  /// No description provided for @examFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get examFinished;
+
+  /// No description provided for @noExamSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'The timetable isn\'t ready yet.'**
+  String get noExamSchedule;
+
+  /// No description provided for @dateNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Date not set'**
+  String get dateNotSet;
+
+  /// No description provided for @examRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Room: {venue}'**
+  String examRoom(String venue);
+
+  /// No description provided for @reportCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Report card'**
+  String get reportCard;
+
+  /// No description provided for @viewReportCard.
+  ///
+  /// In en, this message translates to:
+  /// **'View report card'**
+  String get viewReportCard;
+
+  /// No description provided for @loadReportCardFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the report card.'**
+  String get loadReportCardFailed;
+
+  /// No description provided for @reportCardUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The full report card isn\'t available for this exam. It is only shown for the current class, once results are published.'**
+  String get reportCardUnavailable;
+
+  /// No description provided for @subjectMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Subjects'**
+  String get subjectMarks;
+
+  /// No description provided for @theoryMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Theory {marks}'**
+  String theoryMarks(String marks);
+
+  /// No description provided for @practicalMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Practical {marks}'**
+  String practicalMarks(String marks);
+
+  /// No description provided for @passMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass {marks}'**
+  String passMarks(String marks);
+
+  /// No description provided for @resultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get resultLabel;
+
+  /// No description provided for @resultPass.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass'**
+  String get resultPass;
+
+  /// No description provided for @resultFail.
+  ///
+  /// In en, this message translates to:
+  /// **'Fail'**
+  String get resultFail;
+
+  /// No description provided for @gradeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Grade'**
+  String get gradeLabel;
+
+  /// No description provided for @gpaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'GPA'**
+  String get gpaLabel;
+
+  /// No description provided for @divisionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Division'**
+  String get divisionLabel;
+
+  /// No description provided for @rankOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{rank} of {total}'**
+  String rankOf(String rank, String total);
+
+  /// No description provided for @howFinalIsMade.
+  ///
+  /// In en, this message translates to:
+  /// **'How the final result is made up'**
+  String get howFinalIsMade;
+
+  /// No description provided for @thisExam.
+  ///
+  /// In en, this message translates to:
+  /// **'This exam'**
+  String get thisExam;
+
+  /// No description provided for @weight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight {percent}'**
+  String weight(String percent);
 }
 
 class _AppLocalizationsDelegate

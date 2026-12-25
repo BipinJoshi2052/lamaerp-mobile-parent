@@ -18,6 +18,7 @@ class _MenuItem {
 final _items = <_MenuItem>[
   _MenuItem(Icons.schedule_outlined, AppColors.tileGray, AppColors.textSecondary, (l) => l.timetable, (u, s) => '/timetable/$u'),
   _MenuItem(Icons.fact_check_outlined, AppColors.tileGreen, AppColors.success, (l) => l.attendance, (u, s) => '/attendance/$u'),
+  _MenuItem(Icons.edit_note_outlined, AppColors.tileAmber, AppColors.accentDark, (l) => l.exams, (u, s) => '/exams/$u'),
   _MenuItem(Icons.emoji_events_outlined, AppColors.tilePurple, const Color(0xFF7C3AED), (l) => l.results, (u, s) => '/results/$s'),
   _MenuItem(Icons.menu_book_outlined, AppColors.tileBlue, AppColors.info, (l) => l.homework, (u, s) => '/homework/$u'),
   _MenuItem(Icons.event_busy_outlined, AppColors.tileGreen, AppColors.success, (l) => l.leave, (u, s) => '/leave/$u'),

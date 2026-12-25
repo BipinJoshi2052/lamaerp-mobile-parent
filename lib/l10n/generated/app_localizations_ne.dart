@@ -613,4 +613,98 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get statusCancelled => 'रद्द';
+
+  @override
+  String get exams => 'परीक्षा';
+
+  @override
+  String get noExams => 'अझै कुनै परीक्षा छैन।';
+
+  @override
+  String get loadExamsFailed => 'परीक्षा विवरण खोल्न सकिएन।';
+
+  @override
+  String get examUpcoming => 'आउँदै';
+
+  @override
+  String get examOngoing => 'भइरहेको';
+
+  @override
+  String get examFinished => 'सकियो';
+
+  @override
+  String get noExamSchedule => 'परीक्षा तालिका अझै तयार भएको छैन।';
+
+  @override
+  String get dateNotSet => 'मिति तय भएको छैन';
+
+  @override
+  String examRoom(String venue) {
+    return 'कोठा: $venue';
+  }
+
+  @override
+  String get reportCard => 'प्रगति विवरण';
+
+  @override
+  String get viewReportCard => 'प्रगति विवरण हेर्नुहोस्';
+
+  @override
+  String get loadReportCardFailed => 'प्रगति विवरण खोल्न सकिएन।';
+
+  @override
+  String get reportCardUnavailable =>
+      'यो परीक्षाको पूरा प्रगति विवरण उपलब्ध छैन। हालको कक्षाको नतिजा प्रकाशित भएपछि मात्र देखिन्छ।';
+
+  @override
+  String get subjectMarks => 'विषयहरू';
+
+  @override
+  String theoryMarks(String marks) {
+    return 'सैद्धान्तिक $marks';
+  }
+
+  @override
+  String practicalMarks(String marks) {
+    return 'प्रयोगात्मक $marks';
+  }
+
+  @override
+  String passMarks(String marks) {
+    return 'उत्तीर्णाङ्क $marks';
+  }
+
+  @override
+  String get resultLabel => 'नतिजा';
+
+  @override
+  String get resultPass => 'उत्तीर्ण';
+
+  @override
+  String get resultFail => 'अनुत्तीर्ण';
+
+  @override
+  String get gradeLabel => 'ग्रेड';
+
+  @override
+  String get gpaLabel => 'जीपीए';
+
+  @override
+  String get divisionLabel => 'श्रेणी';
+
+  @override
+  String rankOf(String rank, String total) {
+    return '$total मध्ये $rank';
+  }
+
+  @override
+  String get howFinalIsMade => 'अन्तिम नतिजा कसरी बन्यो';
+
+  @override
+  String get thisExam => 'यो परीक्षा';
+
+  @override
+  String weight(String percent) {
+    return 'भार $percent';
+  }
 }

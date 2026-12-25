@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/dates/app_dates.dart';
 import '../../core/network/providers.dart';
@@ -122,7 +123,7 @@ class ResultsScreen extends ConsumerWidget {
           }
           return RefreshIndicator(
             onRefresh: () async => ref.invalidate(_resultsProvider(studentId)),
-            child: _ResultsList(results: results, padding: const EdgeInsets.all(20)),
+            child: _ResultsList(studentId: studentId, results: results, padding: const EdgeInsets.all(20)),
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -147,7 +148,7 @@ class _ChildResultsBody extends ConsumerWidget {
     return async.when(
       data: (results) => results.isEmpty
           ? Text(context.l10n.noResults, style: const TextStyle(color: AppColors.textSecondary))
-          : _ResultsList(results: results, shrinkWrap: true),
+          : _ResultsList(studentId: studentId, results: results, shrinkWrap: true),
       loading: () => const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Center(child: CircularProgressIndicator())),
       error: (e, st) => ErrorRetry(
         title: context.l10n.loadResultsFailed,
@@ -159,15 +160,21 @@ class _ChildResultsBody extends ConsumerWidget {
 }
 
 class _ResultsList extends ConsumerWidget {
+  final String studentId;
   final List<ExamResult> results;
   final bool shrinkWrap;
   final EdgeInsets padding;
-  const _ResultsList({required this.results, this.shrinkWrap = false, this.padding = EdgeInsets.zero});
+  const _ResultsList({required this.studentId, required this.results, this.shrinkWrap = false, this.padding = EdgeInsets.zero});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final dates = ref.watch(appDatesProvider);
     final l10n = context.l10n;
+    // Results are listed by student record, but a report card is asked for by the student's user id.
+    final studentUserId = ref.watch(myChildrenProvider).maybeWhen(
+          data: (children) => children.where((c) => c.studentId == studentId).map((c) => c.studentUserId).firstOrNull,
+          orElse: () => null,
+        );
     final sorted = [...results]..sort((a, b) => b.startDate.compareTo(a.startDate));
     return ListView.separated(
       padding: padding,
@@ -178,7 +185,10 @@ class _ResultsList extends ConsumerWidget {
       itemBuilder: (context, i) {
         final r = sorted[i];
         return Card(
-          child: Padding(
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: studentUserId == null ? null : () => context.push('/report-card/$studentUserId/${r.examId}'),
+            child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -214,7 +224,12 @@ class _ResultsList extends ConsumerWidget {
                     ),
                   ],
                 ),
+                if (studentUserId != null) ...[
+                  const SizedBox(height: 12),
+                  Text(l10n.viewReportCard, style: const TextStyle(color: AppColors.info, fontWeight: FontWeight.w700, fontSize: 13)),
+                ],
               ],
+            ),
             ),
           ),
         );
