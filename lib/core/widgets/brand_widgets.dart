@@ -29,7 +29,7 @@ class BrandHeader extends StatelessWidget {
               Text(Brand.schoolName, style: const TextStyle(fontSize: 19, height: 1.2, fontWeight: FontWeight.w700)),
               Text(
                 Brand.schoolNote,
-                style: const TextStyle(fontSize: 14, height: 1.35, fontWeight: FontWeight.w500, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 14, height: 1.35, fontWeight: FontWeight.w500, color: AppColors.textSecondary),
               ),
             ],
           ),
@@ -53,7 +53,7 @@ class SoftCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(20),
-      side: selected ? const BorderSide(color: AppColors.primary, width: 2) : BorderSide.none,
+      side: selected ? BorderSide(color: AppColors.primary, width: 2) : BorderSide.none,
     );
     return DecoratedBox(
       decoration: ShapeDecoration(
@@ -61,7 +61,7 @@ class SoftCard extends StatelessWidget {
         shadows: [BoxShadow(color: AppColors.shadow, blurRadius: 18, offset: const Offset(0, 6))],
       ),
       child: Material(
-        color: Colors.white,
+        color: AppColors.surface,
         shape: shape,
         clipBehavior: Clip.antiAlias,
         child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),

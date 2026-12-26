@@ -103,7 +103,7 @@ class NeedsAttention extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Row(
                 children: [
-                  const Icon(Icons.check_circle_rounded, color: AppColors.success),
+                  Icon(Icons.check_circle_rounded, color: AppColors.success),
                   const SizedBox(width: 10),
                   Expanded(child: Text(l10n.nothingNeedsAttention)),
                 ],
@@ -112,7 +112,7 @@ class NeedsAttention extends ConsumerWidget {
           if (failed)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text(l10n.someNotLoaded, style: const TextStyle(fontSize: 14, color: AppColors.danger)),
+              child: Text(l10n.someNotLoaded, style: TextStyle(fontSize: 14, color: AppColors.danger)),
             ),
         ],
       ),
@@ -145,11 +145,11 @@ class _AttentionRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(text, style: const TextStyle(fontSize: 16, height: 1.25, fontWeight: FontWeight.w600)),
-                    if (showName) Text(child.firstName, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
+                    if (showName) Text(child.firstName, style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+              Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
             ],
           ),
         ),
@@ -178,11 +178,11 @@ class _ChildCard extends ConsumerWidget {
                   children: [
                     Text(child.studentName, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
                     if (child.classSection.isNotEmpty)
-                      Text(child.classSection, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
+                      Text(child.classSection, style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+              Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
             ],
           ),
           const SizedBox(height: 14),

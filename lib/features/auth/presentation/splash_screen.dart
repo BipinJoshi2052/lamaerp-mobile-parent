@@ -14,7 +14,7 @@ class SplashScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
+      value: AppColors.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: Scaffold(
         body: Container(
           width: double.infinity,
@@ -34,7 +34,7 @@ class SplashScreen extends StatelessWidget {
                 const Spacer(flex: 3),
                 const SizedBox(height: 28, width: 28, child: CircularProgressIndicator(strokeWidth: 2.5)),
                 const SizedBox(height: 36),
-                Text(context.l10n.splashCredit, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                Text(context.l10n.splashCredit, style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                 const SizedBox(height: 24),
               ],
             ),

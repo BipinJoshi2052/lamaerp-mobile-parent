@@ -9,8 +9,11 @@ import 'core/config/brand.dart';
 import 'core/push/push_providers.dart';
 import 'core/push/push_service.dart';
 import 'core/router/app_router.dart';
+import 'core/storage/app_prefs.dart';
 import 'core/storage/startup_prefs.dart';
+import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/look.dart';
 import 'features/auth/application/auth_controller.dart';
 import 'features/auth/application/auth_state.dart';
 import 'features/notifications/notification_providers.dart';
@@ -55,6 +58,32 @@ class _LamaSchoolAppState extends ConsumerState<LamaSchoolApp> with WidgetsBindi
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    AppColors.isDark = _shouldBeDark(ref.read(lookProvider));
+    ref.listenManual(lookProvider, (_, _) => _updateLook());
+  }
+
+  static bool _shouldBeDark(LookPref look) => switch (look) {
+        LookPref.light => false,
+        LookPref.dark => true,
+        LookPref.sameAsPhone => WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.dark,
+      };
+
+  @override
+  void didChangePlatformBrightness() => _updateLook();
+
+  /// Colours are read straight from [AppColors], so Flutter doesn't know which widgets depend on
+  /// them. Every one is drawn again, in place: open pages and half-typed forms stay as they are.
+  void _updateLook() {
+    final dark = _shouldBeDark(ref.read(lookProvider));
+    if (!mounted || dark == AppColors.isDark) return;
+    AppColors.isDark = dark;
+    void redraw(Element element) {
+      element.markNeedsBuild();
+      element.visitChildren(redraw);
+    }
+
+    setState(() {});
+    context.visitChildElements(redraw);
   }
 
   @override
@@ -81,7 +110,7 @@ class _LamaSchoolAppState extends ConsumerState<LamaSchoolApp> with WidgetsBindi
     return MaterialApp.router(
       title: Brand.appName,
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
+      theme: AppTheme.current(),
       routerConfig: router,
       locale: ref.watch(appLocaleProvider),
       localizationsDelegates: AppLocalizations.localizationsDelegates,

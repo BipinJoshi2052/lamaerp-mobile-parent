@@ -41,9 +41,9 @@ class FeeInvoiceScreen extends ConsumerWidget {
         if (inv.period.isNotEmpty) Text(inv.period, style: const TextStyle(fontWeight: FontWeight.w600)),
         const SizedBox(height: 4),
         if (issued != null)
-          Text(l10n.issuedOn(dates.full(issued)), style: const TextStyle(color: AppColors.textSecondary, fontSize: 14)),
+          Text(l10n.issuedOn(dates.full(issued)), style: TextStyle(color: AppColors.textSecondary, fontSize: 14)),
         if (dueDate != null)
-          Text(l10n.payBy(dates.full(dueDate)), style: const TextStyle(color: AppColors.textSecondary, fontSize: 14)),
+          Text(l10n.payBy(dates.full(dueDate)), style: TextStyle(color: AppColors.textSecondary, fontSize: 14)),
         const SizedBox(height: 16),
         Card(
           child: Padding(
@@ -75,7 +75,7 @@ class FeeInvoiceScreen extends ConsumerWidget {
         const SizedBox(height: 10),
         ref.watch(invoicePaymentsProvider(inv.id)).when(
               data: (payments) => payments.isEmpty
-                  ? Text(l10n.noPayments, style: const TextStyle(color: AppColors.textSecondary))
+                  ? Text(l10n.noPayments, style: TextStyle(color: AppColors.textSecondary))
                   : Column(
                       children: [
                         for (final p in payments)
@@ -83,7 +83,7 @@ class FeeInvoiceScreen extends ConsumerWidget {
                             padding: const EdgeInsets.only(bottom: 10),
                             child: Card(
                               child: ListTile(
-                                leading: const Icon(Icons.receipt_long_outlined, color: AppColors.success),
+                                leading: Icon(Icons.receipt_long_outlined, color: AppColors.success),
                                 title: Text(l10n.receiptNumber(p.number), style: const TextStyle(fontWeight: FontWeight.w600)),
                                 subtitle: Text(
                                   [if (p.date != null) dates.full(p.date!), if (p.method.isNotEmpty) p.method].join(', '),

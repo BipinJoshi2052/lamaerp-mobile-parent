@@ -15,7 +15,9 @@ import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/auth/presentation/unlock_screen.dart';
 import '../../features/auth/presentation/welcome_screen.dart';
 import '../../features/home/presentation/home_shell.dart';
+import '../../features/add_child/add_child_screen.dart';
 import '../../features/attendance/attendance_screen.dart';
+import '../../features/bus/bus_screen.dart';
 import '../../features/calendar/calendar_screen.dart';
 import '../../features/compare/compare_screen.dart';
 import '../../features/exams/exams_screen.dart';
@@ -84,6 +86,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/timetable', builder: (c, s) => const TimetableScreen()),
       GoRoute(path: '/leave', builder: (c, s) => const LeaveScreen()),
       GoRoute(path: '/exams', builder: (c, s) => const ExamsScreen()),
+      GoRoute(path: '/bus', builder: (c, s) => const BusScreen()),
+      GoRoute(path: '/add-child', builder: (c, s) => const AddChildScreen()),
       GoRoute(path: '/compare', builder: (c, s) => const CompareScreen()),
       GoRoute(
         path: '/report-card/:studentUserId/:examId',

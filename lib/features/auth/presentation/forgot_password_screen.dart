@@ -64,7 +64,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                     const SizedBox(height: 8),
                     Text(
                       l10n.resetLinkSent(sentTo),
-                      style: const TextStyle(color: AppColors.textSecondary, height: 1.4),
+                      style: TextStyle(color: AppColors.textSecondary, height: 1.4),
                     ),
                     const SizedBox(height: 24),
                     SizedBox(
@@ -74,7 +74,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   ]
                 : [
                     Text(l10n.forgotPasswordIntro,
-                        style: const TextStyle(color: AppColors.textSecondary, height: 1.4)),
+                        style: TextStyle(color: AppColors.textSecondary, height: 1.4)),
                     const SizedBox(height: 20),
                     Text(l10n.email, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
                     const SizedBox(height: 6),

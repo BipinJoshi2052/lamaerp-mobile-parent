@@ -44,6 +44,10 @@ class AcademicsTab extends ConsumerWidget {
           icon: Icons.event_busy_outlined, bg: AppColors.tileGray, fg: AppColors.textSecondary,
           title: l10n.leave, body: l10n.academicsLeave, route: '/leave',
         ),
+        _Row(
+          icon: Icons.directions_bus_outlined, bg: AppColors.tileGreen, fg: AppColors.success,
+          title: l10n.schoolBus, body: l10n.schoolBusBody, route: '/bus',
+        ),
         if (canCompare)
           _Row(
             icon: Icons.groups_rounded, bg: AppColors.primaryTint, fg: AppColors.primary,
@@ -80,11 +84,11 @@ class _Row extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
-                  Text(body, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
+                  Text(body, style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+            Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
           ],
         ),
       ),

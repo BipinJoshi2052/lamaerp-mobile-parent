@@ -46,7 +46,7 @@ class _SwitchChildSheet extends ConsumerWidget {
                       leading: const AllChildrenAvatar(),
                       title: Text(l10n.allChildren, style: const TextStyle(fontWeight: FontWeight.w600)),
                       subtitle: Text(l10n.childrenCount(ref.watch(appDatesProvider).digits(children.length))),
-                      trailing: showAll ? const Icon(Icons.check_circle, color: AppColors.primary) : null,
+                      trailing: showAll ? Icon(Icons.check_circle, color: AppColors.primary) : null,
                       onTap: () {
                         ref.read(showAllChildrenProvider.notifier).state = true;
                         Navigator.of(context).pop();
@@ -59,7 +59,7 @@ class _SwitchChildSheet extends ConsumerWidget {
                     leading: ChildAvatar(child: c),
                     title: Text(c.studentName, style: const TextStyle(fontWeight: FontWeight.w600)),
                     subtitle: Text(c.classSection.isEmpty ? (c.relation ?? '') : c.classSection),
-                    trailing: isSelected ? const Icon(Icons.check_circle, color: AppColors.primary) : null,
+                    trailing: isSelected ? Icon(Icons.check_circle, color: AppColors.primary) : null,
                     onTap: () {
                       selectChild(ref, c);
                       Navigator.of(context).pop();
@@ -71,7 +71,7 @@ class _SwitchChildSheet extends ConsumerWidget {
               loading: () => const Padding(padding: EdgeInsets.symmetric(vertical: 24), child: Center(child: CircularProgressIndicator())),
               error: (e, st) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Text(l10n.loadChildrenFailed, style: const TextStyle(color: AppColors.danger)),
+                child: Text(l10n.loadChildrenFailed, style: TextStyle(color: AppColors.danger)),
               ),
             ),
           ],

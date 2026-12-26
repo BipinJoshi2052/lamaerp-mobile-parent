@@ -27,7 +27,7 @@ class WizardPage extends StatelessWidget {
         if (!didPop) onBack?.call();
       },
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.dark,
+        value: AppColors.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
         child: Scaffold(
           body: DecoratedBox(
             decoration: BoxDecoration(gradient: AppColors.pageGradient),
@@ -79,7 +79,7 @@ class WizardTitle extends StatelessWidget {
         ),
         if (subtitle != null) ...[
           const SizedBox(height: 8),
-          Text(subtitle, style: const TextStyle(fontSize: 16, height: 1.4, color: AppColors.textSecondary)),
+          Text(subtitle, style: TextStyle(fontSize: 16, height: 1.4, color: AppColors.textSecondary)),
         ],
         const SizedBox(height: 22),
       ],
@@ -98,7 +98,7 @@ class _Progress extends StatelessWidget {
       children: [
         if (onBack != null) ...[
           Material(
-            color: Colors.white,
+            color: AppColors.surface,
             shape: const CircleBorder(),
             child: IconButton(
               onPressed: onBack,
@@ -118,7 +118,7 @@ class _Progress extends StatelessWidget {
                 children: [
                   for (var i = 1; i <= total; i++) ...[
                     if (i > 1)
-                      Expanded(child: Container(height: 5, color: i <= step ? AppColors.primary : Colors.white)),
+                      Expanded(child: Container(height: 5, color: i <= step ? AppColors.primary : AppColors.segmentOn)),
                     _dot(i),
                   ],
                 ],
@@ -138,9 +138,9 @@ class _Progress extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: done ? AppColors.primary : (current ? AppColors.accent : Colors.white),
+        color: done ? AppColors.primary : (current ? AppColors.accent : AppColors.segmentOn),
       ),
-      child: done ? const Icon(Icons.check_rounded, size: 13, color: Colors.white) : null,
+      child: done ? Icon(Icons.check_rounded, size: 13, color: AppColors.onPrimary) : null,
     );
   }
 }

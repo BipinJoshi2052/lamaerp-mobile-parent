@@ -1888,6 +1888,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Exams now'**
   String get examsGoingOn;
+
+  /// No description provided for @look.
+  ///
+  /// In en, this message translates to:
+  /// **'Light or dark'**
+  String get look;
+
+  /// No description provided for @lookSameAsPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Like phone'**
+  String get lookSameAsPhone;
+
+  /// No description provided for @lookLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get lookLight;
+
+  /// No description provided for @lookDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get lookDark;
+
+  /// No description provided for @pageOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {total}'**
+  String pageOf(String page, String total);
+
+  /// No description provided for @pdfUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF can\'t be opened here. It may be damaged or need a password.'**
+  String get pdfUnreadable;
+
+  /// No description provided for @addChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a child'**
+  String get addChild;
+
+  /// No description provided for @addChildBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the username your child signs in with. The school checks it, then adds your child to your account.'**
+  String get addChildBody;
+
+  /// No description provided for @childUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Child\'s username'**
+  String get childUsername;
+
+  /// No description provided for @enterChildUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your child\'s username.'**
+  String get enterChildUsername;
+
+  /// No description provided for @yourRelation.
+  ///
+  /// In en, this message translates to:
+  /// **'You are the child\'s'**
+  String get yourRelation;
+
+  /// No description provided for @relationFather.
+  ///
+  /// In en, this message translates to:
+  /// **'Father'**
+  String get relationFather;
+
+  /// No description provided for @relationMother.
+  ///
+  /// In en, this message translates to:
+  /// **'Mother'**
+  String get relationMother;
+
+  /// No description provided for @relationGuardian.
+  ///
+  /// In en, this message translates to:
+  /// **'Guardian'**
+  String get relationGuardian;
+
+  /// No description provided for @sendToSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to the school'**
+  String get sendToSchool;
+
+  /// No description provided for @childRequestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent. You\'ll get a notification when the school answers.'**
+  String get childRequestSent;
+
+  /// No description provided for @cancelRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get cancelRequest;
+
+  /// No description provided for @schoolBus.
+  ///
+  /// In en, this message translates to:
+  /// **'School bus'**
+  String get schoolBus;
+
+  /// No description provided for @schoolBusBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the bus is now'**
+  String get schoolBusBody;
+
+  /// No description provided for @notOnBus.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on a bus route'**
+  String get notOnBus;
+
+  /// No description provided for @notOnBusHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The school hasn\'t put this student on a bus route. If that\'s wrong, ask the school office.'**
+  String get notOnBusHelp;
+
+  /// No description provided for @loadBusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the bus.'**
+  String get loadBusFailed;
+
+  /// No description provided for @busRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Route'**
+  String get busRoute;
+
+  /// No description provided for @busStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get busStop;
+
+  /// No description provided for @busDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver'**
+  String get busDriver;
+
+  /// No description provided for @noBusOnRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'No bus has been set for this route yet.'**
+  String get noBusOnRoute;
+
+  /// No description provided for @busTrackingDown.
+  ///
+  /// In en, this message translates to:
+  /// **'The bus location can\'t be reached right now. It will be tried again by itself.'**
+  String get busTrackingDown;
+
+  /// No description provided for @busNoTracker.
+  ///
+  /// In en, this message translates to:
+  /// **'Location isn\'t available for this bus'**
+  String get busNoTracker;
+
+  /// No description provided for @busNoLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'No location yet'**
+  String get busNoLocation;
+
+  /// No description provided for @busMoving.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving, {speed} km/h'**
+  String busMoving(String speed);
+
+  /// No description provided for @busStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get busStopped;
+
+  /// No description provided for @busSeenMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Last seen {count} min ago'**
+  String busSeenMinutes(String count);
+
+  /// No description provided for @busSeenHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Last seen {count} h ago'**
+  String busSeenHours(String count);
+
+  /// No description provided for @busSeenOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Last seen {date}'**
+  String busSeenOn(String date);
+
+  /// No description provided for @metres.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} m'**
+  String metres(String count);
+
+  /// No description provided for @kilometres.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} km'**
+  String kilometres(String count);
+
+  /// No description provided for @distanceFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'About {distance} from {place}'**
+  String distanceFrom(String distance, String place);
+
+  /// No description provided for @straightLine.
+  ///
+  /// In en, this message translates to:
+  /// **'In a straight line. The road is longer.'**
+  String get straightLine;
+
+  /// No description provided for @showBus.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the bus'**
+  String get showBus;
 }
 
 class _AppLocalizationsDelegate

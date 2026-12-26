@@ -29,7 +29,7 @@ class PageFrame extends StatelessWidget {
       children: children,
     );
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
+      value: AppColors.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: Scaffold(
         body: DecoratedBox(
           decoration: BoxDecoration(gradient: AppColors.pageGradient),
@@ -85,7 +85,7 @@ class CircleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: Colors.white,
+        color: AppColors.surface,
         shape: const CircleBorder(),
         child: IconButton(
           onPressed: onPressed,
@@ -170,7 +170,7 @@ class EmptyNote extends StatelessWidget {
         child: Text(
           text,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.textSecondary, height: 1.4),
+          style: TextStyle(color: AppColors.textSecondary, height: 1.4),
         ),
       );
 }
@@ -203,7 +203,7 @@ class ChoiceBar<T> extends StatelessWidget {
                 button: true,
                 selected: option == value,
                 child: Material(
-                  color: option == value ? Colors.white : Colors.transparent,
+                  color: option == value ? AppColors.segmentOn : Colors.transparent,
                   borderRadius: BorderRadius.circular(20),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(20),

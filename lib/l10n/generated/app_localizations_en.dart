@@ -992,4 +992,142 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get examsGoingOn => 'Exams now';
+
+  @override
+  String get look => 'Light or dark';
+
+  @override
+  String get lookSameAsPhone => 'Like phone';
+
+  @override
+  String get lookLight => 'Light';
+
+  @override
+  String get lookDark => 'Dark';
+
+  @override
+  String pageOf(String page, String total) {
+    return 'Page $page of $total';
+  }
+
+  @override
+  String get pdfUnreadable =>
+      'This PDF can\'t be opened here. It may be damaged or need a password.';
+
+  @override
+  String get addChild => 'Add a child';
+
+  @override
+  String get addChildBody =>
+      'Type the username your child signs in with. The school checks it, then adds your child to your account.';
+
+  @override
+  String get childUsername => 'Child\'s username';
+
+  @override
+  String get enterChildUsername => 'Enter your child\'s username.';
+
+  @override
+  String get yourRelation => 'You are the child\'s';
+
+  @override
+  String get relationFather => 'Father';
+
+  @override
+  String get relationMother => 'Mother';
+
+  @override
+  String get relationGuardian => 'Guardian';
+
+  @override
+  String get sendToSchool => 'Send to the school';
+
+  @override
+  String get childRequestSent =>
+      'Sent. You\'ll get a notification when the school answers.';
+
+  @override
+  String get cancelRequest => 'Cancel request';
+
+  @override
+  String get schoolBus => 'School bus';
+
+  @override
+  String get schoolBusBody => 'Where the bus is now';
+
+  @override
+  String get notOnBus => 'Not on a bus route';
+
+  @override
+  String get notOnBusHelp =>
+      'The school hasn\'t put this student on a bus route. If that\'s wrong, ask the school office.';
+
+  @override
+  String get loadBusFailed => 'Could not load the bus.';
+
+  @override
+  String get busRoute => 'Route';
+
+  @override
+  String get busStop => 'Stop';
+
+  @override
+  String get busDriver => 'Driver';
+
+  @override
+  String get noBusOnRoute => 'No bus has been set for this route yet.';
+
+  @override
+  String get busTrackingDown =>
+      'The bus location can\'t be reached right now. It will be tried again by itself.';
+
+  @override
+  String get busNoTracker => 'Location isn\'t available for this bus';
+
+  @override
+  String get busNoLocation => 'No location yet';
+
+  @override
+  String busMoving(String speed) {
+    return 'Moving, $speed km/h';
+  }
+
+  @override
+  String get busStopped => 'Stopped';
+
+  @override
+  String busSeenMinutes(String count) {
+    return 'Last seen $count min ago';
+  }
+
+  @override
+  String busSeenHours(String count) {
+    return 'Last seen $count h ago';
+  }
+
+  @override
+  String busSeenOn(String date) {
+    return 'Last seen $date';
+  }
+
+  @override
+  String metres(String count) {
+    return '$count m';
+  }
+
+  @override
+  String kilometres(String count) {
+    return '$count km';
+  }
+
+  @override
+  String distanceFrom(String distance, String place) {
+    return 'About $distance from $place';
+  }
+
+  @override
+  String get straightLine => 'In a straight line. The road is longer.';
+
+  @override
+  String get showBus => 'Show the bus';
 }

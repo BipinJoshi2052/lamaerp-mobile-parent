@@ -101,7 +101,7 @@ class _ChildLine extends ConsumerWidget {
               ],
             ),
           ),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+          Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
         ],
       ),
     );
@@ -134,13 +134,13 @@ class _StudentFeesBody extends ConsumerWidget {
                 SoftCard(
                   child: Row(
                     children: [
-                      const Icon(Icons.history_rounded, color: AppColors.warning),
+                      Icon(Icons.history_rounded, color: AppColors.warning),
                       const SizedBox(width: 12),
                       Expanded(child: Text(l10n.previousDue, style: const TextStyle(fontWeight: FontWeight.w600))),
                       const SizedBox(width: 12),
                       Text(
                         dates.money(fees.previousDue, symbol: fees.currency),
-                        style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.danger),
+                        style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.danger),
                       ),
                     ],
                   ),
@@ -252,7 +252,7 @@ class _InvoiceCard extends ConsumerWidget {
           const SizedBox(height: 4),
           Text(
             [if (invoice.period.isNotEmpty) invoice.number, if (date.isNotEmpty) date].join(', '),
-            style: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
           ),
           const SizedBox(height: 10),
           Wrap(
@@ -269,7 +269,7 @@ class _InvoiceCard extends ConsumerWidget {
               if (owes)
                 Text(
                   l10n.amountDue(dates.money(invoice.due, symbol: invoice.currency)),
-                  style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600),
+                  style: TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600),
                 ),
             ],
           ),

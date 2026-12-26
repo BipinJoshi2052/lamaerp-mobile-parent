@@ -48,7 +48,7 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
               const SizedBox(height: 20),
               const Text(Brand.appName, textAlign: TextAlign.center, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
-              Text(l10n.appLocked, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
+              Text(l10n.appLocked, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
               const Spacer(),
               ElevatedButton.icon(
                 onPressed: _asking ? null : _ask,

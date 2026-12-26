@@ -142,7 +142,7 @@ class _MonthGrid extends StatelessWidget {
     final isSelected = day == selected;
     final isToday = day == today;
     final hasEvent = events.any((e) => e.overlaps(day, day));
-    final color = isSelected ? Colors.white : (isSaturday ? AppColors.danger : AppColors.textPrimary);
+    final color = isSelected ? AppColors.onPrimary : (isSaturday ? AppColors.danger : AppColors.textPrimary);
 
     return Semantics(
       button: true,

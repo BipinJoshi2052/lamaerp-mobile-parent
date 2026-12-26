@@ -49,10 +49,10 @@ class NotificationTile extends ConsumerWidget {
                     item.body,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 14.5, height: 1.35, color: AppColors.textSecondary),
+                    style: TextStyle(fontSize: 14.5, height: 1.35, color: AppColors.textSecondary),
                   ),
                 const SizedBox(height: 2),
-                Text(dates.short(item.createdAt), style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
+                Text(dates.short(item.createdAt), style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
               ],
             ),
           ),
@@ -83,12 +83,12 @@ class NotificationTile extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (item.isNotice)
-                  Text(context.l10n.notices, style: const TextStyle(color: AppColors.warning, fontWeight: FontWeight.w700, fontSize: 14)),
+                  Text(context.l10n.notices, style: TextStyle(color: AppColors.warning, fontWeight: FontWeight.w700, fontSize: 14)),
                 Text(item.title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 4),
                 Text(
                   '${dates.full(item.createdAt)}, ${TimeOfDay.fromDateTime(item.createdAt).format(context)}',
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
+                  style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
                 ),
                 const SizedBox(height: 14),
                 SelectableText(item.body, style: const TextStyle(height: 1.5)),
@@ -104,8 +104,8 @@ class NotificationTile extends ConsumerWidget {
     if (n.isNotice) return (Icons.campaign_outlined, AppColors.tileRed, AppColors.danger);
     return switch (n.category) {
       'CalendarEvent' => (Icons.event_outlined, AppColors.tileGreen, AppColors.success),
-      'FeeReminder' => (Icons.credit_card_outlined, AppColors.tileAmber, AppColors.accentDark),
-      'ExamResult' => (Icons.emoji_events_outlined, AppColors.tilePurple, const Color(0xFF6A38AE)),
+      'FeeReminder' => (Icons.credit_card_outlined, AppColors.tileAmber, AppColors.warning),
+      'ExamResult' => (Icons.emoji_events_outlined, AppColors.tilePurple, ChildColors.at(2).text),
       'AttendanceAlert' => (Icons.fact_check_outlined, AppColors.tileGreen, AppColors.success),
       'Announcement' => (Icons.campaign_outlined, AppColors.tileRed, AppColors.danger),
       'Assignment' => (Icons.menu_book_outlined, AppColors.tileBlue, AppColors.info),

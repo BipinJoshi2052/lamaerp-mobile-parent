@@ -7,6 +7,7 @@ import '../../features/home/application/home_providers.dart';
 import '../../l10n/l10n.dart';
 import '../network/providers.dart';
 import '../theme/app_colors.dart';
+import 'pdf_screen.dart';
 
 /// Private pictures are fetched with the user's sign-in rather than through Image.network. Kept in
 /// memory until a different user signs in; a failed one is tried again the next time it's shown.
@@ -28,6 +29,8 @@ class Attachment {
         originalUrl = json['originalUrl'] as String? ?? '',
         thumbUrl = json['thumbUrl'] as String?;
 
+  bool get isPdf => mimeType == 'application/pdf' || name.toLowerCase().endsWith('.pdf');
+
   bool get isImage => mimeType.startsWith('image/') || RegExp(r'\.(jpe?g|png|gif|webp)$', caseSensitive: false).hasMatch(name);
 }
 
@@ -37,8 +40,8 @@ final attachmentProvider = FutureProvider.autoDispose.family<Attachment, String>
   return result.dataOrThrow;
 });
 
-/// One attached file. Pictures open full screen; other kinds can't be opened in the app yet, and
-/// say so.
+/// One attached file. Pictures and PDFs open full screen; other kinds, such as Word files, can't be
+/// opened in the app and say so.
 class AttachmentTile extends ConsumerWidget {
   final String id;
   const AttachmentTile({super.key, required this.id});
@@ -48,6 +51,7 @@ class AttachmentTile extends ConsumerWidget {
     final l10n = context.l10n;
     return ref.watch(attachmentProvider(id)).when(
           data: (file) {
+            final canOpen = file.isImage || file.isPdf;
             final bytes = file.isImage
                 ? ref.watch(privateImageProvider(file.thumbUrl ?? file.originalUrl)).maybeWhen(data: (b) => b, orElse: () => null)
                 : null;
@@ -60,22 +64,24 @@ class AttachmentTile extends ConsumerWidget {
                   height: 48,
                   color: AppColors.primaryTint,
                   child: bytes == null
-                      ? Icon(file.isImage ? Icons.image_outlined : Icons.description_outlined, color: AppColors.primary)
+                      ? Icon(file.isImage ? Icons.image_outlined : (file.isPdf ? Icons.picture_as_pdf_outlined : Icons.description_outlined), color: AppColors.primary)
                       : Image.memory(bytes, fit: BoxFit.cover),
                 ),
               ),
               title: Text(file.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: file.isImage ? null : Text(l10n.openOnWebsite),
-              trailing: file.isImage ? const Icon(Icons.zoom_in_rounded) : null,
-              onTap: file.isImage
-                  ? () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _PictureViewer(file: file)))
+              subtitle: canOpen ? null : Text(l10n.openOnWebsite),
+              trailing: canOpen ? const Icon(Icons.zoom_in_rounded) : null,
+              onTap: canOpen
+                  ? () => Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => file.isPdf ? PdfScreen(name: file.name, url: file.originalUrl) : _PictureViewer(file: file),
+                      ))
                   : null,
             );
           },
           loading: () => const ListTile(contentPadding: EdgeInsets.zero, title: LinearProgressIndicator()),
           error: (e, st) => ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.error_outline, color: AppColors.danger),
+            leading: Icon(Icons.error_outline, color: AppColors.danger),
             title: Text(l10n.loadFileFailed),
             trailing: TextButton(onPressed: () => ref.invalidate(attachmentProvider(id)), child: Text(l10n.tryAgain)),
           ),

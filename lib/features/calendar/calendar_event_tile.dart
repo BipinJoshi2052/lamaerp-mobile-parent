@@ -31,8 +31,8 @@ class CalendarEventTile extends ConsumerWidget {
                 fit: BoxFit.scaleDown,
                 child: Column(
                   children: [
-                    Text(day, style: const TextStyle(fontSize: 20, height: 1.15, fontWeight: FontWeight.w600, color: AppColors.primary)),
-                    Text(monthName, style: const TextStyle(fontSize: 14, height: 1.2, color: AppColors.primary)),
+                    Text(day, style: TextStyle(fontSize: 20, height: 1.15, fontWeight: FontWeight.w600, color: AppColors.primary)),
+                    Text(monthName, style: TextStyle(fontSize: 14, height: 1.2, color: AppColors.primary)),
                   ],
                 ),
               ),
@@ -48,7 +48,7 @@ class CalendarEventTile extends ConsumerWidget {
                   first == event.lastDay
                       ? '${dates.weekdaysShort[first.weekday % 7]}, $time'
                       : '${dates.short(first)} - ${dates.short(event.lastDay)}',
-                  style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+                  style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
                 ),
               ],
             ),

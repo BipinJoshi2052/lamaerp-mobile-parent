@@ -990,4 +990,142 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get examsGoingOn => 'परीक्षा चलिरहेको';
+
+  @override
+  String get look => 'उज्यालो वा अँध्यारो';
+
+  @override
+  String get lookSameAsPhone => 'फोनजस्तै';
+
+  @override
+  String get lookLight => 'उज्यालो';
+
+  @override
+  String get lookDark => 'अँध्यारो';
+
+  @override
+  String pageOf(String page, String total) {
+    return '$total मध्ये पृष्ठ $page';
+  }
+
+  @override
+  String get pdfUnreadable =>
+      'यो पीडीएफ यहाँ खोल्न सकिएन। फाइल बिग्रेको वा पासवर्ड चाहिने हुन सक्छ।';
+
+  @override
+  String get addChild => 'बच्चा थप्नुहोस्';
+
+  @override
+  String get addChildBody =>
+      'बच्चाले साइन इन गर्ने युजरनेम लेख्नुहोस्। विद्यालयले जाँचेपछि बच्चा तपाईंको खातामा थपिन्छ।';
+
+  @override
+  String get childUsername => 'बच्चाको युजरनेम';
+
+  @override
+  String get enterChildUsername => 'बच्चाको युजरनेम लेख्नुहोस्।';
+
+  @override
+  String get yourRelation => 'बच्चासँगको नाता';
+
+  @override
+  String get relationFather => 'बुबा';
+
+  @override
+  String get relationMother => 'आमा';
+
+  @override
+  String get relationGuardian => 'अभिभावक';
+
+  @override
+  String get sendToSchool => 'विद्यालयलाई पठाउनुहोस्';
+
+  @override
+  String get childRequestSent =>
+      'पठाइयो। विद्यालयले जवाफ दिएपछि नोटिफिकेसन आउँछ।';
+
+  @override
+  String get cancelRequest => 'अनुरोध रद्द गर्नुहोस्';
+
+  @override
+  String get schoolBus => 'विद्यालय बस';
+
+  @override
+  String get schoolBusBody => 'बस अहिले कहाँ छ';
+
+  @override
+  String get notOnBus => 'बस रुटमा छैन';
+
+  @override
+  String get notOnBusHelp =>
+      'विद्यालयले यो विद्यार्थीलाई बस रुटमा राखेको छैन। यो मिलेन भने विद्यालयको कार्यालयमा सोध्नुहोस्।';
+
+  @override
+  String get loadBusFailed => 'बसको विवरण खोल्न सकिएन।';
+
+  @override
+  String get busRoute => 'रुट';
+
+  @override
+  String get busStop => 'बस स्टप';
+
+  @override
+  String get busDriver => 'चालक';
+
+  @override
+  String get noBusOnRoute => 'यो रुटमा अझै बस तोकिएको छैन।';
+
+  @override
+  String get busTrackingDown =>
+      'अहिले बसको स्थान थाहा पाउन सकिएन। केही बेरमा आफैँ फेरि खोजिनेछ।';
+
+  @override
+  String get busNoTracker => 'यो बसको स्थान उपलब्ध छैन';
+
+  @override
+  String get busNoLocation => 'अझै स्थान आएको छैन';
+
+  @override
+  String busMoving(String speed) {
+    return 'चलिरहेको, $speed किमि/घण्टा';
+  }
+
+  @override
+  String get busStopped => 'रोकिएको';
+
+  @override
+  String busSeenMinutes(String count) {
+    return '$count मिनेटअघि देखिएको';
+  }
+
+  @override
+  String busSeenHours(String count) {
+    return '$count घण्टाअघि देखिएको';
+  }
+
+  @override
+  String busSeenOn(String date) {
+    return '$date मा देखिएको';
+  }
+
+  @override
+  String metres(String count) {
+    return '$count मिटर';
+  }
+
+  @override
+  String kilometres(String count) {
+    return '$count किमि';
+  }
+
+  @override
+  String distanceFrom(String distance, String place) {
+    return '$place बाट करिब $distance';
+  }
+
+  @override
+  String get straightLine => 'सिधा दूरी। बाटो यसभन्दा लामो हुन्छ।';
+
+  @override
+  String get showBus => 'बस देखाउनुहोस्';
 }

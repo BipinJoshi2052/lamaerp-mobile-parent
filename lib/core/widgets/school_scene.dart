@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../config/brand.dart';
-import '../theme/app_colors.dart';
 import 'cartoon_face.dart';
 
 /// Children walking to school in the morning. Stands still when the phone asks for less motion.
@@ -97,7 +96,7 @@ class _ScenePainter extends CustomPainter {
 
     // School
     _rect(c, 56, 126, 208, 82, 6, const Color(0xFFFFFFFF));
-    _fill(c, Path()..moveTo(50, 128)..lineTo(66, 108)..lineTo(254, 108)..lineTo(270, 128)..close(), AppColors.primaryLight);
+    _fill(c, Path()..moveTo(50, 128)..lineTo(66, 108)..lineTo(254, 108)..lineTo(270, 128)..close(), Color.lerp(Brand.primary, Colors.white, 0.06)!);
     _fill(c, Path()..moveTo(126, 208)..lineTo(126, 104)..lineTo(194, 104)..lineTo(194, 208)..close(), const Color(0xFFFFF6E3));
     _fill(c, Path()..moveTo(118, 106)..lineTo(160, 66)..lineTo(202, 106)..close(), Brand.primary);
     _circle(c, 160, 124, 15.5, Brand.primary);

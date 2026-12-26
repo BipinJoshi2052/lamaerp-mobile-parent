@@ -62,7 +62,7 @@ class HomeTab extends ConsumerWidget {
       children: [
         Text(
           '${weekdayName(l10n, todayIndex())}, ${dates.full(today)}',
-          style: const TextStyle(color: AppColors.textSecondary),
+          style: TextStyle(color: AppColors.textSecondary),
         ),
         if (!isStudent) ...[
           const SizedBox(height: 14),

@@ -42,7 +42,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 2),
                   child: Material(
-                    color: i == _day ? AppColors.primary : Colors.white,
+                    color: i == _day ? AppColors.primary : AppColors.surface,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                       side: i == todayIndex() ? const BorderSide(color: AppColors.accent, width: 2) : BorderSide.none,
@@ -61,7 +61,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
                             style: TextStyle(
                               fontSize: 14.5,
                               fontWeight: FontWeight.w600,
-                              color: i == _day ? Colors.white : AppColors.textPrimary,
+                              color: i == _day ? AppColors.onPrimary : AppColors.textPrimary,
                             ),
                           ),
                         ),
@@ -118,7 +118,7 @@ class ClassList extends ConsumerWidget {
               child: Text(
                 e.startTime == null ? l10n.breakLabel : l10n.breakTime(time(e.startTime), time(e.endTime)),
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+                style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600),
               ),
             )
           else
@@ -156,7 +156,7 @@ class ClassList extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(e.subjectName ?? '-', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-                if (teacher.isNotEmpty) Text(teacher, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
+                if (teacher.isNotEmpty) Text(teacher, style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
               ],
             ),
           ),

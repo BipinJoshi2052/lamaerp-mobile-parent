@@ -39,7 +39,7 @@ class AppDock extends StatelessWidget {
                 height: _barHeight,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(28),
                     boxShadow: [BoxShadow(color: AppColors.dockShadow, blurRadius: 24, offset: const Offset(0, 8))],
                   ),

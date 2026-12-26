@@ -201,7 +201,7 @@ class _LeaveScreenState extends ConsumerState<LeaveScreen> {
             const SizedBox(height: 10),
             Semantics(
               liveRegion: true,
-              child: Text(error, style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600)),
+              child: Text(error, style: TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600)),
             ),
           ],
           const SizedBox(height: 16),
@@ -223,9 +223,9 @@ class _Choice extends StatelessWidget {
         label: Text(label),
         selected: selected,
         showCheckmark: false,
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         selectedColor: AppColors.primary,
-        labelStyle: TextStyle(color: selected ? Colors.white : AppColors.textPrimary, fontWeight: FontWeight.w600),
+        labelStyle: TextStyle(color: selected ? AppColors.onPrimary : AppColors.textPrimary, fontWeight: FontWeight.w600),
         onSelected: (_) => onTap(),
       );
 }
@@ -271,7 +271,7 @@ class _ChildLeaveHistory extends ConsumerWidget {
                                 n.leaveFrom == n.leaveTo
                                     ? dates.full(n.leaveFrom)
                                     : '${dates.short(n.leaveFrom)} - ${dates.full(n.leaveTo)}',
-                                style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+                                style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
                               ),
                               if (n.message.isNotEmpty) ...[const SizedBox(height: 6), Text(n.message)],
                             ],

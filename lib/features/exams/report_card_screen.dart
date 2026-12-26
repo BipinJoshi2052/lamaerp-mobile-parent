@@ -50,7 +50,7 @@ class _Card extends ConsumerWidget {
         const SizedBox(height: 4),
         Text(
           [card.studentName, '${card.className} ${card.sectionName}'.trim()].where((s) => s.isNotEmpty).join(', '),
-          style: const TextStyle(color: AppColors.textSecondary),
+          style: TextStyle(color: AppColors.textSecondary),
         ),
         const SizedBox(height: 16),
         if (card.summary != null) _Summary(card: card, summary: card.summary!),
@@ -58,7 +58,7 @@ class _Card extends ConsumerWidget {
           const SizedBox(height: 12),
           Card(
             child: ListTile(
-              leading: const Icon(Icons.fact_check_outlined, color: AppColors.success),
+              leading: Icon(Icons.fact_check_outlined, color: AppColors.success),
               title: Text(l10n.attendance, style: const TextStyle(fontWeight: FontWeight.w600)),
               trailing: Text(l10n.presentOfDays(dates.digits(present), dates.digits(card.workingDays))),
             ),
@@ -208,7 +208,7 @@ class _SubjectRow extends StatelessWidget {
             ),
           ),
           if (!result.isAbsent && (result.grade ?? '').isNotEmpty)
-            Text(result.grade!, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
+            Text(result.grade!, style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
         ],
       ),
     );

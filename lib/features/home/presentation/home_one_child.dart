@@ -130,7 +130,7 @@ class _QuickAccess extends StatelessWidget {
       (Icons.schedule_rounded, AppColors.tileBlue, AppColors.info, l10n.timetable, '/timetable'),
       (Icons.account_balance_wallet_outlined, AppColors.tileAmber, AppColors.warning, l10n.fees, '/fees'),
       (Icons.event_busy_outlined, AppColors.tileGray, AppColors.textSecondary, l10n.leave, '/leave'),
-      (Icons.campaign_outlined, AppColors.tileGreen, AppColors.success, l10n.notices, '/notices'),
+      (Icons.directions_bus_outlined, AppColors.tileGreen, AppColors.success, l10n.schoolBus, '/bus'),
     ];
     return SoftCard(
       padding: const EdgeInsets.fromLTRB(8, 16, 8, 12),

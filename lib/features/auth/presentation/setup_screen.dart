@@ -12,6 +12,7 @@ import '../../../core/widgets/error_retry.dart';
 import '../../../core/widgets/wizard_page.dart';
 import '../../../l10n/l10n.dart';
 import '../../account/alert_topics.dart';
+import '../../add_child/add_child_screen.dart';
 import '../../home/application/home_providers.dart';
 import '../../home/presentation/person_avatar.dart';
 import '../application/auth_controller.dart';
@@ -79,6 +80,10 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
           onPressed: async.isLoading ? null : () => setState(() => _page = _Page.alerts),
           child: Text(found ? (children.length == 1 ? l10n.yesMyChild : l10n.yesMyChildren) : l10n.continueButton),
         ),
+        TextButton(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AddChildScreen())),
+          child: Text(l10n.addChild),
+        ),
         if (found) TextButton(onPressed: _somethingIsWrong, child: Text(l10n.somethingWrong)),
       ],
       children: [
@@ -105,15 +110,15 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                           children: [
                             Text(child.studentName, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
                             if (child.classSection.isNotEmpty)
-                              Text(child.classSection, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
+                              Text(child.classSection, style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
                           ],
                         ),
                       ),
                       Container(
                         width: 32,
                         height: 32,
-                        decoration: const BoxDecoration(color: AppColors.successBg, shape: BoxShape.circle),
-                        child: const Icon(Icons.check_rounded, size: 18, color: AppColors.success),
+                        decoration: BoxDecoration(color: AppColors.successBg, shape: BoxShape.circle),
+                        child: Icon(Icons.check_rounded, size: 18, color: AppColors.success),
                       ),
                     ],
                   ),

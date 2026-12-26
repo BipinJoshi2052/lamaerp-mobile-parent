@@ -2,6 +2,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 enum AppLanguage { english, nepali }
 
+/// Whether the app looks light or dark.
+enum LookPref { sameAsPhone, light, dark }
+
 enum DateFormatPref { bikramSambatWithAd, adOnly }
 
 /// Small per-device, non-secret settings. These are local-only in v1 (not yet synced to the
@@ -15,6 +18,7 @@ class AppPrefs {
   static const _kDateFormat = 'date_format';
   static const _kWelcomeSeen = 'welcome_seen';
   static const _kSignInRole = 'sign_in_role';
+  static const _kLook = 'look';
   static const _kAppLock = 'app_lock';
   static const _kSetupDone = 'setup_done_';
 
@@ -48,6 +52,13 @@ class AppPrefs {
 
   static Future<void> setSignInRole(String role) async =>
       (await SharedPreferences.getInstance()).setString(_kSignInRole, role);
+
+  static Future<LookPref> get look async {
+    final raw = (await SharedPreferences.getInstance()).getString(_kLook);
+    return LookPref.values.firstWhere((l) => l.name == raw, orElse: () => LookPref.sameAsPhone);
+  }
+
+  static Future<void> setLook(LookPref look) async => (await SharedPreferences.getInstance()).setString(_kLook, look.name);
 
   static Future<bool> get appLock async => (await SharedPreferences.getInstance()).getBool(_kAppLock) ?? false;
 

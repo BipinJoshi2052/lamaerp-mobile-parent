@@ -67,7 +67,7 @@ class _ChildLine extends ConsumerWidget {
                 latest.when(
                   data: (d) => Text(
                     d?.exam.examName ?? l10n.noResults,
-                    style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+                    style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
                   ),
                   loading: () => const Padding(padding: EdgeInsets.only(top: 8), child: LinearProgressIndicator()),
                   error: (e, st) => ErrorRetry(title: l10n.loadResultsFailed, error: e, onRetry: () => refreshResults(ref)),
@@ -81,12 +81,12 @@ class _ChildLine extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(dates.digits(headline.value), style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w600)),
-                Text(headlineLabel(l10n, headline.kind), style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                Text(headlineLabel(l10n, headline.kind), style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
               ],
             ),
           ],
           const SizedBox(width: 4),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+          Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
         ],
       ),
     );
@@ -253,7 +253,7 @@ class _OlderExam extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(exam.examName, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-                Text(dates.full(exam.startDate), style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
+                Text(dates.full(exam.startDate), style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
               ],
             ),
           ),
@@ -264,7 +264,7 @@ class _OlderExam extends ConsumerWidget {
               style: TextStyle(fontWeight: FontWeight.w600, color: exam.isFail ? AppColors.danger : AppColors.primary),
             ),
           ],
-          const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+          Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
         ],
       ),
     );

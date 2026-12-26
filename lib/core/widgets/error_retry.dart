@@ -20,10 +20,10 @@ class ErrorRetry extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(title, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w700)),
+            Text(title, textAlign: TextAlign.center, style: TextStyle(color: AppColors.danger, fontWeight: FontWeight.w700)),
             if (detail != null) ...[
               const SizedBox(height: 4),
-              Text(detail, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+              Text(detail, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
             ],
             const SizedBox(height: 8),
             TextButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh, size: 18), label: Text(context.l10n.tryAgain)),

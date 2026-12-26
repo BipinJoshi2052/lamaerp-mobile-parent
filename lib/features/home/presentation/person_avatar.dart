@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/brand.dart';
 import '../../../core/files/attachments.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/cartoon_face.dart';
@@ -13,8 +14,8 @@ class PersonAvatar extends ConsumerWidget {
   final String name;
   final String? photoUrl;
   final double radius;
-  final Color backgroundColor;
-  final Color textColor;
+  final Color? backgroundColor;
+  final Color? textColor;
   final CartoonFace? face;
 
   /// The cartoon's clothes.
@@ -25,14 +26,16 @@ class PersonAvatar extends ConsumerWidget {
     required this.name,
     required this.photoUrl,
     this.radius = 20,
-    this.backgroundColor = AppColors.tileAmber,
-    this.textColor = AppColors.primary,
+    this.backgroundColor,
+    this.textColor,
     this.face,
-    this.clothes = AppColors.primary,
+    this.clothes = Brand.primary,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final backgroundColor = this.backgroundColor ?? AppColors.tileAmber;
+    final textColor = this.textColor ?? AppColors.warning;
     final url = photoUrl ?? '';
     final bytes = url.isEmpty
         ? null
@@ -107,6 +110,6 @@ class AllChildrenAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CircleAvatar(
         backgroundColor: AppColors.primaryTint,
-        child: const Icon(Icons.groups_rounded, color: AppColors.primary),
+        child: Icon(Icons.groups_rounded, color: AppColors.primary),
       );
 }

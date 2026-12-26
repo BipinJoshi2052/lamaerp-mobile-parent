@@ -89,13 +89,13 @@ class _ExamCard extends ConsumerWidget {
             TextSpan(text: label, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
             TextSpan(text: ', ${dates.short(exam.startDate)} - ${dates.short(exam.endDate)}'),
           ]),
-          style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
         ),
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (exam.schedule.isEmpty)
-            Text(l10n.noExamSchedule, style: const TextStyle(color: AppColors.textSecondary))
+            Text(l10n.noExamSchedule, style: TextStyle(color: AppColors.textSecondary))
           else
             for (final s in exam.schedule) _SittingRow(sitting: s, dates: dates),
           if (exam.resultPublished) ...[
@@ -143,7 +143,7 @@ class _SittingRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(sitting.subject, style: const TextStyle(fontWeight: FontWeight.w600)),
-                if (details.isNotEmpty) Text(details, style: const TextStyle(color: AppColors.textSecondary, fontSize: 14)),
+                if (details.isNotEmpty) Text(details, style: TextStyle(color: AppColors.textSecondary, fontSize: 14)),
               ],
             ),
           ),

@@ -3,13 +3,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lamaerp_mobile_parent/core/files/pdf_screen.dart';
 import 'package:lamaerp_mobile_parent/core/network/api_client.dart';
 import 'package:lamaerp_mobile_parent/core/network/api_result.dart';
 import 'package:lamaerp_mobile_parent/core/network/providers.dart';
 import 'package:lamaerp_mobile_parent/core/theme/app_theme.dart';
 import 'package:lamaerp_mobile_parent/features/academics/academics_tab.dart';
 import 'package:lamaerp_mobile_parent/features/account/account_tab.dart';
+import 'package:lamaerp_mobile_parent/features/add_child/add_child_screen.dart';
 import 'package:lamaerp_mobile_parent/features/attendance/attendance_screen.dart';
+import 'package:lamaerp_mobile_parent/features/bus/bus_data.dart';
+import 'package:lamaerp_mobile_parent/features/bus/bus_screen.dart';
 import 'package:lamaerp_mobile_parent/features/calendar/calendar_screen.dart';
 import 'package:lamaerp_mobile_parent/features/compare/compare_screen.dart';
 import 'package:lamaerp_mobile_parent/features/exams/exams_screen.dart';
@@ -63,9 +67,10 @@ void main() {
         apiClientProvider.overrideWithValue(api),
         sessionUserIdProvider.overrideWithValue('me'),
         isStudentProvider.overrideWithValue(student),
+        mapPicturesProvider.overrideWithValue(false),
       ],
       child: MaterialApp(
-        theme: AppTheme.light(),
+        theme: AppTheme.current(),
         locale: Locale(language),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -99,6 +104,8 @@ void main() {
     'calendar': const CalendarScreen(),
     'notifications': const NotificationsScreen(),
     'compare': const CompareScreen(),
+    'bus': const BusScreen(),
+    'add child': const AddChildScreen(),
     'profile': const AccountTab(),
   };
   for (final MapEntry(key: name, value: page) in pages.entries) {
@@ -140,6 +147,53 @@ void main() {
     await open(tester, const FeesTab(), failing: {'/api/fees/fee-invoices'});
     expect(find.text(l10n.totalDue), findsNothing);
     expect(find.text(l10n.loadFeesFailed), findsWidgets);
+  });
+
+  testWidgets('bus: live position and distance, and a child without a bus', (tester) async {
+    await open(tester, const BusScreen(), children: 1);
+    await tester.scrollUntilVisible(find.text(l10n.busMoving('32')), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.text(l10n.distanceFrom(l10n.kilometres('2.1'), 'Chabahil Chowk')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+
+    await open(tester, const BusScreen(), children: 2);
+    expect(find.text(l10n.notOnBus), findsOneWidget);
+  });
+
+  testWidgets('add a child: asks for a username before sending anything', (tester) async {
+    final api = await open(tester, const AddChildScreen());
+    Future<void> send() async {
+      await tester.ensureVisible(find.text(l10n.sendToSchool));
+      await settle(tester);
+      await tester.tap(find.text(l10n.sendToSchool));
+      await settle(tester);
+    }
+
+    await send();
+    expect(find.text(l10n.enterChildUsername), findsOneWidget);
+    expect(api.posted, isEmpty);
+
+    await tester.enterText(find.byType(TextField), ' sita-2083-0142 ');
+    await send();
+    final (path, body) = api.posted.single;
+    expect(path, '/api/sis/guardians/me/child-requests');
+    expect((body as Map)['Username'], 'sita-2083-0142');
+  });
+
+  testWidgets('pdf: shows its pages, and says so when it cannot be read', (tester) async {
+    const channel = MethodChannel('lamaerp/pdf');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'open') return {'id': 1, 'shapes': <double>[1.414, 0.7]};
+      return call.method == 'draw' ? throw PlatformException(code: 'pdf') : null;
+    });
+    await open(tester, const PdfScreen(name: 'Worksheet.pdf', url: '/api/files/1/original'));
+    expect(find.text(l10n.pageOf('1', '2')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+
+    messenger.setMockMethodCallHandler(channel, (call) async => throw PlatformException(code: 'pdf'));
+    await open(tester, const PdfScreen(name: 'Locked.pdf', url: '/api/files/2/original'));
+    expect(find.text(l10n.pdfUnreadable), findsOneWidget);
   });
 
   testWidgets('homework is handed in only after the student confirms', (tester) async {
@@ -191,6 +245,7 @@ class _FakeApi extends ApiClient {
     T Function(dynamic json)? fromData,
   }) async {
     if (failing.contains(path)) return ApiResult.failure('No connection.');
+    if (path == '/api/transportation/bus/u2') return ApiResult.failure('Not on a route.', statusCode: 404);
     final data = _answer(path, query ?? const {});
     return ApiResult.success(fromData != null ? fromData(data) : data as T, statusCode: 200);
   }
@@ -206,6 +261,9 @@ class _FakeApi extends ApiClient {
     posted.add((path, body));
     return ApiResult.success(null as T, statusCode: 200);
   }
+
+  @override
+  Future<Uint8List?> getBytes(String path) async => Uint8List.fromList([1]);
 
   static String _day(int fromToday) {
     final now = DateTime.now();
@@ -342,6 +400,28 @@ class _FakeApi extends ApiClient {
     if (path.startsWith('/api/leave-notes/')) {
       return [
         {'id': 'l1', 'leaveType': 'Festival', 'message': 'Going to Pokhara', 'status': 1, 'leaveFrom': _day(-20), 'leaveTo': _day(-18)},
+      ];
+    }
+    if (path.startsWith('/api/transportation/bus/')) {
+      return {
+        'routeName': 'Suntakhan to Chabahil', 'trackingConfigured': true, 'trackingAvailable': true,
+        'stop': {'name': 'Chabahil Chowk', 'latitude': 27.7172, 'longitude': 85.3466},
+        'buses': [
+          {
+            'id': 'b1', 'name': 'Bus 2', 'numberPlate': 'Ba 2 Kha 4512', 'driverName': 'Ram Bahadur', 'driverPhone': '9800000000',
+            'hasTracker': true,
+            'position': {
+              'latitude': 27.7362, 'longitude': 85.3466, 'speedKmh': 31.6,
+              'fixTimeUtc': DateTime.now().toUtc().subtract(const Duration(minutes: 1)).toIso8601String(),
+            },
+          },
+        ],
+      };
+    }
+    if (path == '/api/sis/guardians/me/child-requests') {
+      return [
+        {'id': 'r1', 'username': 'sita-2083-0142', 'status': 'Pending', 'createdAtUtc': _day(-1)},
+        {'id': 'r2', 'username': 'gita', 'status': 'Rejected', 'reason': 'This username is not correct', 'createdAtUtc': _day(-9)},
       ];
     }
     if (path == '/api/users/me') return const <String, Object?>{};

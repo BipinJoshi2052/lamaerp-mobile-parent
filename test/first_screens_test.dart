@@ -84,7 +84,7 @@ void main() {
           myChildrenProvider.overrideWith((ref) async => [child('1', 'Aarav Shrestha', 'Male'), child('2', 'Sara Shrestha', null)]),
         ],
         child: MaterialApp(
-          theme: AppTheme.light(),
+          theme: AppTheme.current(),
           locale: Locale(code),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -120,7 +120,7 @@ void main() {
     final l10n = lookupAppLocalizations(const Locale('ne'));
     int? tapped;
     await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.light(),
+      theme: AppTheme.current(),
       home: MediaQuery(
         data: const MediaQueryData(size: Size(320, 568), textScaler: TextScaler.linear(2)),
         child: Scaffold(

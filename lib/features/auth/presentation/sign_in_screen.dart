@@ -139,7 +139,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             padding: const EdgeInsets.only(top: 12),
             child: Semantics(
               liveRegion: true,
-              child: Text(error, style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600)),
+              child: Text(error, style: TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600)),
             ),
           ),
         const SizedBox(height: 16),

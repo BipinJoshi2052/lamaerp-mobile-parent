@@ -115,7 +115,7 @@ class _Block extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Semantics(header: true, child: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
-              Text(note, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
+              Text(note, style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
               for (final row in rows) Padding(padding: const EdgeInsets.only(top: 16), child: row),
             ],
           ),
@@ -155,7 +155,7 @@ class _Bar extends ConsumerWidget {
               if (detail != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 3),
-                  child: Text(detail, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
+                  child: Text(detail, style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
                 ),
             ],
           ),

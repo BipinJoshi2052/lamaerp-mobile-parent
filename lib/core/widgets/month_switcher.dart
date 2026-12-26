@@ -28,7 +28,7 @@ class MonthSwitcher extends StatelessWidget {
             children: [
               Text(month.title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
               if (subtitle != null)
-                Text(subtitle, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                Text(subtitle, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
             ],
           ),
         ),

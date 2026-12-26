@@ -1,21 +1,24 @@
 import 'package:flutter/material.dart';
 
+import '../config/brand.dart';
 import 'app_colors.dart';
 
 class AppTheme {
   AppTheme._();
 
-  static ThemeData light() {
+  /// Follows [AppColors.isDark], so build it again after that changes.
+  static ThemeData current() {
     final base = ThemeData(
       useMaterial3: true,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: AppColors.primary,
+        seedColor: Brand.primary,
         primary: AppColors.primary,
+        onPrimary: AppColors.onPrimary,
         secondary: AppColors.accent,
-        surface: Colors.white,
+        surface: AppColors.surface,
         onSurface: AppColors.textPrimary,
         error: AppColors.danger,
-        brightness: Brightness.light,
+        brightness: AppColors.isDark ? Brightness.dark : Brightness.light,
       ),
       scaffoldBackgroundColor: AppColors.page,
       fontFamily: 'Urbanist',
@@ -42,7 +45,7 @@ class AppTheme {
         ),
       ),
       cardTheme: CardThemeData(
-        color: Colors.white,
+        color: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         shadowColor: AppColors.shadow,
         elevation: 3,
@@ -51,7 +54,7 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
+        fillColor: AppColors.surface,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
         border: field(AppColors.fieldBorder),
         enabledBorder: field(AppColors.fieldBorder),
@@ -59,13 +62,13 @@ class AppTheme {
         focusedBorder: field(AppColors.primary, 2),
         errorBorder: field(AppColors.danger),
         focusedErrorBorder: field(AppColors.danger, 2),
-        hintStyle: const TextStyle(color: AppColors.textMuted),
-        labelStyle: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+        hintStyle: TextStyle(color: AppColors.textMuted),
+        labelStyle: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
+          foregroundColor: AppColors.onPrimary,
           minimumSize: const Size.fromHeight(56),
           shape: const StadiumBorder(),
           textStyle: base.textTheme.labelLarge?.copyWith(fontSize: 17, fontWeight: FontWeight.w600),
@@ -75,9 +78,9 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.primary,
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.surface,
           minimumSize: const Size.fromHeight(56),
-          side: const BorderSide(color: AppColors.primary, width: 1.5),
+          side: BorderSide(color: AppColors.primary, width: 1.5),
           shape: const StadiumBorder(),
           textStyle: base.textTheme.labelLarge?.copyWith(fontSize: 16, fontWeight: FontWeight.w600),
         ),
@@ -88,15 +91,16 @@ class AppTheme {
           textStyle: base.textTheme.labelLarge?.copyWith(fontSize: 15, fontWeight: FontWeight.w600),
         ),
       ),
-      dividerTheme: const DividerThemeData(color: AppColors.border, thickness: 1, space: 1),
-      bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: Colors.white,
+      dividerTheme: DividerThemeData(color: AppColors.border, thickness: 1, space: 1),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.textPrimary,
+        contentTextStyle: TextStyle(color: AppColors.page, fontWeight: FontWeight.w500),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
     );

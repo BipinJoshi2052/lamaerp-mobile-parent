@@ -47,7 +47,7 @@ class WelcomeScreen extends ConsumerWidget {
           style: const TextStyle(fontSize: 32, height: 1.2, fontWeight: FontWeight.w600, letterSpacing: -0.5),
         ),
         const SizedBox(height: 8),
-        Text(l10n.welcomeBody, style: const TextStyle(fontSize: 16, height: 1.4, color: AppColors.textSecondary)),
+        Text(l10n.welcomeBody, style: TextStyle(fontSize: 16, height: 1.4, color: AppColors.textSecondary)),
         const SizedBox(height: 20),
         Text(l10n.chooseLanguage, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
         const SizedBox(height: 10),
@@ -102,7 +102,7 @@ class _LanguageCard extends StatelessWidget {
           children: [
             Text(name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
             const SizedBox(height: 2),
-            Text(note, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+            Text(note, style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
           ],
         ),
       ),

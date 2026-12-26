@@ -80,7 +80,7 @@ class _ChildLine extends ConsumerWidget {
                 ref.watch(attendanceProvider(period)).when(
                       data: (data) {
                         final rate = data.rate;
-                        if (rate == null) return Text(l10n.noAttendance, style: const TextStyle(color: AppColors.textSecondary));
+                        if (rate == null) return Text(l10n.noAttendance, style: TextStyle(color: AppColors.textSecondary));
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -92,7 +92,7 @@ class _ChildLine extends ConsumerWidget {
                                 if (data.absent > 0) l10n.absentCount(dates.digits(data.absent)),
                                 if (data.lateDays > 0) l10n.lateCount(dates.digits(data.lateDays)),
                               ].join(', '),
-                              style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+                              style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
                             ),
                           ],
                         );
@@ -108,7 +108,7 @@ class _ChildLine extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: 6),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+          Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
         ],
       ),
     );
@@ -154,7 +154,7 @@ class _ChildMonth extends ConsumerWidget {
                 const SizedBox(height: 14),
                 SoftCard(
                   child: rate == null
-                      ? Text(l10n.noAttendance, style: const TextStyle(color: AppColors.textSecondary))
+                      ? Text(l10n.noAttendance, style: TextStyle(color: AppColors.textSecondary))
                       : Row(
                           children: [
                             Text(
@@ -171,7 +171,7 @@ class _ChildMonth extends ConsumerWidget {
                                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                                   ),
                                   if (data.lateDays > 0)
-                                    Text(l10n.lateCounts, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
+                                    Text(l10n.lateCounts, style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
                                 ],
                               ),
                             ),
@@ -187,7 +187,7 @@ class _ChildMonth extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(dates.full(r.date), style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
+                            Text(dates.full(r.date), style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
                             const SizedBox(height: 2),
                             Text(r.remarks!.trim()),
                           ],
@@ -210,7 +210,7 @@ class _ChildMonth extends ConsumerWidget {
 ({Color background, Color foreground, IconData icon}) _look(AttendanceStatus status) => switch (status) {
       AttendanceStatus.present => (background: AppColors.successBg, foreground: AppColors.success, icon: Icons.check_rounded),
       AttendanceStatus.tardy => (background: AppColors.warningBg, foreground: AppColors.warning, icon: Icons.schedule_rounded),
-      AttendanceStatus.absent => (background: AppColors.danger, foreground: Colors.white, icon: Icons.close_rounded),
+      AttendanceStatus.absent => (background: AppColors.danger, foreground: AppColors.onDanger, icon: Icons.close_rounded),
     };
 
 class _Legend extends StatelessWidget {
@@ -257,7 +257,7 @@ class _MonthGrid extends StatelessWidget {
                   name,
                   textAlign: TextAlign.center,
                   maxLines: 1,
-                  style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary, fontWeight: FontWeight.w500),
+                  style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary, fontWeight: FontWeight.w500),
                 ),
               ),
           ],

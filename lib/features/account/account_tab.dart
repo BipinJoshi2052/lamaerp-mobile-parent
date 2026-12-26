@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/config/brand.dart';
 import '../../core/config/feature_flags.dart';
@@ -7,6 +8,8 @@ import '../../core/dates/app_dates.dart';
 import '../../core/security/app_lock.dart';
 import '../../core/storage/app_prefs.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/look.dart';
+import '../../core/widgets/brand_widgets.dart';
 import '../../core/widgets/error_retry.dart';
 import '../../core/widgets/page_frame.dart';
 import '../../core/widgets/language_picker.dart';
@@ -47,7 +50,7 @@ class AccountTab extends ConsumerWidget {
                     children: [
                       Text(user?.name ?? '', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
                       const SizedBox(height: 2),
-                      Text([user?.role ?? '', user?.email ?? ''].where((t) => t.isNotEmpty).join(', '), style: const TextStyle(color: AppColors.textSecondary, fontSize: 14)),
+                      Text([user?.role ?? '', user?.email ?? ''].where((t) => t.isNotEmpty).join(', '), style: TextStyle(color: AppColors.textSecondary, fontSize: 14)),
                     ],
                   ),
                 ),
@@ -63,7 +66,7 @@ class AccountTab extends ConsumerWidget {
                     padding: const EdgeInsets.all(16),
                     child: Text(
                       isStudent ? l10n.studentRecordMissing : l10n.noChildrenLinked,
-                      style: const TextStyle(color: AppColors.textSecondary),
+                      style: TextStyle(color: AppColors.textSecondary),
                     ),
                   ),
                 )
@@ -95,6 +98,20 @@ class AccountTab extends ConsumerWidget {
             onRetry: () => ref.invalidate(myChildrenProvider),
           ),
         ),
+        if (!isStudent) ...[
+          const SizedBox(height: 12),
+          SoftCard(
+            onTap: () => context.push('/add-child'),
+            child: Row(
+              children: [
+                Icon(Icons.person_add_alt_outlined, color: AppColors.primary),
+                const SizedBox(width: 14),
+                Expanded(child: Text(l10n.addChild, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
+                Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+              ],
+            ),
+          ),
+        ],
         SectionTitle(l10n.settings),
         Card(
           child: Column(
@@ -129,6 +146,24 @@ class AccountTab extends ConsumerWidget {
                 ),
               ),
               const Divider(height: 1),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.dark_mode_outlined),
+                        const SizedBox(width: 16),
+                        Expanded(child: Text(l10n.look, style: const TextStyle(fontSize: 16))),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    const LookPicker(),
+                  ],
+                ),
+              ),
+              const Divider(height: 1),
               const AppLockSwitch(),
               const Divider(height: 1),
               ListTile(
@@ -144,7 +179,7 @@ class AccountTab extends ConsumerWidget {
         SizedBox(
           width: double.infinity,
           child: OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger, side: const BorderSide(color: AppColors.danger)),
+            style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger, side: BorderSide(color: AppColors.danger)),
             onPressed: () => ref.read(authControllerProvider.notifier).signOut(),
             icon: const Icon(Icons.logout),
             label: Text(l10n.signOut),

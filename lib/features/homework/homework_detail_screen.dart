@@ -67,7 +67,7 @@ class HomeworkDetailScreen extends ConsumerWidget {
               Text(
                 l10n.handedInOn(dates.short(handedInAt)),
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
               ),
             ],
           ],
@@ -92,7 +92,7 @@ class HomeworkDetailScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (item.grade != null)
-                Text(l10n.grade(item.grade!), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: AppColors.success)),
+                Text(l10n.grade(item.grade!), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: AppColors.success)),
               if (item.remarks != null) Text(item.remarks!, style: const TextStyle(height: 1.45)),
             ],
           ),
@@ -116,7 +116,7 @@ class HomeworkDetailScreen extends ConsumerWidget {
         if (isStudent)
           HandInForm(homeworkId: item.homeworkId, studentUserId: studentUserId)
         else
-          SoftCard(child: Text(l10n.handInFromStudentAccount, style: const TextStyle(color: AppColors.textSecondary, height: 1.4))),
+          SoftCard(child: Text(l10n.handInFromStudentAccount, style: TextStyle(color: AppColors.textSecondary, height: 1.4))),
       ],
     ];
   }
@@ -148,7 +148,7 @@ class _Steps extends StatelessWidget {
                       child: Icon(
                         i < done || (i == done && done > 0) ? Icons.check_rounded : Icons.circle,
                         size: i < done || (i == done && done > 0) ? 16 : 8,
-                        color: i == done ? AppColors.onAccent : Colors.white,
+                        color: i == done ? AppColors.onAccent : AppColors.onPrimary,
                       ),
                     ),
                     Expanded(child: Container(height: 4, color: i == labels.length - 1 ? Colors.transparent : _color(i < done))),

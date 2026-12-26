@@ -537,5 +537,106 @@
     }
   },
   "nextExam": "Next exam",
-  "examsGoingOn": "Exams now"
+  "examsGoingOn": "Exams now",
+  "look": "Light or dark",
+  "lookSameAsPhone": "Like phone",
+  "lookLight": "Light",
+  "lookDark": "Dark",
+  "pageOf": "Page {page} of {total}",
+  "@pageOf": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfUnreadable": "This PDF can't be opened here. It may be damaged or need a password.",
+  "addChild": "Add a child",
+  "addChildBody": "Type the username your child signs in with. The school checks it, then adds your child to your account.",
+  "childUsername": "Child's username",
+  "enterChildUsername": "Enter your child's username.",
+  "yourRelation": "You are the child's",
+  "relationFather": "Father",
+  "relationMother": "Mother",
+  "relationGuardian": "Guardian",
+  "sendToSchool": "Send to the school",
+  "childRequestSent": "Sent. You'll get a notification when the school answers.",
+  "cancelRequest": "Cancel request",
+  "schoolBus": "School bus",
+  "schoolBusBody": "Where the bus is now",
+  "notOnBus": "Not on a bus route",
+  "notOnBusHelp": "The school hasn't put this student on a bus route. If that's wrong, ask the school office.",
+  "loadBusFailed": "Could not load the bus.",
+  "busRoute": "Route",
+  "busStop": "Stop",
+  "busDriver": "Driver",
+  "noBusOnRoute": "No bus has been set for this route yet.",
+  "busTrackingDown": "The bus location can't be reached right now. It will be tried again by itself.",
+  "busNoTracker": "Location isn't available for this bus",
+  "busNoLocation": "No location yet",
+  "busMoving": "Moving, {speed} km/h",
+  "@busMoving": {
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "busStopped": "Stopped",
+  "busSeenMinutes": "Last seen {count} min ago",
+  "@busSeenMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "busSeenHours": "Last seen {count} h ago",
+  "@busSeenHours": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "busSeenOn": "Last seen {date}",
+  "@busSeenOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "metres": "{count} m",
+  "@metres": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "kilometres": "{count} km",
+  "@kilometres": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "distanceFrom": "About {distance} from {place}",
+  "@distanceFrom": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "straightLine": "In a straight line. The road is longer.",
+  "showBus": "Show the bus"
 }

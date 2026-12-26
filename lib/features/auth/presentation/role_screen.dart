@@ -99,7 +99,7 @@ class _RoleCard extends StatelessWidget {
                 children: [
                   Text(title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
-                  Text(body, style: const TextStyle(fontSize: 14, height: 1.35, color: AppColors.textSecondary)),
+                  Text(body, style: TextStyle(fontSize: 14, height: 1.35, color: AppColors.textSecondary)),
                 ],
               ),
             ),

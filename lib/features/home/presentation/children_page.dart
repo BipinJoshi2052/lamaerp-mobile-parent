@@ -72,7 +72,7 @@ class ChildSwitcher extends ConsumerWidget {
       label: canSwitch ? '${l10n.switchChild}, $name' : name,
       excludeSemantics: true,
       child: Material(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(25),
         child: InkWell(
           borderRadius: BorderRadius.circular(25),
@@ -96,7 +96,7 @@ class ChildSwitcher extends ConsumerWidget {
                   ),
                   if (!canSwitch) const SizedBox(width: 10),
                 ],
-                if (canSwitch) const Icon(Icons.expand_more_rounded, color: AppColors.textSecondary),
+                if (canSwitch) Icon(Icons.expand_more_rounded, color: AppColors.textSecondary),
               ],
             ),
           ),
@@ -120,7 +120,7 @@ class ChildHeading extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(child: Text(child.studentName, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600))),
             if (child.classSection.isNotEmpty)
-              Text(child.classSection, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
+              Text(child.classSection, style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
           ],
         ),
       );

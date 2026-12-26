@@ -37,7 +37,7 @@ class _AlertTopicsState extends State<AlertTopics> {
             activeTrackColor: AppColors.primary,
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             title: Text(topic.$1, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-            subtitle: Text(topic.$2, style: const TextStyle(color: AppColors.textSecondary)),
+            subtitle: Text(topic.$2, style: TextStyle(color: AppColors.textSecondary)),
           ),
         ],
         if (_explained)
@@ -49,7 +49,7 @@ class _AlertTopicsState extends State<AlertTopics> {
               color: AppColors.warningBg,
               child: Text(
                 l10n.alertsComingSoon,
-                style: const TextStyle(color: AppColors.warning, height: 1.35, fontWeight: FontWeight.w600),
+                style: TextStyle(color: AppColors.warning, height: 1.35, fontWeight: FontWeight.w600),
               ),
             ),
           ),
