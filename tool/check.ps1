@@ -24,6 +24,7 @@ function Step([string]$Name, [string]$Command) {
   }
 }
 
+Step 'Translations' 'flutter gen-l10n'
 Step 'Analyze' 'flutter analyze --no-fatal-infos'
 Step 'Test' 'flutter test'
 

@@ -69,6 +69,26 @@ class ApiClient {
   }) =>
       _send<T>('DELETE', path, requireAuth: requireAuth, fromData: fromData);
 
+  /// Sends one file as a form. The form is built again for each try, because one that has been sent
+  /// can't be sent a second time after the sign-in is refreshed.
+  Future<ApiResult<T>> upload<T>(
+    String path, {
+    required Uint8List bytes,
+    required String fileName,
+    Map<String, String> fields = const {},
+    T Function(dynamic json)? fromData,
+  }) {
+    final lower = fileName.toLowerCase();
+    final type = lower.endsWith('.png')
+        ? DioMediaType('image', 'png')
+        : lower.endsWith('.jpg') || lower.endsWith('.jpeg')
+            ? DioMediaType('image', 'jpeg')
+            : null;
+    FormData form() =>
+        FormData.fromMap({...fields, 'file': MultipartFile.fromBytes(bytes, filename: fileName, contentType: type)});
+    return _send<T>('POST', path, body: form, requireAuth: true, fromData: fromData);
+  }
+
   Future<ApiResult<T>> _send<T>(
     String method,
     String path, {
@@ -171,8 +191,14 @@ class ApiClient {
     return _dio.request(
       path,
       queryParameters: query,
-      data: body,
-      options: Options(method: method, headers: headers, responseType: responseType),
+      data: body is FormData Function() ? body() : body,
+      options: Options(
+        method: method,
+        headers: headers,
+        responseType: responseType,
+        // The server makes a small copy of a picture before it answers.
+        receiveTimeout: body is FormData Function() ? const Duration(seconds: 60) : null,
+      ),
     );
   }
 

@@ -9,8 +9,8 @@ import 'person_avatar.dart';
 Future<void> showSwitchChildSheet(BuildContext context, WidgetRef ref) {
   return showModalBottomSheet(
     context: context,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-    builder: (context) => const _SwitchChildSheet(),
+    isScrollControlled: true,
+    builder: (context) => const SingleChildScrollView(child: _SwitchChildSheet()),
   );
 }
 
@@ -21,7 +21,7 @@ class _SwitchChildSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final childrenAsync = ref.watch(myChildrenProvider);
     final selected = ref.watch(currentChildProvider);
-    final showAll = ref.watch(showAllChildrenProvider);
+    final showAll = ref.watch(isShowingAllProvider);
     final l10n = context.l10n;
 
     return SafeArea(
@@ -35,7 +35,7 @@ class _SwitchChildSheet extends ConsumerWidget {
               child: Container(width: 40, height: 4, margin: const EdgeInsets.only(bottom: 16),
                   decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(2))),
             ),
-            Text(l10n.switchChild, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+            Text(l10n.switchChild, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
             const SizedBox(height: 16),
             childrenAsync.when(
               data: (children) => Column(
@@ -43,13 +43,10 @@ class _SwitchChildSheet extends ConsumerWidget {
                   if (children.length > 1)
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: const CircleAvatar(
-                        backgroundColor: AppColors.navyBase,
-                        child: Icon(Icons.groups, color: Colors.white),
-                      ),
-                      title: Text(l10n.allChildren, style: const TextStyle(fontWeight: FontWeight.w700)),
+                      leading: const AllChildrenAvatar(),
+                      title: Text(l10n.allChildren, style: const TextStyle(fontWeight: FontWeight.w600)),
                       subtitle: Text(l10n.childrenCount(ref.watch(appDatesProvider).digits(children.length))),
-                      trailing: showAll ? const Icon(Icons.check_circle, color: AppColors.navyBase) : null,
+                      trailing: showAll ? const Icon(Icons.check_circle, color: AppColors.primary) : null,
                       onTap: () {
                         ref.read(showAllChildrenProvider.notifier).state = true;
                         Navigator.of(context).pop();
@@ -59,13 +56,12 @@ class _SwitchChildSheet extends ConsumerWidget {
                   final isSelected = !showAll && c.studentUserId == selected?.studentUserId;
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: PersonAvatar(name: c.studentName, photoUrl: c.photoUrl),
-                    title: Text(c.studentName, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    leading: ChildAvatar(child: c),
+                    title: Text(c.studentName, style: const TextStyle(fontWeight: FontWeight.w600)),
                     subtitle: Text(c.classSection.isEmpty ? (c.relation ?? '') : c.classSection),
-                    trailing: isSelected ? const Icon(Icons.check_circle, color: AppColors.navyBase) : null,
+                    trailing: isSelected ? const Icon(Icons.check_circle, color: AppColors.primary) : null,
                     onTap: () {
-                      ref.read(selectedChildProvider.notifier).state = c;
-                      ref.read(showAllChildrenProvider.notifier).state = false;
+                      selectChild(ref, c);
                       Navigator.of(context).pop();
                     },
                   );

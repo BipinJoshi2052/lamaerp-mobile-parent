@@ -12,26 +12,14 @@
   "errorVerifySchool": "Could not verify that organization.",
   "errorEnterSchoolCodeFirst": "Please enter your school code first.",
   "errorSignInFailed": "Sign in failed. Please try again.",
-  "splashTagline": "For students, parents and teachers",
   "splashCredit": "Software Shark Tech · Made in Nepal",
-  "onboardingTitle1": "Know what happened\nat school today",
-  "onboardingBody1": "Attendance, homework and results in one place.",
-  "onboardingTitle2": "Homework and results,\nas soon as they're ready",
-  "onboardingBody2": "Get notified the moment a teacher posts homework, marks a result, or sends a notice.",
-  "onboardingTitle3": "One app for every child",
-  "onboardingBody3": "Switch between your children in a tap — attendance, fees and homework, all kept separate.",
-  "skip": "Skip",
-  "next": "Next",
   "getStarted": "Get started",
   "signIn": "Sign in",
-  "signInIntro": "Students, parents and teachers use the same app. We show the right screens for you.",
   "schoolCode": "School code",
   "enterSchoolCode": "Enter your school code.",
-  "change": "Change",
   "continueButton": "Continue",
   "email": "Email",
   "password": "Password",
-  "enterEmailAndPassword": "Enter your email and password.",
   "verificationCode": "Verification code",
   "enterVerificationCode": "Enter the verification code.",
   "emailCodeHint": "We emailed you a 6-digit code. It works for 10 minutes.",
@@ -56,27 +44,6 @@
   "backToSignIn": "Back to sign in",
   "home": "Home",
   "fees": "Fees",
-  "messages": "Messages",
-  "menu": "Menu",
-  "account": "Account",
-  "messagesSoon": "Teacher-parent messaging isn't wired up yet.",
-  "comingSoon": "{feature} is coming soon",
-  "@comingSoon": {
-    "placeholders": {
-      "feature": {
-        "type": "String"
-      }
-    }
-  },
-  "comingSoonBody": "We're still building this. Check back soon.",
-  "namaste": "Namaste, {name}",
-  "@namaste": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "notifications": "Notifications",
   "studentRecordMissing": "Your student record isn't set up yet. Ask your school's admin office.",
   "noChildrenLinkedHelp": "No children linked to your account yet. Ask your school's admin office to link you as a guardian.",
@@ -93,18 +60,12 @@
   "loadDetailsFailed": "Couldn't load your details.",
   "loadChildrenFailed": "Couldn't load your children.",
   "loadClassFailed": "Couldn't load your class.",
-  "pullToRetry": "Pull down to try again.",
   "attendance": "Attendance",
   "homework": "Homework",
   "results": "Results",
-  "bus": "Bus",
-  "schoolBus": "School bus",
   "timetable": "Timetable",
   "notices": "Notices",
   "leave": "Leave",
-  "more": "More",
-  "libraryLabel": "Library",
-  "documents": "Documents",
   "calendar": "Calendar",
   "switchChild": "Switch child",
   "myClass": "My class",
@@ -139,11 +100,8 @@
     }
   },
   "noAttendance": "No attendance recorded this month.",
-  "filterDue": "Due",
-  "filterSubmitted": "Submitted",
   "filterChecked": "Checked",
   "filterAll": "All",
-  "nothingHere": "Nothing here.",
   "loadHomeworkFailed": "Could not load homework.",
   "dueOn": "Due {date}",
   "@dueOn": {
@@ -153,7 +111,6 @@
       }
     }
   },
-  "openFromHomeworkList": "Open this from the homework list.",
   "teacherFeedback": "Teacher feedback",
   "grade": "Grade: {grade}",
   "@grade": {
@@ -175,7 +132,6 @@
     }
   },
   "rank": "Rank",
-  "marks": "Marks",
   "percent": "Percent",
   "loadTimetableFailed": "Could not load the timetable.",
   "noTimetable": "No timetable set yet.",
@@ -217,7 +173,6 @@
   "requestLeave": "Request leave",
   "forWhichChild": "For which child?",
   "chooseChildForLeave": "Choose which child this leave is for.",
-  "loadStudentFailed": "Could not load the student. Go back and try again.",
   "from": "From",
   "to": "To",
   "reason": "Reason",
@@ -376,5 +331,211 @@
         "type": "String"
       }
     }
-  }
+  },
+  "welcomeTitle": "Every child, every school day, in one place",
+  "welcomeBody": "Attendance, homework, results and fees for the whole family.",
+  "chooseLanguage": "Choose your language",
+  "schoolPicture": "Three children walking to school in the morning",
+  "stepOf": "Step {step} of {total}",
+  "@stepOf": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "roleTitle": "Who will use this phone?",
+  "roleParent": "I'm a parent",
+  "roleParentBody": "See all your children together, with their results, homework and fees.",
+  "roleStudent": "I'm a student",
+  "roleStudentBody": "See your own homework, timetable and results.",
+  "signInAsParent": "Sign in as a parent",
+  "signInAsStudent": "Sign in as a student",
+  "signInParentHint": "Use the email the school has on file for you.",
+  "signInStudentHint": "Use the email or username the school gave you.",
+  "emailOrUsername": "Email or username",
+  "enterLoginAndPassword": "Enter your email or username, and your password.",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "codeTitle": "Enter the 6-digit code",
+  "codeLabel": "Code",
+  "yourChildren": "Your children",
+  "foundOneChild": "We found your child",
+  "foundChildren": "We found {count} children",
+  "@foundChildren": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "foundChildrenBody": "The school has linked them to your account.",
+  "yesMyChild": "Yes, this is my child",
+  "yesMyChildren": "Yes, these are my children",
+  "somethingWrong": "Something is wrong",
+  "somethingWrongBody": "If a child is missing or shouldn't be here, ask the school office to correct it. You can keep using the app in the meantime.",
+  "ok": "OK",
+  "alerts": "Alerts",
+  "alertsTitle": "What should we tell you about?",
+  "alertsBody": "All of these are on for now.",
+  "alertHomeworkBody": "New work and due dates",
+  "alertResultsBody": "When a report card is published",
+  "alertFeesBody": "New bills and payment receipts",
+  "alertsComingSoon": "Turning single alerts off is coming soon. For now they all stay on.",
+  "openTheApp": "Open the app",
+  "welcomeName": "Welcome, {name}",
+  "@welcomeName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "academics": "Academics",
+  "academicsAttendance": "Days present, late and absent",
+  "academicsHomework": "Work to do and work handed in",
+  "academicsResults": "Marks, grades and report cards",
+  "academicsExams": "Exam dates and rooms",
+  "academicsTimetable": "Classes for each day",
+  "academicsLeave": "Ask for leave and see replies",
+  "profile": "Profile",
+  "licences": "Licences",
+  "filterPersonal": "Personal",
+  "noPersonal": "No personal notifications yet.",
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month",
+  "absentCount": "{count} absent",
+  "@absentCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "lateCounts": "Late days count as present.",
+  "remarks": "Remarks",
+  "openOnWebsite": "Open this one on the school's website.",
+  "loadFileFailed": "Could not load this file.",
+  "appLock": "Fingerprint or face unlock",
+  "appLockBody": "Asked when the app is opened. The phone's own PIN also works.",
+  "appLockReason": "Confirm it's you to open the app",
+  "appLockFailed": "That didn't work, so nothing was changed.",
+  "appLocked": "The app is locked.",
+  "unlock": "Unlock",
+  "dueToday": "Due today",
+  "dueTomorrow": "Due tomorrow",
+  "wasDue": "Late, was due {date}",
+  "@wasDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "toDo": "To do",
+  "handedIn": "Handed in",
+  "noHomeworkToDo": "No homework to do.",
+  "noHomeworkHandedIn": "Nothing handed in yet.",
+  "waitingToBeChecked": "Waiting to be checked",
+  "homeworkGone": "This homework is no longer in the list.",
+  "fromTheTeacher": "From the teacher",
+  "handedInOn": "Handed in {date}",
+  "@handedInOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "handedInWork": "Work handed in",
+  "handIn": "Hand in",
+  "handInFromStudentAccount": "Work is handed in from the student's own account.",
+  "photoTooBig": "A photo was too big and was left out. The limit is 5 MB.",
+  "tooManyPhotos": "Only {count} photos can be added.",
+  "@tooManyPhotos": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "photosNotAllowed": "The app couldn't open your camera or photos. Allow it in the phone's settings.",
+  "handInEmpty": "Add a photo of your work, or write a note.",
+  "handInQuestion": "Hand in this homework?",
+  "handInOnce": "You can only hand it in once. You can't change it afterwards.",
+  "cancel": "Cancel",
+  "handInSent": "Homework handed in.",
+  "takePhoto": "Take photo",
+  "choosePhotos": "Choose photos",
+  "removePhoto": "Remove photo",
+  "earlierExams": "Earlier exams",
+  "marksOf": "{marks} of {total}",
+  "@marksOf": {
+    "placeholders": {
+      "marks": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "perChild": "For each child",
+  "noFeesDue": "Nothing due",
+  "eventsThisMonth": "Events this month",
+  "compare": "Compare",
+  "compareChildren": "Compare children",
+  "compareChildrenBody": "Attendance, results and homework side by side",
+  "compareResultsNote": "Each child's newest exam",
+  "compareHomeworkNote": "Work handed in",
+  "noHomeworkGiven": "No homework given yet.",
+  "needsAttention": "Needs your attention",
+  "nothingNeedsAttention": "Nothing needs you right now.",
+  "someNotLoaded": "Some details could not be loaded. Pull down to try again.",
+  "absentToday": "Absent today",
+  "homeworkLate": "{count} homework late",
+  "@homeworkLate": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "homeworkSoon": "{count} homework due by tomorrow",
+  "@homeworkSoon": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "feesDueAmount": "Fees due: {amount}",
+  "@feesDueAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homeworkToDo": "Homework to do",
+  "feesDue": "Fees due",
+  "quickAccess": "Quick access",
+  "todaysClasses": "Today's classes",
+  "classNow": "Class now",
+  "nextClass": "Next class",
+  "noMoreClasses": "No more classes today",
+  "allDone": "All done",
+  "countToDo": "{count} to do",
+  "@countToDo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "nextExam": "Next exam",
+  "examsGoingOn": "Exams now"
 }

@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/dates/app_dates.dart';
-import '../../core/dates/bs_date.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/brand_widgets.dart';
 import '../../core/widgets/error_retry.dart';
+import '../../core/widgets/month_switcher.dart';
+import '../../core/widgets/page_frame.dart';
 import '../../l10n/l10n.dart';
 import 'calendar_event.dart';
 import 'calendar_event_tile.dart';
@@ -34,129 +36,64 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final l10n = context.l10n;
     final dates = ref.watch(appDatesProvider);
 
-    final bs = dates.showsBs ? BsDate.fromAd(_anchor) : null;
-    final bsInfo = bs == null ? null : BsDate.monthInfo(bs.year, bs.month);
-    final first = bsInfo?.firstDay ?? DateTime(_anchor.year, _anchor.month);
-    final length = bsInfo?.length ?? DateUtils.getDaysInMonth(_anchor.year, _anchor.month);
-    final last = DateTime(first.year, first.month, first.day + length - 1);
-
-    final range = (from: first, to: last);
+    final month = dates.monthOf(_anchor);
+    final range = (from: month.first, to: month.last);
     final eventsAsync = ref.watch(calendarEventsProvider(range));
     final events = eventsAsync.maybeWhen(data: (e) => e, orElse: () => const <CalendarEvent>[]);
     final selected = _selectedDay;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.calendar),
-        actions: [TextButton(onPressed: () => _goTo(DateTime.now()), child: Text(l10n.today))],
-      ),
-      body: RefreshIndicator(
-        onRefresh: () async => ref.invalidate(calendarEventsProvider(range)),
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
-          children: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        IconButton(
-                          onPressed: () => _goTo(DateTime(first.year, first.month, first.day - 1)),
-                          icon: const Icon(Icons.chevron_left),
-                        ),
-                        Expanded(
-                          child: Column(
-                            children: [
-                              Text(
-                                bs == null ? dates.adMonth(first) : dates.bsMonth(bs),
-                                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
-                              ),
-                              if (bs != null)
-                                Text(
-                                  '${dates.adMonth(first)} - ${dates.adMonth(last)}',
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
-                                ),
-                            ],
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: () => _goTo(DateTime(last.year, last.month, last.day + 1)),
-                          icon: const Icon(Icons.chevron_right),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    _MonthGrid(
-                      first: first,
-                      length: length,
-                      showsBs: bs != null,
-                      dates: dates,
-                      events: events,
-                      selected: selected,
-                      onTap: (day) => setState(() => _selectedDay = day == _selectedDay ? null : day),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-            if (selected != null)
-              Row(
-                children: [
-                  Expanded(child: Text(dates.full(selected), style: const TextStyle(fontWeight: FontWeight.w800))),
-                  TextButton(onPressed: () => setState(() => _selectedDay = null), child: Text(l10n.showWholeMonth)),
-                ],
-              ),
-            eventsAsync.when(
-              data: (all) {
-                final shown = selected == null ? all : all.where((e) => e.overlaps(selected, selected)).toList();
-                if (shown.isEmpty) {
-                  return Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(
-                      selected == null ? l10n.noEventsThisMonth : l10n.noEventsThisDay,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: AppColors.textSecondary),
-                    ),
-                  );
-                }
-                return Column(
-                  children: [
-                    for (final e in shown) Padding(padding: const EdgeInsets.only(bottom: 10), child: CalendarEventTile(event: e)),
-                  ],
-                );
-              },
-              loading: () => const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
-              error: (e, st) => ErrorRetry(
-                title: l10n.loadEventsFailed,
-                error: e,
-                onRetry: () => ref.invalidate(calendarEventsProvider(range)),
-              ),
+    return PageFrame(
+      title: l10n.calendar,
+      trailing: TextButton(onPressed: () => _goTo(DateTime.now()), child: Text(l10n.today)),
+      top: MonthSwitcher(month: month, onChanged: _goTo),
+      onRefresh: () async => ref.invalidate(calendarEventsProvider(range)),
+      children: [
+        SoftCard(
+          padding: const EdgeInsets.fromLTRB(8, 14, 8, 12),
+          child: _MonthGrid(
+            month: month,
+            dates: dates,
+            events: events,
+            selected: selected,
+            onTap: (day) => setState(() => _selectedDay = day == _selectedDay ? null : day),
+          ),
+        ),
+        SectionTitle(
+          selected == null ? l10n.eventsThisMonth : dates.full(selected),
+          action: selected == null ? null : l10n.showWholeMonth,
+          onAction: () => setState(() => _selectedDay = null),
+        ),
+        ...eventsAsync.when(
+          data: (all) {
+            final shown = selected == null ? all : all.where((e) => e.overlaps(selected, selected)).toList();
+            if (shown.isEmpty) return [EmptyNote(selected == null ? l10n.noEventsThisMonth : l10n.noEventsThisDay)];
+            return [
+              for (final e in shown) Padding(padding: const EdgeInsets.only(bottom: 12), child: CalendarEventTile(event: e)),
+            ];
+          },
+          loading: () => const [LoadingBlock()],
+          error: (e, st) => [
+            ErrorRetry(
+              title: l10n.loadEventsFailed,
+              error: e,
+              onRetry: () => ref.invalidate(calendarEventsProvider(range)),
             ),
           ],
         ),
-      ),
+      ],
     );
   }
 }
 
 class _MonthGrid extends StatelessWidget {
-  final DateTime first;
-  final int length;
-  final bool showsBs;
+  final CalendarMonth month;
   final AppDates dates;
   final List<CalendarEvent> events;
   final DateTime? selected;
   final ValueChanged<DateTime> onTap;
 
   const _MonthGrid({
-    required this.first,
-    required this.length,
-    required this.showsBs,
+    required this.month,
     required this.dates,
     required this.events,
     required this.selected,
@@ -165,8 +102,8 @@ class _MonthGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final leading = first.weekday % 7; // Sunday = 0
-    final weeks = (leading + length + 6) ~/ 7;
+    final leading = month.first.weekday % 7; // Sunday = 0
+    final weeks = (leading + month.length + 6) ~/ 7;
     final today = DateUtils.dateOnly(DateTime.now());
 
     return Column(
@@ -180,8 +117,8 @@ class _MonthGrid extends StatelessWidget {
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
                     color: i == 6 ? AppColors.danger : AppColors.textSecondary,
                   ),
                 ),
@@ -200,8 +137,8 @@ class _MonthGrid extends StatelessWidget {
   }
 
   Widget _cell(int index, {required bool isSaturday, required DateTime today}) {
-    if (index < 0 || index >= length) return const SizedBox(height: 52);
-    final day = DateTime(first.year, first.month, first.day + index);
+    if (index < 0 || index >= month.length) return const SizedBox(height: 52);
+    final day = DateTime(month.first.year, month.first.month, month.first.day + index);
     final isSelected = day == selected;
     final isToday = day == today;
     final hasEvent = events.any((e) => e.overlaps(day, day));
@@ -218,7 +155,7 @@ class _MonthGrid extends StatelessWidget {
           height: 48,
           margin: const EdgeInsets.all(2),
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.navyBase : (isToday ? AppColors.tileAmber : null),
+            color: isSelected ? AppColors.primary : (isToday ? AppColors.tileAmber : null),
             borderRadius: BorderRadius.circular(12),
           ),
           // Shrinks rather than overflows when the phone uses a large text size.
@@ -228,10 +165,10 @@ class _MonthGrid extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  dates.digits(showsBs ? index + 1 : day.day),
-                  style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 15),
+                  dates.digits(month.isBs ? index + 1 : day.day),
+                  style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 15),
                 ),
-                if (showsBs) Text('${day.day}', style: TextStyle(color: color.withValues(alpha: 0.6), fontSize: 10)),
+                if (month.isBs) Text('${day.day}', style: TextStyle(color: color.withValues(alpha: 0.6), fontSize: 11)),
                 Container(
                   width: 5, height: 5,
                   margin: const EdgeInsets.only(top: 2),

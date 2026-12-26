@@ -3,50 +3,32 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/dates/app_dates.dart';
+import '../../core/dates/clock.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/error_retry.dart';
+import '../../core/widgets/page_frame.dart';
 import '../../l10n/l10n.dart';
 import '../home/application/home_providers.dart';
+import '../home/presentation/children_page.dart';
 import 'exam_models.dart';
 import 'exam_providers.dart';
 
-/// Exam timetables for one student, or for every child.
+/// Exam dates and rooms, with the report card once results are out.
 class ExamsScreen extends ConsumerWidget {
-  final String studentUserId;
-  const ExamsScreen({super.key, required this.studentUserId});
+  const ExamsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final showAll = studentUserId == allChildrenRouteSegment;
-
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.exams)),
-      body: RefreshIndicator(
-        onRefresh: () async => ref.invalidate(studentExamsProvider),
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(20),
-          children: !showAll
-              ? [_ExamsBody(studentUserId: studentUserId)]
-              : ref.watch(myChildrenProvider).when(
-                    data: (children) => [
-                      if (children.isEmpty)
-                        Text(l10n.noChildrenLinked, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
-                      for (final c in children) ...[
-                        Text(c.studentName, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-                        const SizedBox(height: 10),
-                        _ExamsBody(studentUserId: c.studentUserId),
-                        const SizedBox(height: 24),
-                      ],
-                    ],
-                    loading: () => [const Center(child: CircularProgressIndicator())],
-                    error: (e, st) => [
-                      ErrorRetry(title: l10n.loadChildrenFailed, error: e, onRetry: () => ref.invalidate(myChildrenProvider)),
-                    ],
-                  ),
-        ),
-      ),
+    final all = ref.watch(isShowingAllProvider);
+    return ChildrenPage(
+      title: context.l10n.exams,
+      onRefresh: () => ref.invalidate(studentExamsProvider),
+      builder: (children) => [
+        for (final child in children) ...[
+          if (all) ChildHeading(child: child),
+          _ExamsBody(studentUserId: child.studentUserId),
+        ],
+      ],
     );
   }
 }
@@ -60,10 +42,7 @@ class _ExamsBody extends ConsumerWidget {
     final l10n = context.l10n;
     return ref.watch(studentExamsProvider(studentUserId)).when(
           data: (exams) => exams.isEmpty
-              ? Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(l10n.noExams, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
-                )
+              ? EmptyNote(l10n.noExams)
               : Column(
                   children: [
                     for (final e in exams)
@@ -73,7 +52,7 @@ class _ExamsBody extends ConsumerWidget {
                       ),
                   ],
                 ),
-          loading: () => const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
+          loading: () => const LoadingBlock(),
           error: (e, st) => ErrorRetry(
             title: l10n.loadExamsFailed,
             error: e,
@@ -104,13 +83,13 @@ class _ExamCard extends ConsumerWidget {
       child: ExpansionTile(
         initiallyExpanded: phase != ExamPhase.finished,
         shape: const Border(),
-        title: Text(exam.name, style: const TextStyle(fontWeight: FontWeight.w800)),
+        title: Text(exam.name, style: const TextStyle(fontWeight: FontWeight.w600)),
         subtitle: Text.rich(
           TextSpan(children: [
-            TextSpan(text: label, style: TextStyle(color: color, fontWeight: FontWeight.w700)),
-            TextSpan(text: ' · ${dates.short(exam.startDate)} - ${dates.short(exam.endDate)}'),
+            TextSpan(text: label, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+            TextSpan(text: ', ${dates.short(exam.startDate)} - ${dates.short(exam.endDate)}'),
           ]),
-          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
         ),
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
@@ -143,9 +122,9 @@ class _SittingRow extends StatelessWidget {
     final l10n = context.l10n;
     final date = sitting.date;
     final details = [
-      if (sitting.time.isNotEmpty) _time(context),
+      if (sitting.time.isNotEmpty) formatClock(context, dates, sitting.time),
       if (sitting.venue.isNotEmpty) l10n.examRoom(sitting.venue),
-    ].join(' · ');
+    ].join(', ');
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -155,7 +134,7 @@ class _SittingRow extends StatelessWidget {
             width: 96,
             child: Text(
               date == null ? l10n.dateNotSet : '${dates.weekdaysShort[date.weekday % 7]}, ${dates.short(date)}',
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
             ),
           ),
           const SizedBox(width: 12),
@@ -163,21 +142,13 @@ class _SittingRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(sitting.subject, style: const TextStyle(fontWeight: FontWeight.w700)),
-                if (details.isNotEmpty) Text(details, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                Text(sitting.subject, style: const TextStyle(fontWeight: FontWeight.w600)),
+                if (details.isNotEmpty) Text(details, style: const TextStyle(color: AppColors.textSecondary, fontSize: 14)),
               ],
             ),
           ),
         ],
       ),
     );
-  }
-
-  String _time(BuildContext context) {
-    final m = RegExp(r'^(\d{1,2}):(\d{2})(?::\d{2})?$').firstMatch(sitting.time.trim());
-    if (m == null) return dates.digits(sitting.time);
-    final hour = int.parse(m[1]!), minute = int.parse(m[2]!);
-    if (hour > 23 || minute > 59) return dates.digits(sitting.time);
-    return TimeOfDay(hour: hour, minute: minute).format(context);
   }
 }

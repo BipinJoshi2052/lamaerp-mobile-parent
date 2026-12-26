@@ -1,0 +1,148 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lamaerp_mobile_parent/core/config/feature_flags.dart';
+import 'package:lamaerp_mobile_parent/core/storage/startup_prefs.dart';
+import 'package:lamaerp_mobile_parent/core/theme/app_theme.dart';
+import 'package:lamaerp_mobile_parent/core/widgets/app_dock.dart';
+import 'package:lamaerp_mobile_parent/core/widgets/cartoon_face.dart';
+import 'package:lamaerp_mobile_parent/features/auth/presentation/setup_screen.dart';
+import 'package:lamaerp_mobile_parent/features/home/application/home_providers.dart';
+import 'package:lamaerp_mobile_parent/features/home/data/guardian_student.dart';
+import 'package:lamaerp_mobile_parent/l10n/l10n.dart';
+import 'package:lamaerp_mobile_parent/main.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Text that doesn't fit fails these tests by itself: Flutter reports an overflow as an error.
+void main() {
+  setUpAll(() async {
+    // The real fonts, so text takes the space it takes on a phone.
+    for (final (family, file) in [('Urbanist', 'Urbanist-SemiBold'), ('Mukta', 'Mukta-SemiBold')]) {
+      await (FontLoader(family)..addFont(rootBundle.load('assets/fonts/$file.ttf'))).load();
+    }
+  });
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
+    StartupPrefs.welcomeSeen = false;
+    StartupPrefs.role = null;
+  });
+
+  void smallPhone(WidgetTester tester) {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 568);
+    addTearDown(tester.view.reset);
+  }
+
+  // The first screen never stops moving, so pumpAndSettle would wait forever.
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> tapText(WidgetTester tester, String text) async {
+    await tester.ensureVisible(find.text(text));
+    await tester.pump();
+    await tester.tap(find.text(text));
+    await settle(tester);
+  }
+
+  for (final code in ['en', 'ne']) {
+    final l10n = lookupAppLocalizations(Locale(code));
+
+    testWidgets('new phone: language, who you are, then sign in ($code)', (tester) async {
+      smallPhone(tester);
+      await tester.pumpWidget(const ProviderScope(child: LamaSchoolApp()));
+      await settle(tester);
+
+      if (code == 'ne') await tapText(tester, 'नेपाली');
+      await tapText(tester, l10n.getStarted);
+      expect(find.text(l10n.roleTitle), findsOneWidget);
+
+      await tapText(tester, l10n.roleStudent);
+      await tapText(tester, l10n.continueButton);
+      expect(find.text(l10n.signInAsStudent), findsOneWidget);
+
+      // Nothing typed: it says what is missing instead of asking the server.
+      await tapText(tester, l10n.signIn);
+      expect(find.text(l10n.enterLoginAndPassword), findsOneWidget);
+    });
+
+    testWidgets('after the first sign-in: children, then alerts ($code)', (tester) async {
+      smallPhone(tester);
+      GuardianStudent child(String id, String name, String? gender) => GuardianStudent.fromJson({
+            'studentId': 's$id', 'studentUserId': 'u$id', 'studentName': name,
+            'className': 'Grade 8', 'sectionName': 'A', 'gender': gender,
+          });
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          isStudentProvider.overrideWithValue(false),
+          myChildrenProvider.overrideWith((ref) async => [child('1', 'Aarav Shrestha', 'Male'), child('2', 'Sara Shrestha', null)]),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          locale: Locale(code),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const SetupScreen(),
+        ),
+      ));
+      await settle(tester);
+
+      expect(find.text(l10n.foundChildren('2')), findsOneWidget);
+      expect(find.byType(CartoonFaceView), findsOneWidget); // Sara's gender isn't known: initials
+      expect(find.text('SS'), findsOneWidget);
+      await tapText(tester, l10n.yesMyChildren);
+      expect(find.text(l10n.alertsTitle), findsOneWidget);
+
+      // A switch explains itself and stays on, because the backend can't turn it off yet.
+      await tapText(tester, l10n.homework);
+      expect(find.text(l10n.alertsComingSoon), findsOneWidget);
+      expect(tester.widgetList<Switch>(find.byType(Switch)).every((s) => s.value), isTrue);
+    });
+  }
+
+  testWidgets('without Nepali there is no language screen', (tester) async {
+    await tester.pumpWidget(ProviderScope(
+      overrides: [nepaliLanguageEnabledProvider.overrideWithValue(false)],
+      child: const LamaSchoolApp(),
+    ));
+    await settle(tester);
+    expect(find.text(lookupAppLocalizations(const Locale('en')).roleTitle), findsOneWidget);
+  });
+
+  testWidgets('the bottom bar fits long Nepali words and large text', (tester) async {
+    smallPhone(tester);
+    final l10n = lookupAppLocalizations(const Locale('ne'));
+    int? tapped;
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.light(),
+      home: MediaQuery(
+        data: const MediaQueryData(size: Size(320, 568), textScaler: TextScaler.linear(2)),
+        child: Scaffold(
+          bottomNavigationBar: AppDock(
+            index: 0,
+            onTap: (i) => tapped = i,
+            items: [
+              for (final label in [l10n.home, l10n.academics, l10n.calendar, l10n.notifications, l10n.profile])
+                DockItem(icon: Icons.circle_outlined, label: label, badge: '99+'),
+            ],
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text(l10n.notifications));
+    expect(tapped, 3);
+  });
+
+  test('a cartoon is only used when the gender is known', () {
+    expect(CartoonFace.forGender(' Female '), CartoonFace.girl);
+    expect(CartoonFace.forGender('M'), CartoonFace.boy);
+    expect(CartoonFace.forGender('Other'), isNull);
+    expect(CartoonFace.forGender(null), isNull);
+  });
+}

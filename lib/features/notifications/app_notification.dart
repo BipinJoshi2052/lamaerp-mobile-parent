@@ -3,6 +3,9 @@ class AppNotification {
   final String id; // the notification's own id, which is what /read expects
   final String category, title, body;
   final bool isRead, isNotice;
+
+  /// Sent to this person alone, rather than to a class, a group or the whole school.
+  final bool isPersonal;
   final DateTime createdAt;
 
   AppNotification({
@@ -12,6 +15,7 @@ class AppNotification {
     required this.body,
     required this.isRead,
     required this.isNotice,
+    required this.isPersonal,
     required this.createdAt,
   });
 
@@ -22,6 +26,7 @@ class AppNotification {
         body: json['body'] as String? ?? '',
         isRead: json['isRead'] as bool? ?? false,
         isNotice: json['isNotice'] as bool? ?? false,
+        isPersonal: json['dispatchType'] == 'Personal',
         createdAt: DateTime.parse(json['createdAtUtc'] as String).toLocal(),
       );
 }

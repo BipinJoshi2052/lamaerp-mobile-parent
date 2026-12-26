@@ -1,51 +1,57 @@
-/// HomeworkSubmissionResponse — one row per homework item for a given student.
+/// HomeworkSubmissionResponse: one row per homework item for a given student.
 class HomeworkItem {
-  final String? id; // the submission's own id, null if not yet submitted
-  final String homeworkId;
-  final String homeworkTitle;
-  final String subjectName;
+  final String homeworkId, title, subjectName;
+
+  /// The calendar day it's due.
   final DateTime dueDate;
-  final DateTime? submittedAt;
-  final String? studentComments;
-  final String? grade;
-  final String? remarks;
-  final String status; // backend-defined string, e.g. "Pending" / "Submitted" / "Checked"
-  final String? description;
-  final String? className;
-  final String? sectionName;
+  final DateTime? handedInAt;
+  final String? studentComments, grade, remarks, description;
+
+  /// Files the teacher attached, and files the student handed in.
+  final List<String> teacherFiles, handedInFiles;
 
   HomeworkItem({
-    required this.id,
     required this.homeworkId,
-    required this.homeworkTitle,
+    required this.title,
     required this.subjectName,
     required this.dueDate,
-    required this.submittedAt,
+    required this.handedInAt,
     required this.studentComments,
     required this.grade,
     required this.remarks,
-    required this.status,
     required this.description,
-    required this.className,
-    required this.sectionName,
+    required this.teacherFiles,
+    required this.handedInFiles,
   });
 
-  factory HomeworkItem.fromJson(Map json) => HomeworkItem(
-        id: json['id'] as String?,
-        homeworkId: json['homeworkId'] as String? ?? '',
-        homeworkTitle: json['homeworkTitle'] as String? ?? '',
-        subjectName: json['subjectName'] as String? ?? '',
-        dueDate: DateTime.parse(json['dueDate'] as String),
-        submittedAt: json['submittedAt'] != null ? DateTime.tryParse(json['submittedAt'] as String) : null,
-        studentComments: json['studentComments'] as String?,
-        grade: json['grade'] as String?,
-        remarks: json['remarks'] as String?,
-        status: json['status'] as String? ?? 'Pending',
-        description: json['description'] as String?,
-        className: json['className'] as String?,
-        sectionName: json['sectionName'] as String?,
-      );
+  factory HomeworkItem.fromJson(Map json) {
+    final due = DateTime.parse(json['dueDate'] as String);
+    return HomeworkItem(
+      homeworkId: json['homeworkId'] as String? ?? '',
+      title: json['homeworkTitle'] as String? ?? '',
+      subjectName: json['subjectName'] as String? ?? '',
+      dueDate: DateTime(due.year, due.month, due.day),
+      handedInAt: json['submittedAt'] != null ? DateTime.tryParse(json['submittedAt'] as String)?.toLocal() : null,
+      studentComments: _text(json['studentComments']),
+      grade: _text(json['grade']),
+      remarks: _text(json['remarks']),
+      description: _text(json['description']),
+      teacherFiles: _ids(json['homeworkAttachmentIds']),
+      handedInFiles: _ids(json['attachmentIds']),
+    );
+  }
 
-  bool get isDue => submittedAt == null;
+  static String? _text(Object? v) {
+    final s = (v as String?)?.trim() ?? '';
+    return s.isEmpty ? null : s;
+  }
+
+  static List<String> _ids(Object? v) => ((v as List?) ?? const []).map((e) => '$e').toList();
+
+  bool get isToDo => handedInAt == null;
   bool get isChecked => grade != null || remarks != null;
+
+  /// Whole days until it's due: 0 today, negative when it's late.
+  int daysLeft(DateTime now) =>
+      DateTime.utc(dueDate.year, dueDate.month, dueDate.day).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
 }

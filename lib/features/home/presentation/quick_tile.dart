@@ -27,7 +27,7 @@ class QuickTile extends StatelessWidget {
           // One line always: the grid cell has no room for a second, and Nepali labels can be longer.
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(label, maxLines: 1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+            child: Text(label, maxLines: 1, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
           ),
         ],
       ),

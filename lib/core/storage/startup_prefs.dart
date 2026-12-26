@@ -1,0 +1,39 @@
+import 'app_prefs.dart';
+
+/// Who the person said they are on the first screens. It only changes the wording there: what they
+/// can actually see always comes from their account.
+enum SignInRole { parent, student }
+
+/// Settings the router needs. They are loaded once in main() before runApp, because go_router's
+/// `redirect` can't wait for storage.
+class StartupPrefs {
+  StartupPrefs._();
+
+  static bool welcomeSeen = false;
+
+  /// Whether the app was locked when it was last closed. The lock itself lives in appLockProvider.
+  static bool appLock = false;
+
+  /// Null until someone has chosen on this phone.
+  static SignInRole? role;
+
+  static Future<void> load() async {
+    welcomeSeen = await AppPrefs.welcomeSeen;
+    appLock = await AppPrefs.appLock;
+    role = switch (await AppPrefs.signInRole) {
+      'parent' => SignInRole.parent,
+      'student' => SignInRole.student,
+      _ => null,
+    };
+  }
+
+  static Future<void> setWelcomeSeen() {
+    welcomeSeen = true;
+    return AppPrefs.setWelcomeSeen();
+  }
+
+  static Future<void> setRole(SignInRole value) {
+    role = value;
+    return AppPrefs.setSignInRole(value.name);
+  }
+}

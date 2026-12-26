@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/config/brand.dart';
 import '../../../core/network/providers.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../auth/application/auth_controller.dart';
 import '../data/guardian_student.dart';
 import '../data/home_repository.dart';
@@ -32,7 +34,7 @@ final selectedChildProvider = StateProvider<GuardianStudent?>((ref) {
   return null;
 });
 
-/// Whose data Home and Menu are showing: the picked child, else the first one. Always one of the
+/// The one child to show when not showing all: the picked child, else the first one. Always one of the
 /// signed-in user's own children.
 final currentChildProvider = Provider<GuardianStudent?>((ref) {
   final picked = ref.watch(selectedChildProvider);
@@ -43,18 +45,44 @@ final currentChildProvider = Provider<GuardianStudent?>((ref) {
   return children.isEmpty ? null : children.first;
 });
 
-/// When true, the Home/Attendance/Homework/Results/Timetable screens show every linked child
-/// grouped together instead of just `selectedChildProvider`'s one. Independent of
-/// `selectedChildProvider` so switching back to "just one child" remembers which one.
-final showAllChildrenProvider = StateProvider<bool>((ref) {
-  ref.watch(sessionUserIdProvider);
-  return false;
+/// The colour that stands for one child everywhere, from their place in the list.
+final childColorsProvider = Provider.family<ChildColors, String>((ref, studentUserId) {
+  final children = ref.watch(myChildrenProvider).maybeWhen(data: (c) => c, orElse: () => const <GuardianStudent>[]);
+  return ChildColors.at(children.indexWhere((c) => c.studentUserId == studentUserId));
 });
 
-/// Sentinel passed as the `studentUserId`/`studentId` route segment for Attendance/Homework/
-/// Results/Timetable/Leave when "All children" is selected — a literal GUID can never collide
-/// with this.
-const allChildrenRouteSegment = 'all';
+/// The school's name for headings. An app made for one school already knows it.
+final schoolNameProvider = Provider<String>((ref) {
+  if (Brand.schoolCode != null) return Brand.schoolName;
+  final auth = ref.watch(authControllerProvider);
+  return auth.tenant?.name ?? auth.user?.tenantIdentifier ?? '';
+});
+
+/// The person's choice of "All children", which is also what the app opens with. Read
+/// [isShowingAllProvider] instead: this is true for a parent of one child too.
+final showAllChildrenProvider = StateProvider<bool>((ref) {
+  ref.watch(sessionUserIdProvider);
+  return true;
+});
+
+/// Whether pages are showing every child together. Never for someone with only one.
+final isShowingAllProvider = Provider<bool>((ref) {
+  final count = ref.watch(myChildrenProvider).maybeWhen(data: (c) => c.length, orElse: () => 0);
+  return count > 1 && ref.watch(showAllChildrenProvider);
+});
+
+/// The children whose data is on screen: all of them, or the chosen one.
+final viewedChildrenProvider = Provider<AsyncValue<List<GuardianStudent>>>((ref) {
+  final all = ref.watch(isShowingAllProvider);
+  final current = ref.watch(currentChildProvider);
+  return ref.watch(myChildrenProvider).whenData((children) => all ? children : [?current]);
+});
+
+/// Shows just this child on every page.
+void selectChild(WidgetRef ref, GuardianStudent child) {
+  ref.read(selectedChildProvider.notifier).state = child;
+  ref.read(showAllChildrenProvider.notifier).state = false;
+}
 
 /// The signed-in user's own photo. A student's is on their student record; everyone else's is on
 /// their user profile.

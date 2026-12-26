@@ -1,29 +1,24 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/network/providers.dart';
+import '../../../core/files/attachments.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/cartoon_face.dart';
 import '../application/home_providers.dart';
+import '../data/guardian_student.dart';
 
-/// Photos are private files, so they're fetched with the user's sign-in rather than through
-/// Image.network. Kept in memory until a different user signs in; a failed one is tried again the
-/// next time it's shown.
-final _photoProvider = FutureProvider.autoDispose.family<Uint8List?, String>((ref, url) async {
-  ref.watch(sessionUserIdProvider);
-  final bytes = await ref.watch(apiClientProvider).getBytes(url);
-  if (bytes != null) ref.keepAlive();
-  return bytes;
-});
-
-/// Someone's photo, or their initials when there is none or it can't be loaded.
+/// Someone's photo. With none, or one that can't be loaded: a cartoon when [face] is given, else
+/// their initials.
 class PersonAvatar extends ConsumerWidget {
   final String name;
   final String? photoUrl;
   final double radius;
   final Color backgroundColor;
   final Color textColor;
+  final CartoonFace? face;
+
+  /// The cartoon's clothes.
+  final Color clothes;
 
   const PersonAvatar({
     super.key,
@@ -31,7 +26,9 @@ class PersonAvatar extends ConsumerWidget {
     required this.photoUrl,
     this.radius = 20,
     this.backgroundColor = AppColors.tileAmber,
-    this.textColor = AppColors.navyBase,
+    this.textColor = AppColors.primary,
+    this.face,
+    this.clothes = AppColors.primary,
   });
 
   @override
@@ -39,14 +36,17 @@ class PersonAvatar extends ConsumerWidget {
     final url = photoUrl ?? '';
     final bytes = url.isEmpty
         ? null
-        : ref.watch(_photoProvider(url)).maybeWhen(data: (b) => b, orElse: () => null);
-    final initials = Center(
-      child: Text(
-        _initials(name),
-        style: TextStyle(color: textColor, fontWeight: FontWeight.w800, fontSize: radius * 0.7),
-      ),
-    );
+        : ref.watch(privateImageProvider(url)).maybeWhen(data: (b) => b, orElse: () => null);
     final size = radius * 2;
+    final face = this.face;
+    final Widget fallback = face != null
+        ? CartoonFaceView(face: face, clothes: clothes, background: backgroundColor, size: size)
+        : Center(
+            child: Text(
+              _initials(name),
+              style: TextStyle(color: textColor, fontWeight: FontWeight.w700, fontSize: radius * 0.7),
+            ),
+          );
 
     return Semantics(
       image: true,
@@ -58,14 +58,14 @@ class PersonAvatar extends ConsumerWidget {
           height: size,
           color: backgroundColor,
           child: bytes == null
-              ? initials
+              ? fallback
               : Image.memory(
                   bytes,
                   width: size,
                   height: size,
                   fit: BoxFit.cover,
                   gaplessPlayback: true,
-                  errorBuilder: (_, _, _) => initials,
+                  errorBuilder: (_, _, _) => fallback,
                 ),
         ),
       ),
@@ -77,4 +77,36 @@ class PersonAvatar extends ConsumerWidget {
     if (parts.isEmpty) return '?';
     return parts.take(2).map((p) => p.characters.first).join().toUpperCase();
   }
+}
+
+/// A child's picture in that child's own colour.
+class ChildAvatar extends ConsumerWidget {
+  final GuardianStudent child;
+  final double radius;
+  const ChildAvatar({super.key, required this.child, this.radius = 20});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = ref.watch(childColorsProvider(child.studentUserId));
+    return PersonAvatar(
+      name: child.studentName,
+      photoUrl: child.photoUrl,
+      radius: radius,
+      backgroundColor: colors.tint,
+      textColor: colors.text,
+      face: CartoonFace.forGender(child.gender),
+      clothes: colors.main,
+    );
+  }
+}
+
+/// Stands for "All children".
+class AllChildrenAvatar extends StatelessWidget {
+  const AllChildrenAvatar({super.key});
+
+  @override
+  Widget build(BuildContext context) => CircleAvatar(
+        backgroundColor: AppColors.primaryTint,
+        child: const Icon(Icons.groups_rounded, color: AppColors.primary),
+      );
 }

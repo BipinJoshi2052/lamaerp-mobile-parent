@@ -3,199 +3,133 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/dates/app_dates.dart';
-import '../../core/network/providers.dart';
 import '../../core/theme/app_colors.dart';
-import '../../l10n/l10n.dart';
+import '../../core/widgets/brand_widgets.dart';
 import '../../core/widgets/error_retry.dart';
+import '../../core/widgets/page_frame.dart';
+import '../../l10n/l10n.dart';
 import '../home/application/home_providers.dart';
+import '../home/data/guardian_student.dart';
+import '../home/presentation/children_page.dart';
+import '../home/presentation/person_avatar.dart';
+import 'homework_data.dart';
 import 'homework_models.dart';
 
-final _homeworkListProvider = FutureProvider.autoDispose.family<List<HomeworkItem>, String>((ref, studentUserId) async {
-  final api = ref.watch(apiClientProvider);
-  final result = await api.get(
-    ref.watch(isStudentProvider) ? '/api/homework/me' : '/api/homework/student/$studentUserId',
-    fromData: (d) => (d as List).map((e) => HomeworkItem.fromJson(e as Map)).toList(),
-  );
-  return result.dataOrThrow;
-});
+/// "Due tomorrow", "Due today", "Late, was due 9 Poush", "Due 13 Poush".
+String dueLabel(AppLocalizations l10n, AppDates dates, HomeworkItem item) => switch (item.daysLeft(DateTime.now())) {
+      0 => l10n.dueToday,
+      1 => l10n.dueTomorrow,
+      < 0 => l10n.wasDue(dates.short(item.dueDate)),
+      _ => l10n.dueOn(dates.short(item.dueDate)),
+    };
 
-enum _Filter { due, submitted, checked, all }
-
+/// Homework for the child being viewed, or everyone's in one list.
 class HomeworkListScreen extends ConsumerStatefulWidget {
-  final String studentUserId;
-  const HomeworkListScreen({super.key, required this.studentUserId});
+  const HomeworkListScreen({super.key});
 
   @override
   ConsumerState<HomeworkListScreen> createState() => _HomeworkListScreenState();
 }
 
 class _HomeworkListScreenState extends ConsumerState<HomeworkListScreen> {
-  _Filter _filter = _Filter.due;
+  bool _toDo = true;
 
   @override
   Widget build(BuildContext context) {
-    final filterBar = Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-      child: SegmentedButton<_Filter>(
-        segments: [
-          ButtonSegment(value: _Filter.due, label: Text(context.l10n.filterDue)),
-          ButtonSegment(value: _Filter.submitted, label: Text(context.l10n.filterSubmitted)),
-          ButtonSegment(value: _Filter.checked, label: Text(context.l10n.filterChecked)),
-          ButtonSegment(value: _Filter.all, label: Text(context.l10n.filterAll)),
-        ],
-        selected: {_filter},
-        onSelectionChanged: (s) => setState(() => _filter = s.first),
+    final l10n = context.l10n;
+    return ChildrenPage(
+      title: l10n.homework,
+      onRefresh: () => ref.invalidate(homeworkListProvider),
+      top: ChoiceBar<bool>(
+        options: [(true, l10n.toDo), (false, l10n.handedIn)],
+        value: _toDo,
+        onChanged: (v) => setState(() => _toDo = v),
       ),
-    );
-
-    if (widget.studentUserId == allChildrenRouteSegment) {
-      final childrenAsync = ref.watch(myChildrenProvider);
-      return Scaffold(
-        appBar: AppBar(title: Text(context.l10n.homework)),
-        body: Column(
-          children: [
-            filterBar,
-            Expanded(
-              child: childrenAsync.when(
-                data: (children) {
-                  if (children.isEmpty) {
-                    return Center(child: Text(context.l10n.noChildrenLinked, style: const TextStyle(color: AppColors.textSecondary)));
-                  }
-                  return RefreshIndicator(
-                    onRefresh: () async {
-                      for (final c in children) {
-                        ref.invalidate(_homeworkListProvider(c.studentUserId));
-                      }
-                    },
-                    child: ListView(
-                      padding: const EdgeInsets.all(16),
-                      children: [
-                        for (final c in children) ...[
-                          Text(c.studentName, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-                          const SizedBox(height: 8),
-                          _ChildHomeworkBody(studentUserId: c.studentUserId, filter: _filter),
-                          const SizedBox(height: 20),
-                        ],
-                      ],
-                    ),
-                  );
-                },
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, st) => ErrorRetry(title: context.l10n.loadChildrenFailed, error: e, onRetry: () => ref.invalidate(myChildrenProvider)),
-              ),
+      builder: (children) {
+        final lists = [for (final c in children) (c, ref.watch(homeworkListProvider(c.studentUserId)))];
+        final items = [
+          for (final (child, list) in lists)
+            for (final item in list.maybeWhen(data: (d) => d, orElse: () => const <HomeworkItem>[]))
+              if (item.isToDo == _toDo) (child, item),
+        ];
+        // Soonest first for work to do; newest first for work already done.
+        items.sort((a, b) => _toDo ? a.$2.dueDate.compareTo(b.$2.dueDate) : b.$2.dueDate.compareTo(a.$2.dueDate));
+        final loading = lists.any((l) => l.$2.isLoading && !l.$2.hasValue);
+        final failed = lists.where((l) => l.$2.hasError).toList();
+        return [
+          for (final (child, list) in failed)
+            ErrorRetry(
+              title: children.length > 1 ? '${child.firstName}: ${l10n.loadHomeworkFailed}' : l10n.loadHomeworkFailed,
+              error: list.error!,
+              onRetry: () => ref.invalidate(homeworkListProvider(child.studentUserId)),
             ),
-          ],
-        ),
-      );
-    }
-
-    final async = ref.watch(_homeworkListProvider(widget.studentUserId));
-
-    return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.homework)),
-      body: Column(
-        children: [
-          filterBar,
-          Expanded(
-            child: async.when(
-              data: (items) {
-                final filtered = _applyFilter(items, _filter);
-                if (filtered.isEmpty) {
-                  return Center(child: Text(context.l10n.nothingHere, style: const TextStyle(color: AppColors.textSecondary)));
-                }
-                return RefreshIndicator(
-                  onRefresh: () async => ref.invalidate(_homeworkListProvider(widget.studentUserId)),
-                  child: _HomeworkList(items: filtered, studentUserId: widget.studentUserId, padding: const EdgeInsets.all(16)),
-                );
-              },
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, st) => ErrorRetry(
-                title: context.l10n.loadHomeworkFailed,
-                error: e,
-                onRetry: () => ref.invalidate(_homeworkListProvider(widget.studentUserId)),
-              ),
+          for (final (child, item) in items)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _HomeworkCard(child: child, item: item, showChild: children.length > 1),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-List<HomeworkItem> _applyFilter(List<HomeworkItem> items, _Filter filter) => switch (filter) {
-      _Filter.due => items.where((i) => i.isDue).toList(),
-      _Filter.submitted => items.where((i) => !i.isDue && !i.isChecked).toList(),
-      _Filter.checked => items.where((i) => i.isChecked).toList(),
-      _Filter.all => items,
-    };
-
-/// One child's homework for the shared filter selected in "All children" mode.
-class _ChildHomeworkBody extends ConsumerWidget {
-  final String studentUserId;
-  final _Filter filter;
-  const _ChildHomeworkBody({required this.studentUserId, required this.filter});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final async = ref.watch(_homeworkListProvider(studentUserId));
-    return async.when(
-      data: (items) {
-        final filtered = _applyFilter(items, filter);
-        if (filtered.isEmpty) {
-          return Text(context.l10n.nothingHere, style: const TextStyle(color: AppColors.textSecondary));
-        }
-        return _HomeworkList(items: filtered, studentUserId: studentUserId, shrinkWrap: true);
+          if (loading) const LoadingBlock(),
+          if (!loading && items.isEmpty && failed.isEmpty) EmptyNote(_toDo ? l10n.noHomeworkToDo : l10n.noHomeworkHandedIn),
+        ];
       },
-      loading: () => const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Center(child: CircularProgressIndicator())),
-      error: (e, st) => ErrorRetry(
-        title: context.l10n.loadHomeworkFailed,
-        error: e,
-        onRetry: () => ref.invalidate(_homeworkListProvider(studentUserId)),
-      ),
     );
   }
 }
 
-class _HomeworkList extends ConsumerWidget {
-  final List<HomeworkItem> items;
-  final String studentUserId;
-  final bool shrinkWrap;
-  final EdgeInsets padding;
-  const _HomeworkList({required this.items, required this.studentUserId, this.shrinkWrap = false, this.padding = EdgeInsets.zero});
+class _HomeworkCard extends ConsumerWidget {
+  final GuardianStudent child;
+  final HomeworkItem item;
+  final bool showChild;
+  const _HomeworkCard({required this.child, required this.item, required this.showChild});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final dates = ref.watch(appDatesProvider);
-    return ListView.separated(
-      padding: padding,
-      shrinkWrap: shrinkWrap,
-      physics: shrinkWrap ? const NeverScrollableScrollPhysics() : null,
-      itemCount: items.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 10),
-      itemBuilder: (context, i) {
-        final item = items[i];
-        final (label, color) = item.isChecked
-            ? (item.grade ?? context.l10n.filterChecked, AppColors.success)
-            : item.isDue
-                ? (context.l10n.dueOn(dates.short(item.dueDate)), AppColors.warning)
-                : (context.l10n.filterSubmitted, AppColors.info);
-        return Card(
-          child: ListTile(
-            leading: Container(
-              width: 40, height: 40,
-              decoration: BoxDecoration(color: AppColors.tileBlue, borderRadius: BorderRadius.circular(10)),
-              child: const Icon(Icons.menu_book, color: AppColors.info, size: 20),
+    final colors = ref.watch(childColorsProvider(child.studentUserId));
+    final isLate = item.isToDo && item.daysLeft(DateTime.now()) < 0;
+    return SoftCard(
+      onTap: () => context.push('/homework/${child.studentUserId}/${item.homeworkId}'),
+      child: Row(
+        children: [
+          if (showChild)
+            ChildAvatar(child: child, radius: 23)
+          else
+            Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(color: colors.tint, borderRadius: BorderRadius.circular(14)),
+              child: Icon(Icons.edit_outlined, color: colors.text),
             ),
-            title: Text('${item.subjectName} · ${item.homeworkTitle}', style: const TextStyle(fontWeight: FontWeight.w700)),
-            subtitle: item.className != null ? Text('${item.className} ${item.sectionName ?? ''}') : null,
-            trailing: Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 12)),
-            onTap: () => context.push(
-              '/homework/$studentUserId/${item.homeworkId}',
-              extra: item,
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  showChild ? '${child.firstName}, ${item.subjectName}' : item.subjectName,
+                  style: TextStyle(fontSize: 14, color: colors.text, fontWeight: FontWeight.w600),
+                ),
+                Text(item.title, style: const TextStyle(fontSize: 16, height: 1.3, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 2),
+                Text(
+                  item.isToDo
+                      ? dueLabel(l10n, dates, item)
+                      : item.isChecked
+                          ? [l10n.filterChecked, if (item.grade != null) l10n.grade(item.grade!)].join(', ')
+                          : l10n.waitingToBeChecked,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: isLate ? AppColors.danger : (item.isChecked ? AppColors.success : AppColors.textSecondary),
+                    fontWeight: isLate ? FontWeight.w600 : FontWeight.w500,
+                  ),
+                ),
+              ],
             ),
           ),
-        );
-      },
+          const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+        ],
+      ),
     );
   }
 }

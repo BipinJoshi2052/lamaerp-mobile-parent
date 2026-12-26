@@ -12,6 +12,9 @@ class GuardianStudent {
   final bool isPrimaryContact;
   final String? photoUrl;
 
+  /// As typed in the school's records. Null when it isn't filled in.
+  final String? gender;
+
   GuardianStudent({
     required this.studentId,
     required this.studentUserId,
@@ -23,6 +26,7 @@ class GuardianStudent {
     required this.relation,
     required this.isPrimaryContact,
     required this.photoUrl,
+    required this.gender,
   });
 
   factory GuardianStudent.fromJson(Map json) => GuardianStudent(
@@ -36,6 +40,7 @@ class GuardianStudent {
         relation: json['relation'] as String?,
         isPrimaryContact: json['isPrimaryContact'] as bool? ?? false,
         photoUrl: (json['thumbUrl'] ?? json['photoUrl']) as String?,
+        gender: json['gender'] as String?,
       );
 
   /// GET /api/sis/students/me's response shape (StudentDto).
@@ -50,7 +55,11 @@ class GuardianStudent {
         relation: null,
         isPrimaryContact: false,
         photoUrl: (json['thumbUrl'] ?? json['photoUrl']) as String?,
+        gender: json['gender'] as String?,
       );
+
+  /// For tight spaces and lists of several children.
+  String get firstName => studentName.trim().split(RegExp(r'\s+')).first;
 
   String get classSection => [className, sectionName].where((e) => e != null && e.isNotEmpty).join(' ');
 }

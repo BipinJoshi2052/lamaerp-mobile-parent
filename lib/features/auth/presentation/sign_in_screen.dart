@@ -2,124 +2,119 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/config/feature_flags.dart';
-import '../../../core/network/api_config.dart';
+import '../../../core/config/brand.dart';
 import '../../../core/storage/app_prefs.dart';
+import '../../../core/storage/startup_prefs.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/widgets/language_picker.dart';
+import '../../../core/widgets/brand_widgets.dart';
+import '../../../core/widgets/loading_button.dart';
+import '../../../core/widgets/wizard_page.dart';
 import '../../../l10n/l10n.dart';
 import '../application/auth_controller.dart';
+import 'role_screen.dart';
 
-/// Single-screen sign-in: school code first, then (once resolved) email + password revealed in
-/// place below it. Replaces the old two-step code→email-code-request / separate password-screen
-/// flow — a password is the primary (only, for now) method; forcing an email code on every sign-in
-/// wasn't worth the extra round-trip for most users. The email-code backend endpoints are still
-/// there if this needs to come back as an alternate method later, just not wired into this screen.
+/// Email (or username) and password, then a code for accounts with two-factor sign-in on. The
+/// router moves on by itself once the account is signed in.
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key});
+
   @override
   ConsumerState<SignInScreen> createState() => _SignInScreenState();
 }
 
 class _SignInScreenState extends ConsumerState<SignInScreen> {
-  final _codeCtrl = TextEditingController();
-  final _emailCtrl = TextEditingController();
+  /// Only an app that serves many schools has to ask which one.
+  static const _asksForSchool = Brand.schoolCode == null;
+
+  final _schoolCtrl = TextEditingController();
+  final _loginCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
-  final _otpCtrl = TextEditingController();
-  bool _obscure = true;
-  bool _resolved = false;
+  final _codeCtrl = TextEditingController();
+  final _role = StartupPrefs.role ?? SignInRole.parent;
+  bool _hidePassword = true;
   bool _loading = false;
-  String? _codeError;
-  String? _signInError;
-  // Set once the password is accepted and a second code is needed (see AuthController's constants).
+  String? _error;
+
+  /// Set once the password is accepted and a second code is needed (see AuthController).
   String? _pendingFactor;
 
   @override
   void initState() {
     super.initState();
-    AppPrefs.lastSchoolCode.then((c) {
-      if (c != null && mounted) _codeCtrl.text = c;
-    });
+    if (_asksForSchool) {
+      AppPrefs.lastSchoolCode.then((code) {
+        if (code != null && mounted && _schoolCtrl.text.isEmpty) _schoolCtrl.text = code;
+      });
+    }
   }
 
   @override
   void dispose() {
-    _codeCtrl.dispose();
-    _emailCtrl.dispose();
+    _schoolCtrl.dispose();
+    _loginCtrl.dispose();
     _passwordCtrl.dispose();
-    _otpCtrl.dispose();
+    _codeCtrl.dispose();
     super.dispose();
   }
 
-  Future<void> _continue() async {
-    final code = _codeCtrl.text.trim();
-    setState(() => _codeError = code.isEmpty ? context.l10n.enterSchoolCode : null);
-    if (_codeError != null) return;
-
-    final notifier = ref.read(authControllerProvider.notifier);
-    setState(() => _loading = true);
-    try {
-      final error = await notifier.resolveTenant(code);
-      if (error != null) {
-        if (mounted) setState(() => _codeError = error);
-        return;
-      }
-      await AppPrefs.setLastSchoolCode(code);
-      if (mounted) setState(() => _resolved = true);
-    } finally {
-      if (mounted) setState(() => _loading = false);
+  void _back() {
+    if (_pendingFactor == null) {
+      context.go('/role');
+    } else {
+      setState(() {
+        _pendingFactor = null;
+        _error = null;
+        _codeCtrl.clear();
+        _passwordCtrl.clear();
+      });
     }
   }
 
-  void _changeSchool() {
-    setState(() {
-      _resolved = false;
-      _signInError = null;
-      _pendingFactor = null;
-      _otpCtrl.clear();
-    });
-  }
-
-  void _useAnotherAccount() {
-    setState(() {
-      _pendingFactor = null;
-      _signInError = null;
-      _otpCtrl.clear();
-      _passwordCtrl.clear();
-    });
-  }
-
-  Future<void> _signIn({bool resendCode = false}) async {
-    final submitCode = _pendingFactor != null && !resendCode;
-    if (!_emailCtrl.text.contains('@') || _passwordCtrl.text.isEmpty) {
-      setState(() => _signInError = context.l10n.enterEmailAndPassword);
+  Future<void> _submit({bool resendCode = false}) async {
+    if (_loading) return;
+    final l10n = context.l10n;
+    final sendsCode = _pendingFactor != null && !resendCode;
+    final school = _schoolCtrl.text.trim();
+    final problem = _asksForSchool && school.isEmpty
+        ? l10n.enterSchoolCode
+        : _loginCtrl.text.trim().isEmpty || _passwordCtrl.text.isEmpty
+            ? l10n.enterLoginAndPassword
+            : sendsCode && _codeCtrl.text.trim().isEmpty
+                ? l10n.enterVerificationCode
+                : null;
+    if (problem != null) {
+      setState(() => _error = problem);
       return;
     }
-    if (submitCode && _otpCtrl.text.trim().isEmpty) {
-      setState(() => _signInError = context.l10n.enterVerificationCode);
-      return;
-    }
-    final notifier = ref.read(authControllerProvider.notifier);
+
     setState(() {
       _loading = true;
-      _signInError = null;
+      _error = null;
     });
     try {
-      final outcome = await notifier.signInWithPassword(
-        _emailCtrl.text.trim(),
+      final auth = ref.read(authControllerProvider.notifier);
+      if (_asksForSchool) {
+        final schoolError = await auth.resolveTenant(school);
+        if (schoolError != null) {
+          if (mounted) setState(() => _error = schoolError);
+          return;
+        }
+        await AppPrefs.setLastSchoolCode(school);
+      }
+      final outcome = await auth.signInWithPassword(
+        _loginCtrl.text.trim(),
         _passwordCtrl.text,
-        otp: submitCode ? _otpCtrl.text.trim() : null,
+        otp: sendsCode ? _codeCtrl.text.trim() : null,
       );
       if (outcome == null || !mounted) return;
-      if (outcome == AuthController.pendingEmailCode || outcome == AuthController.pendingAuthenticatorCode) {
-        setState(() {
+      setState(() {
+        if (outcome == AuthController.pendingEmailCode || outcome == AuthController.pendingAuthenticatorCode) {
           _pendingFactor = outcome;
-          _otpCtrl.clear();
-        });
-      } else {
-        setState(() => _signInError = outcome);
-      }
-      // On success the router redirects to /home automatically.
+          _codeCtrl.clear();
+        } else {
+          _error = outcome;
+        }
+      });
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -127,160 +122,127 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final tenant = ref.watch(authControllerProvider).tenant;
     final l10n = context.l10n;
-
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (ref.watch(nepaliLanguageEnabledProvider))
-                const Align(alignment: Alignment.centerRight, child: LanguagePicker()),
-              Container(
-                width: 64, height: 64,
-                decoration: BoxDecoration(color: AppColors.surfaceMuted, borderRadius: BorderRadius.circular(18)),
-                child: tenant?.logoUrl != null
-                    ? ClipRRect(
-                        borderRadius: BorderRadius.circular(18),
-                        child: Padding(
-                          padding: const EdgeInsets.all(6),
-                          child: Image.network(ApiConfig.resolveUrl(tenant!.logoUrl!), fit: BoxFit.contain),
-                        ),
-                      )
-                    : const Icon(Icons.bookmark, color: AppColors.navyBase, size: 30),
-              ),
-              const SizedBox(height: 20),
-              Text(l10n.signIn, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 8),
-              Text(l10n.signInIntro,
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 14, height: 1.4)),
-              const SizedBox(height: 28),
-
-              Text(l10n.schoolCode, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-              const SizedBox(height: 6),
-              TextField(
-                controller: _codeCtrl,
-                enabled: !_resolved,
-                textCapitalization: TextCapitalization.characters,
-                decoration: InputDecoration(
-                  hintText: 'SUNRISE',
-                  prefixIcon: const Icon(Icons.public, size: 20),
-                  errorText: _codeError,
-                  suffixIcon: _resolved
-                      ? const Icon(Icons.check_circle, color: AppColors.success, size: 20)
-                      : null,
-                ),
-              ),
-              if (_resolved && tenant != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Row(
-                    children: [
-                      Expanded(child: Text(tenant.name, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12))),
-                      GestureDetector(
-                        onTap: _loading ? null : _changeSchool,
-                        child: Text(l10n.change, style: const TextStyle(color: AppColors.navyBase, fontWeight: FontWeight.w700, fontSize: 12)),
-                      ),
-                    ],
-                  ),
-                ),
-              if (!_resolved) ...[
-                const SizedBox(height: 24),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: _loading ? null : _continue,
-                    child: _loading
-                        ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2.4, valueColor: AlwaysStoppedAnimation(Colors.white)))
-                        : Text(l10n.continueButton),
-                  ),
-                ),
-              ] else ...[
-                const SizedBox(height: 20),
-                Text(l10n.email, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-                const SizedBox(height: 6),
-                TextField(
-                  controller: _emailCtrl,
-                  enabled: _pendingFactor == null,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(hintText: 'example@gmail.com', prefixIcon: Icon(Icons.mail_outline, size: 20)),
-                ),
-                const SizedBox(height: 16),
-                Text(l10n.password, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-                const SizedBox(height: 6),
-                TextField(
-                  controller: _passwordCtrl,
-                  enabled: _pendingFactor == null,
-                  obscureText: _obscure,
-                  onSubmitted: (_) => _signIn(),
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.lock_outline, size: 20),
-                    suffixIcon: IconButton(
-                      icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility, size: 20),
-                      onPressed: () => setState(() => _obscure = !_obscure),
-                    ),
-                  ),
-                ),
-                if (_pendingFactor != null) ...[
-                  const SizedBox(height: 16),
-                  Text(l10n.verificationCode, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-                  const SizedBox(height: 4),
-                  Text(
-                    _pendingFactor == AuthController.pendingEmailCode
-                        ? l10n.emailCodeHint
-                        : l10n.authenticatorCodeHint,
-                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
-                  ),
-                  const SizedBox(height: 6),
-                  TextField(
-                    controller: _otpCtrl,
-                    autofocus: true,
-                    keyboardType: _pendingFactor == AuthController.pendingEmailCode ? TextInputType.number : TextInputType.text,
-                    onSubmitted: (_) => _signIn(),
-                    decoration: const InputDecoration(prefixIcon: Icon(Icons.pin_outlined, size: 20)),
-                  ),
-                ],
-                if (_signInError != null) ...[
-                  const SizedBox(height: 10),
-                  Text(_signInError!, style: const TextStyle(color: AppColors.danger, fontSize: 13)),
-                ],
-                const SizedBox(height: 10),
-                if (_pendingFactor == null)
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: _loading ? null : () => context.push('/forgot-password', extra: _emailCtrl.text.trim()),
-                      child: Text(l10n.forgotPasswordQuestion),
-                    ),
-                  )
-                else
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    children: [
-                      TextButton(onPressed: _loading ? null : _useAnotherAccount, child: Text(l10n.useAnotherAccount)),
-                      if (_pendingFactor == AuthController.pendingEmailCode)
-                        TextButton(onPressed: _loading ? null : () => _signIn(resendCode: true), child: Text(l10n.resendCode)),
-                    ],
-                  ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: _loading ? null : _signIn,
-                    child: _loading
-                        ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2.4, valueColor: AlwaysStoppedAnimation(Colors.white)))
-                        : Text(_pendingFactor == null ? l10n.signIn : l10n.verifyAndSignIn),
-                  ),
-                ),
-              ],
-            ],
+    final asksForCode = _pendingFactor != null;
+    final error = _error;
+    return WizardPage(
+      step: 2,
+      totalSteps: signInStepCount(_role),
+      onBack: _back,
+      actions: [
+        LoadingButton(label: asksForCode ? l10n.verifyAndSignIn : l10n.signIn, loading: _loading, onPressed: _submit),
+      ],
+      children: [
+        ...asksForCode ? _codeFields(l10n) : _passwordFields(l10n),
+        if (error != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(error, style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600)),
+            ),
           ),
-        ),
-      ),
+        const SizedBox(height: 16),
+      ],
     );
   }
+
+  List<Widget> _passwordFields(AppLocalizations l10n) {
+    final isStudent = _role == SignInRole.student;
+    return [
+      const BrandHeader(),
+      const SizedBox(height: 22),
+      WizardTitle(
+        title: isStudent ? l10n.signInAsStudent : l10n.signInAsParent,
+        subtitle: isStudent ? l10n.signInStudentHint : l10n.signInParentHint,
+      ),
+      AutofillGroup(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (_asksForSchool) ...[
+              _Label(l10n.schoolCode),
+              TextField(
+                controller: _schoolCtrl,
+                textCapitalization: TextCapitalization.characters,
+                textInputAction: TextInputAction.next,
+              ),
+              const SizedBox(height: 16),
+            ],
+            _Label(l10n.emailOrUsername),
+            TextField(
+              controller: _loginCtrl,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              autocorrect: false,
+              autofillHints: const [AutofillHints.username],
+            ),
+            const SizedBox(height: 16),
+            _Label(l10n.password),
+            TextField(
+              controller: _passwordCtrl,
+              obscureText: _hidePassword,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _submit(),
+              autofillHints: const [AutofillHints.password],
+              decoration: InputDecoration(
+                suffixIcon: IconButton(
+                  tooltip: _hidePassword ? l10n.showPassword : l10n.hidePassword,
+                  icon: Icon(_hidePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                  onPressed: () => setState(() => _hidePassword = !_hidePassword),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      Align(
+        alignment: Alignment.centerRight,
+        child: TextButton(
+          onPressed: _loading ? null : () => context.push('/forgot-password', extra: _loginCtrl.text.trim()),
+          child: Text(l10n.forgotPasswordQuestion),
+        ),
+      ),
+    ];
+  }
+
+  List<Widget> _codeFields(AppLocalizations l10n) {
+    final byEmail = _pendingFactor == AuthController.pendingEmailCode;
+    return [
+      WizardTitle(
+        title: byEmail ? l10n.codeTitle : l10n.verificationCode,
+        subtitle: byEmail ? l10n.emailCodeHint : l10n.authenticatorCodeHint,
+      ),
+      _Label(l10n.codeLabel),
+      TextField(
+        controller: _codeCtrl,
+        autofocus: true,
+        // An authenticator's recovery codes contain letters.
+        keyboardType: byEmail ? TextInputType.number : TextInputType.text,
+        autocorrect: false,
+        autofillHints: const [AutofillHints.oneTimeCode],
+        onSubmitted: (_) => _submit(),
+        style: byEmail ? const TextStyle(fontSize: 28, fontWeight: FontWeight.w600, letterSpacing: 12) : null,
+      ),
+      Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        children: [
+          TextButton(onPressed: _loading ? null : _back, child: Text(l10n.useAnotherAccount)),
+          if (byEmail)
+            TextButton(onPressed: _loading ? null : () => _submit(resendCode: true), child: Text(l10n.resendCode)),
+        ],
+      ),
+    ];
+  }
+}
+
+class _Label extends StatelessWidget {
+  final String text;
+  const _Label(this.text);
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Text(text, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+      );
 }

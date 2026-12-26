@@ -6,8 +6,10 @@
     <!-- Android 13+ runtime grant for showing notifications; requested at runtime via
          FirebaseMessaging.instance.requestPermission() in push_service.dart. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Opening the app with a fingerprint or face (core/security/app_lock.dart). -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <application
-        android:label="Lama School"
+        android:label="Nava Suntakhan"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <!-- Backend pushes to Android are data-only (no notification block — see
@@ -19,7 +21,7 @@
             android:value="lama_default" />
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
-            android:resource="@mipmap/ic_launcher" />
+            android:resource="@drawable/ic_notification" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

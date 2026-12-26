@@ -61,7 +61,7 @@ class PushService {
   /// install's stable device id. Call once from `main()` before `runApp`, independent of
   /// whether anyone is signed in yet (registering with the backend happens later, in [start]).
   static Future<void> initLocalNotifications() async {
-    const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidInit = AndroidInitializationSettings('@drawable/ic_notification');
     const iosInit = DarwinInitializationSettings();
     await _local.initialize(
       const InitializationSettings(android: androidInit, iOS: iosInit),
@@ -100,7 +100,7 @@ class PushService {
       channelDescription: 'LamaERP notifications',
       importance: Importance.high,
       priority: Priority.high,
-      icon: '@mipmap/ic_launcher',
+      icon: '@drawable/ic_notification',
     );
     const iosDetails = DarwinNotificationDetails();
 

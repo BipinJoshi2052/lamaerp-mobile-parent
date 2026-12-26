@@ -47,36 +47,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get errorSignInFailed => 'साइन इन हुन सकेन। फेरि प्रयास गर्नुहोस्।';
 
   @override
-  String get splashTagline => 'विद्यार्थी, अभिभावक र शिक्षकका लागि';
-
-  @override
   String get splashCredit => 'Software Shark Tech · नेपालमा निर्मित';
-
-  @override
-  String get onboardingTitle1 => 'आज विद्यालयमा के भयो,\nथाहा पाउनुहोस्';
-
-  @override
-  String get onboardingBody1 => 'हाजिरी, गृहकार्य र नतिजा एकै ठाउँमा।';
-
-  @override
-  String get onboardingTitle2 => 'गृहकार्य र नतिजा,\nतयार हुनेबित्तिकै';
-
-  @override
-  String get onboardingBody2 =>
-      'शिक्षकले गृहकार्य दिँदा, नतिजा राख्दा वा सूचना पठाउँदा तुरुन्तै जानकारी पाउनुहोस्।';
-
-  @override
-  String get onboardingTitle3 => 'सबै बालबालिकाका लागि एउटै एप';
-
-  @override
-  String get onboardingBody3 =>
-      'एक ट्यापमै एक बच्चाबाट अर्कोमा जानुहोस् — हाजिरी, शुल्क र गृहकार्य सबै छुट्टाछुट्टै।';
-
-  @override
-  String get skip => 'छोड्नुहोस्';
-
-  @override
-  String get next => 'अर्को';
 
   @override
   String get getStarted => 'सुरु गर्नुहोस्';
@@ -85,17 +56,10 @@ class AppLocalizationsNe extends AppLocalizations {
   String get signIn => 'साइन इन';
 
   @override
-  String get signInIntro =>
-      'विद्यार्थी, अभिभावक र शिक्षक सबैले यही एप प्रयोग गर्छन्। तपाईंलाई चाहिने स्क्रिन हामी देखाउँछौँ।';
-
-  @override
   String get schoolCode => 'विद्यालयको कोड';
 
   @override
   String get enterSchoolCode => 'विद्यालयको कोड राख्नुहोस्।';
-
-  @override
-  String get change => 'बदल्नुहोस्';
 
   @override
   String get continueButton => 'अगाडि बढ्नुहोस्';
@@ -105,9 +69,6 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get password => 'पासवर्ड';
-
-  @override
-  String get enterEmailAndPassword => 'इमेल र पासवर्ड राख्नुहोस्।';
 
   @override
   String get verificationCode => 'प्रमाणीकरण कोड';
@@ -166,32 +127,6 @@ class AppLocalizationsNe extends AppLocalizations {
   String get fees => 'शुल्क';
 
   @override
-  String get messages => 'सन्देश';
-
-  @override
-  String get menu => 'मेनु';
-
-  @override
-  String get account => 'खाता';
-
-  @override
-  String get messagesSoon => 'शिक्षक–अभिभावक सन्देश सुविधा अझै तयार भएको छैन।';
-
-  @override
-  String comingSoon(String feature) {
-    return '$feature चाँडै आउँदैछ';
-  }
-
-  @override
-  String get comingSoonBody =>
-      'हामी यो बनाउँदै छौँ। केही समयपछि फेरि हेर्नुहोस्।';
-
-  @override
-  String namaste(String name) {
-    return 'नमस्ते, $name';
-  }
-
-  @override
   String get notifications => 'नोटिफिकेसन';
 
   @override
@@ -223,9 +158,6 @@ class AppLocalizationsNe extends AppLocalizations {
   String get loadClassFailed => 'तपाईंको कक्षा खोल्न सकिएन।';
 
   @override
-  String get pullToRetry => 'फेरि प्रयास गर्न तल तान्नुहोस्।';
-
-  @override
   String get attendance => 'हाजिरी';
 
   @override
@@ -235,12 +167,6 @@ class AppLocalizationsNe extends AppLocalizations {
   String get results => 'नतिजा';
 
   @override
-  String get bus => 'बस';
-
-  @override
-  String get schoolBus => 'विद्यालय बस';
-
-  @override
   String get timetable => 'समय तालिका';
 
   @override
@@ -248,15 +174,6 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get leave => 'बिदा';
-
-  @override
-  String get more => 'थप';
-
-  @override
-  String get libraryLabel => 'पुस्तकालय';
-
-  @override
-  String get documents => 'कागजात';
 
   @override
   String get calendar => 'पात्रो';
@@ -314,19 +231,10 @@ class AppLocalizationsNe extends AppLocalizations {
   String get noAttendance => 'यो महिना हाजिरी राखिएको छैन।';
 
   @override
-  String get filterDue => 'बाँकी';
-
-  @override
-  String get filterSubmitted => 'बुझाएको';
-
-  @override
   String get filterChecked => 'जाँचिएको';
 
   @override
   String get filterAll => 'सबै';
-
-  @override
-  String get nothingHere => 'यहाँ केही छैन।';
 
   @override
   String get loadHomeworkFailed => 'गृहकार्य खोल्न सकिएन।';
@@ -335,9 +243,6 @@ class AppLocalizationsNe extends AppLocalizations {
   String dueOn(String date) {
     return '$date सम्म';
   }
-
-  @override
-  String get openFromHomeworkList => 'यो गृहकार्य सूचीबाट खोल्नुहोस्।';
 
   @override
   String get teacherFeedback => 'शिक्षकको प्रतिक्रिया';
@@ -363,9 +268,6 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get rank => 'स्थान';
-
-  @override
-  String get marks => 'प्राप्ताङ्क';
 
   @override
   String get percent => 'प्रतिशत';
@@ -423,10 +325,6 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get chooseChildForLeave => 'यो बिदा कुन बच्चाका लागि हो, छान्नुहोस्।';
-
-  @override
-  String get loadStudentFailed =>
-      'विद्यार्थीको विवरण खोल्न सकिएन। पछाडि गएर फेरि प्रयास गर्नुहोस्।';
 
   @override
   String get from => 'देखि';
@@ -707,4 +605,389 @@ class AppLocalizationsNe extends AppLocalizations {
   String weight(String percent) {
     return 'भार $percent';
   }
+
+  @override
+  String get welcomeTitle => 'हरेक बच्चा, हरेक विद्यालय दिन, एकै ठाउँमा';
+
+  @override
+  String get welcomeBody =>
+      'पूरै परिवारका लागि हाजिरी, गृहकार्य, नतिजा र शुल्क।';
+
+  @override
+  String get chooseLanguage => 'भाषा छान्नुहोस्';
+
+  @override
+  String get schoolPicture => 'बिहान विद्यालय जाँदै गरेका तीन बालबालिका';
+
+  @override
+  String stepOf(String step, String total) {
+    return '$total मध्ये चरण $step';
+  }
+
+  @override
+  String get roleTitle => 'यो फोन कसले चलाउनुहुन्छ?';
+
+  @override
+  String get roleParent => 'म अभिभावक हुँ';
+
+  @override
+  String get roleParentBody =>
+      'आफ्ना सबै बालबालिकाको नतिजा, गृहकार्य र शुल्क एकै ठाउँमा हेर्नुहोस्।';
+
+  @override
+  String get roleStudent => 'म विद्यार्थी हुँ';
+
+  @override
+  String get roleStudentBody =>
+      'आफ्नो गृहकार्य, समय तालिका र नतिजा हेर्नुहोस्।';
+
+  @override
+  String get signInAsParent => 'अभिभावकका रूपमा साइन इन';
+
+  @override
+  String get signInAsStudent => 'विद्यार्थीका रूपमा साइन इन';
+
+  @override
+  String get signInParentHint =>
+      'विद्यालयमा दिएको आफ्नो इमेल प्रयोग गर्नुहोस्।';
+
+  @override
+  String get signInStudentHint =>
+      'विद्यालयले दिएको इमेल वा युजरनेम प्रयोग गर्नुहोस्।';
+
+  @override
+  String get emailOrUsername => 'इमेल वा युजरनेम';
+
+  @override
+  String get enterLoginAndPassword => 'इमेल वा युजरनेम र पासवर्ड राख्नुहोस्।';
+
+  @override
+  String get showPassword => 'पासवर्ड देखाउनुहोस्';
+
+  @override
+  String get hidePassword => 'पासवर्ड लुकाउनुहोस्';
+
+  @override
+  String get codeTitle => '६ अङ्कको कोड राख्नुहोस्';
+
+  @override
+  String get codeLabel => 'कोड';
+
+  @override
+  String get yourChildren => 'तपाईंका बालबालिका';
+
+  @override
+  String get foundOneChild => 'तपाईंको बच्चा भेटियो';
+
+  @override
+  String foundChildren(String count) {
+    return '$count जना बालबालिका भेटिए';
+  }
+
+  @override
+  String get foundChildrenBody =>
+      'विद्यालयले उहाँहरूलाई तपाईंको खातामा जोडेको छ।';
+
+  @override
+  String get yesMyChild => 'हो, मेरै बच्चा हो';
+
+  @override
+  String get yesMyChildren => 'हो, यी मेरै बालबालिका हुन्';
+
+  @override
+  String get somethingWrong => 'केही मिलेन';
+
+  @override
+  String get somethingWrongBody =>
+      'कुनै बच्चा छुटेको छ वा यहाँ हुनुपर्ने होइन भने विद्यालयको कार्यालयलाई सच्याउन भन्नुहोस्। त्यतिन्जेल एप चलाइरहन सक्नुहुन्छ।';
+
+  @override
+  String get ok => 'ठीक छ';
+
+  @override
+  String get alerts => 'सूचना सङ्केत';
+
+  @override
+  String get alertsTitle => 'तपाईंलाई के-के जानकारी दिऔँ?';
+
+  @override
+  String get alertsBody => 'अहिले यी सबै खुला छन्।';
+
+  @override
+  String get alertHomeworkBody => 'नयाँ गृहकार्य र बुझाउने मिति';
+
+  @override
+  String get alertResultsBody => 'प्रगति विवरण प्रकाशित हुँदा';
+
+  @override
+  String get alertFeesBody => 'नयाँ बिल र भुक्तानीको रसिद';
+
+  @override
+  String get alertsComingSoon =>
+      'छुट्टाछुट्टै बन्द गर्ने सुविधा चाँडै आउँदैछ। अहिलेलाई सबै खुला रहन्छन्।';
+
+  @override
+  String get openTheApp => 'एप खोल्नुहोस्';
+
+  @override
+  String welcomeName(String name) {
+    return 'स्वागत छ, $name';
+  }
+
+  @override
+  String get academics => 'पढाइ';
+
+  @override
+  String get academicsAttendance => 'उपस्थित, ढिलो र अनुपस्थित दिन';
+
+  @override
+  String get academicsHomework => 'गर्न बाँकी र बुझाएको काम';
+
+  @override
+  String get academicsResults => 'अङ्क, ग्रेड र प्रगति विवरण';
+
+  @override
+  String get academicsExams => 'परीक्षाको मिति र कोठा';
+
+  @override
+  String get academicsTimetable => 'हरेक दिनका कक्षा';
+
+  @override
+  String get academicsLeave => 'बिदा माग्नुहोस् र जवाफ हेर्नुहोस्';
+
+  @override
+  String get profile => 'प्रोफाइल';
+
+  @override
+  String get licences => 'लाइसेन्स';
+
+  @override
+  String get filterPersonal => 'व्यक्तिगत';
+
+  @override
+  String get noPersonal => 'अझै कुनै व्यक्तिगत नोटिफिकेसन आएको छैन।';
+
+  @override
+  String get previousMonth => 'अघिल्लो महिना';
+
+  @override
+  String get nextMonth => 'अर्को महिना';
+
+  @override
+  String absentCount(String count) {
+    return '$count अनुपस्थित';
+  }
+
+  @override
+  String get lateCounts => 'ढिलो आएका दिन पनि उपस्थितमा गनिन्छन्।';
+
+  @override
+  String get remarks => 'कैफियत';
+
+  @override
+  String get openOnWebsite => 'यो फाइल विद्यालयको वेबसाइटबाट खोल्नुहोस्।';
+
+  @override
+  String get loadFileFailed => 'यो फाइल खोल्न सकिएन।';
+
+  @override
+  String get appLock => 'फिङ्गरप्रिन्ट वा अनुहारले खोल्ने';
+
+  @override
+  String get appLockBody => 'एप खोल्दा सोधिन्छ। फोनको आफ्नै पिन पनि चल्छ।';
+
+  @override
+  String get appLockReason => 'एप खोल्न तपाईं नै हो भनी पुष्टि गर्नुहोस्';
+
+  @override
+  String get appLockFailed => 'पुष्टि भएन, त्यसैले केही बदलिएन।';
+
+  @override
+  String get appLocked => 'एप लक छ।';
+
+  @override
+  String get unlock => 'खोल्नुहोस्';
+
+  @override
+  String get dueToday => 'आज बुझाउने';
+
+  @override
+  String get dueTomorrow => 'भोलि बुझाउने';
+
+  @override
+  String wasDue(String date) {
+    return 'ढिलो भयो, $date मा बुझाउनुपर्थ्यो';
+  }
+
+  @override
+  String get toDo => 'गर्न बाँकी';
+
+  @override
+  String get handedIn => 'बुझाएको';
+
+  @override
+  String get noHomeworkToDo => 'गर्न बाँकी गृहकार्य छैन।';
+
+  @override
+  String get noHomeworkHandedIn => 'अझै केही बुझाएको छैन।';
+
+  @override
+  String get waitingToBeChecked => 'जाँच्न बाँकी';
+
+  @override
+  String get homeworkGone => 'यो गृहकार्य अब सूचीमा छैन।';
+
+  @override
+  String get fromTheTeacher => 'शिक्षकबाट';
+
+  @override
+  String handedInOn(String date) {
+    return '$date मा बुझाएको';
+  }
+
+  @override
+  String get handedInWork => 'बुझाएको काम';
+
+  @override
+  String get handIn => 'बुझाउनुहोस्';
+
+  @override
+  String get handInFromStudentAccount =>
+      'काम विद्यार्थीको आफ्नै खाताबाट बुझाइन्छ।';
+
+  @override
+  String get photoTooBig =>
+      'एउटा फोटो धेरै ठूलो भएकाले राखिएन। सीमा ५ एमबी हो।';
+
+  @override
+  String tooManyPhotos(String count) {
+    return '$count वटा फोटो मात्र राख्न सकिन्छ।';
+  }
+
+  @override
+  String get photosNotAllowed =>
+      'क्यामेरा वा फोटो खोल्न सकिएन। फोनको सेटिङमा अनुमति दिनुहोस्।';
+
+  @override
+  String get handInEmpty =>
+      'आफ्नो कामको फोटो राख्नुहोस् वा टिप्पणी लेख्नुहोस्।';
+
+  @override
+  String get handInQuestion => 'यो गृहकार्य बुझाउने?';
+
+  @override
+  String get handInOnce => 'एक पटक मात्र बुझाउन सकिन्छ। त्यसपछि बदल्न मिल्दैन।';
+
+  @override
+  String get cancel => 'रद्द गर्नुहोस्';
+
+  @override
+  String get handInSent => 'गृहकार्य बुझाइयो।';
+
+  @override
+  String get takePhoto => 'फोटो खिच्नुहोस्';
+
+  @override
+  String get choosePhotos => 'फोटो छान्नुहोस्';
+
+  @override
+  String get removePhoto => 'फोटो हटाउनुहोस्';
+
+  @override
+  String get earlierExams => 'अघिल्ला परीक्षा';
+
+  @override
+  String marksOf(String marks, String total) {
+    return '$total मध्ये $marks';
+  }
+
+  @override
+  String get perChild => 'हरेक बच्चाको';
+
+  @override
+  String get noFeesDue => 'बाँकी छैन';
+
+  @override
+  String get eventsThisMonth => 'यो महिनाका कार्यक्रम';
+
+  @override
+  String get compare => 'तुलना';
+
+  @override
+  String get compareChildren => 'बालबालिकाको तुलना';
+
+  @override
+  String get compareChildrenBody => 'हाजिरी, नतिजा र गृहकार्य सँगसँगै';
+
+  @override
+  String get compareResultsNote => 'हरेकको पछिल्लो परीक्षा';
+
+  @override
+  String get compareHomeworkNote => 'बुझाएको काम';
+
+  @override
+  String get noHomeworkGiven => 'अझै गृहकार्य दिइएको छैन।';
+
+  @override
+  String get needsAttention => 'ध्यान दिनुपर्ने';
+
+  @override
+  String get nothingNeedsAttention => 'अहिले ध्यान दिनुपर्ने केही छैन।';
+
+  @override
+  String get someNotLoaded =>
+      'केही विवरण खोल्न सकिएन। फेरि प्रयास गर्न तल तान्नुहोस्।';
+
+  @override
+  String get absentToday => 'आज अनुपस्थित';
+
+  @override
+  String homeworkLate(String count) {
+    return '$count गृहकार्य ढिलो';
+  }
+
+  @override
+  String homeworkSoon(String count) {
+    return 'भोलिसम्म बुझाउने $count गृहकार्य';
+  }
+
+  @override
+  String feesDueAmount(String amount) {
+    return 'तिर्न बाँकी शुल्क: $amount';
+  }
+
+  @override
+  String get homeworkToDo => 'बाँकी गृहकार्य';
+
+  @override
+  String get feesDue => 'बाँकी शुल्क';
+
+  @override
+  String get quickAccess => 'छिटो पहुँच';
+
+  @override
+  String get todaysClasses => 'आजका कक्षा';
+
+  @override
+  String get classNow => 'अहिलेको कक्षा';
+
+  @override
+  String get nextClass => 'अर्को कक्षा';
+
+  @override
+  String get noMoreClasses => 'आज अब कक्षा छैन';
+
+  @override
+  String get allDone => 'सबै सकियो';
+
+  @override
+  String countToDo(String count) {
+    return '$count बाँकी';
+  }
+
+  @override
+  String get nextExam => 'अर्को परीक्षा';
+
+  @override
+  String get examsGoingOn => 'परीक्षा चलिरहेको';
 }

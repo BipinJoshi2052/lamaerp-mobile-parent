@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/config/brand.dart';
 import '../../../core/network/api_result.dart';
 import '../../../core/network/providers.dart';
 import '../../../core/push/push_providers.dart';
 import '../../../core/push/push_service.dart';
+import '../../../core/storage/app_prefs.dart';
 import '../../../core/storage/secure_storage.dart';
 import '../../../l10n/l10n.dart';
 import '../data/auth_models.dart';
@@ -55,7 +57,7 @@ class AuthController extends StateNotifier<AuthState> {
     final me = await _repo.fetchMe();
     if (me.ok && me.data != null) {
       await SecureStorage.saveUser(me.data!.toJson());
-      state = state.copyWith(status: AuthStatus.authenticated, user: me.data);
+      await _enter(me.data!);
       _loadSchoolInfo(tenantId);
       unawaited(_push.start());
       return;
@@ -74,7 +76,7 @@ class AuthController extends StateNotifier<AuthState> {
     // that gets through reports it via onSessionExpired.
     final saved = await SecureStorage.user;
     if (saved != null) {
-      state = state.copyWith(status: AuthStatus.authenticated, user: CurrentUser.fromJson(saved));
+      await _enter(CurrentUser.fromJson(saved));
       _loadSchoolInfo(tenantId);
       unawaited(_push.start());
     } else {
@@ -87,6 +89,28 @@ class AuthController extends StateNotifier<AuthState> {
     unawaited(_repo.resolveTenant(tenantId).then((r) {
       if (mounted && r.ok && r.data != null) state = state.copyWith(tenant: r.data);
     }));
+  }
+
+  Future<void> _enter(CurrentUser user) async {
+    final setupDone = await AppPrefs.isSetupDone(user.userId);
+    if (!mounted) return;
+    state = state.copyWith(status: AuthStatus.authenticated, user: user, needsSetup: !setupDone);
+  }
+
+  /// The pages after a first sign-in are finished: the router opens Home.
+  Future<void> completeSetup() async {
+    final userId = state.user?.userId;
+    if (userId != null) await AppPrefs.setSetupDone(userId);
+    if (mounted) state = state.copyWith(needsSetup: false);
+  }
+
+  /// Makes sure the school is known before a request that needs it. An app made for one school
+  /// looks up its own code; one that serves many has already asked for it on the sign-in screen.
+  Future<String?> _ensureSchool() async {
+    if (state.tenant != null) return null;
+    const code = Brand.schoolCode;
+    if (code == null) return _l10n().errorEnterSchoolCodeFirst;
+    return resolveTenant(code);
   }
 
   Future<void> _handleSessionExpired() async {
@@ -105,30 +129,34 @@ class AuthController extends StateNotifier<AuthState> {
   }
 
   Future<String?> requestEmailCode(String email) async {
-    final tenantId = state.tenant?.identifier;
-    if (tenantId == null) return _l10n().errorEnterSchoolCodeFirst;
+    final schoolError = await _ensureSchool();
+    if (schoolError != null) return schoolError;
+    final tenantId = state.tenant!.identifier;
     final result = await _repo.requestEmailCode(email, tenantId: tenantId);
     return result.ok ? null : result.error;
   }
 
   Future<String?> verifyEmailCode(String email, String code) async {
-    final tenantId = state.tenant?.identifier;
-    if (tenantId == null) return _l10n().errorEnterSchoolCodeFirst;
+    final schoolError = await _ensureSchool();
+    if (schoolError != null) return schoolError;
+    final tenantId = state.tenant!.identifier;
     final result = await _repo.verifyEmailCode(email, code, tenantId: tenantId);
     return _handleLoginResult(result);
   }
 
   /// Null on success, one of the pending constants above, or an error message to show.
   Future<String?> signInWithPassword(String email, String password, {String? otp}) async {
-    final tenantId = state.tenant?.identifier;
-    if (tenantId == null) return _l10n().errorEnterSchoolCodeFirst;
+    final schoolError = await _ensureSchool();
+    if (schoolError != null) return schoolError;
+    final tenantId = state.tenant!.identifier;
     final result = await _repo.signInWithPassword(email, password, tenantId: tenantId, otp: otp);
     return _handleLoginResult(result);
   }
 
   Future<String?> requestPasswordReset(String email) async {
-    final tenantId = state.tenant?.identifier;
-    if (tenantId == null) return _l10n().errorEnterSchoolCodeFirst;
+    final schoolError = await _ensureSchool();
+    if (schoolError != null) return schoolError;
+    final tenantId = state.tenant!.identifier;
     final result = await _repo.requestPasswordReset(email, tenantId: tenantId);
     return result.ok ? null : result.error;
   }
@@ -161,7 +189,7 @@ class AuthController extends StateNotifier<AuthState> {
     );
     await SecureStorage.saveUser(user.toJson());
 
-    state = state.copyWith(status: AuthStatus.authenticated, user: user);
+    await _enter(user);
     unawaited(_push.start());
     return null;
   }

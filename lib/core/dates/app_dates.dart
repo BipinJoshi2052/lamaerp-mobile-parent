@@ -27,6 +27,20 @@ final appDatesProvider = Provider<AppDates>(
   (ref) => AppDates(ref.watch(dateFormatProvider), ref.watch(appLanguageProvider)),
 );
 
+/// One month of whichever calendar the person uses.
+class CalendarMonth {
+  final DateTime first;
+  final int length;
+  final bool isBs;
+  final String title;
+
+  /// The AD months a Nepali month covers. Null for an AD month.
+  final String? subtitle;
+  const CalendarMonth({required this.first, required this.length, required this.isBs, required this.title, this.subtitle});
+
+  DateTime get last => DateTime(first.year, first.month, first.day + length - 1);
+}
+
 const _adMonthsNe = [
   'जनवरी', 'फेब्रुअरी', 'मार्च', 'अप्रिल', 'मे', 'जुन',
   'जुलाई', 'अगस्ट', 'सेप्टेम्बर', 'अक्टोबर', 'नोभेम्बर', 'डिसेम्बर',
@@ -65,6 +79,29 @@ class AppDates {
     return '${amount < 0 ? '-' : ''}$symbol $value';
   }
 
+  /// The same without ".00" on whole amounts, for tight spaces.
+  String moneyShort(double amount, {String symbol = 'Rs.'}) =>
+      money(amount, symbol: symbol).replaceFirst(RegExp(r'\.(00|००)$'), '');
+
+  /// The month [day] is in: a BS month when dates are shown in Bikram Sambat, else an AD one.
+  CalendarMonth monthOf(DateTime day) {
+    final bs = _showBs ? BsDate.fromAd(day) : null;
+    final info = bs == null ? null : BsDate.monthInfo(bs.year, bs.month);
+    if (bs == null || info == null) {
+      final first = DateTime(day.year, day.month);
+      return CalendarMonth(first: first, length: DateTime(day.year, day.month + 1, 0).day, isBs: false, title: adMonth(first));
+    }
+    final first = info.firstDay;
+    final last = DateTime(first.year, first.month, first.day + info.length - 1);
+    return CalendarMonth(
+      first: first,
+      length: info.length,
+      isBs: true,
+      title: bsMonth(bs),
+      subtitle: '${adMonth(first)} - ${adMonth(last)}',
+    );
+  }
+
   /// "10 Poush 2083 (Dec 25, 2026)", or "Dec 25, 2026".
   String full(DateTime d) {
     final ad = _nepali ? digits('${d.day} ${_adMonthsNe[d.month - 1]} ${d.year}') : DateFormat.yMMMd('en_US').format(d);
@@ -77,6 +114,13 @@ class AppDates {
     final bs = _showBs ? BsDate.fromAd(d) : null;
     if (bs != null) return '${digits(bs.day)} ${_bsMonth(bs)}';
     return _nepali ? '${digits(d.day)} ${_adMonthsNe[d.month - 1]}' : DateFormat.MMMd('en_US').format(d);
+  }
+
+  /// ("10", "Poush"), or ("25", "Dec").
+  (String, String) dayAndMonth(DateTime d) {
+    final bs = _showBs ? BsDate.fromAd(d) : null;
+    if (bs != null) return (digits(bs.day), _bsMonth(bs));
+    return (digits(d.day), _nepali ? _adMonthsNe[d.month - 1] : DateFormat.MMM('en_US').format(d));
   }
 
   /// "December 2026".

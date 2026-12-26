@@ -13,7 +13,10 @@ class AppPrefs {
   static const _kLastSchoolCode = 'last_school_code';
   static const _kLanguage = 'language';
   static const _kDateFormat = 'date_format';
-  static const _kOnboardingSeen = 'onboarding_seen';
+  static const _kWelcomeSeen = 'welcome_seen';
+  static const _kSignInRole = 'sign_in_role';
+  static const _kAppLock = 'app_lock';
+  static const _kSetupDone = 'setup_done_';
 
   static Future<String?> get lastSchoolCode async =>
       (await SharedPreferences.getInstance()).getString(_kLastSchoolCode);
@@ -37,9 +40,24 @@ class AppPrefs {
   static Future<void> setDateFormat(DateFormatPref pref) async => (await SharedPreferences.getInstance())
       .setString(_kDateFormat, pref == DateFormatPref.adOnly ? 'ad' : 'bs');
 
-  static Future<bool> get onboardingSeen async =>
-      (await SharedPreferences.getInstance()).getBool(_kOnboardingSeen) ?? false;
+  static Future<bool> get welcomeSeen async => (await SharedPreferences.getInstance()).getBool(_kWelcomeSeen) ?? false;
 
-  static Future<void> setOnboardingSeen() async =>
-      (await SharedPreferences.getInstance()).setBool(_kOnboardingSeen, true);
+  static Future<void> setWelcomeSeen() async => (await SharedPreferences.getInstance()).setBool(_kWelcomeSeen, true);
+
+  static Future<String?> get signInRole async => (await SharedPreferences.getInstance()).getString(_kSignInRole);
+
+  static Future<void> setSignInRole(String role) async =>
+      (await SharedPreferences.getInstance()).setString(_kSignInRole, role);
+
+  static Future<bool> get appLock async => (await SharedPreferences.getInstance()).getBool(_kAppLock) ?? false;
+
+  static Future<void> setAppLock(bool value) async =>
+      (await SharedPreferences.getInstance()).setBool(_kAppLock, value);
+
+  /// Whether this account has been through the pages shown after its first sign-in on this phone.
+  static Future<bool> isSetupDone(String userId) async =>
+      (await SharedPreferences.getInstance()).getBool('$_kSetupDone$userId') ?? false;
+
+  static Future<void> setSetupDone(String userId) async =>
+      (await SharedPreferences.getInstance()).setBool('$_kSetupDone$userId', true);
 }

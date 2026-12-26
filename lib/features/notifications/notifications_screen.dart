@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/theme/app_colors.dart';
 import '../../core/widgets/error_retry.dart';
+import '../../core/widgets/page_frame.dart';
 import '../../l10n/l10n.dart';
 import 'app_notification.dart';
 import 'notification_providers.dart';
 import 'notification_tile.dart';
+
+enum _Filter { all, personal, notices }
 
 /// The inbox. [noticesOnly] is the view it opens on; the person can switch.
 class NotificationsScreen extends ConsumerStatefulWidget {
@@ -18,7 +20,7 @@ class NotificationsScreen extends ConsumerStatefulWidget {
 }
 
 class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
-  late bool _noticesOnly = widget.noticesOnly;
+  late _Filter _filter = widget.noticesOnly ? _Filter.notices : _Filter.all;
   int _pages = 1;
 
   Future<void> _markAllRead() async {
@@ -35,77 +37,55 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final items = <AppNotification>[
       for (final p in pages) ...p.maybeWhen(data: (d) => d.items, orElse: () => const <AppNotification>[]),
     ];
-    // The API has no notices filter, so it's done here on what has been loaded.
-    final shown = _noticesOnly ? items.where((n) => n.isNotice).toList() : items;
+    // The API can't filter, so it's done here on what has been loaded.
+    final shown = switch (_filter) {
+      _Filter.all => items,
+      _Filter.personal => items.where((n) => n.isPersonal && !n.isNotice).toList(),
+      _Filter.notices => items.where((n) => n.isNotice).toList(),
+    };
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.notifications),
-        actions: [
-          if (items.any((n) => !n.isRead))
-            IconButton(onPressed: _markAllRead, tooltip: l10n.markAllRead, icon: const Icon(Icons.done_all)),
+    return PageFrame(
+      title: l10n.notifications,
+      trailing: items.any((n) => !n.isRead)
+          ? CircleButton(icon: Icons.done_all_rounded, tooltip: l10n.markAllRead, onPressed: _markAllRead)
+          : null,
+      top: ChoiceBar<_Filter>(
+        options: [
+          (_Filter.all, l10n.filterAll),
+          (_Filter.personal, l10n.filterPersonal),
+          (_Filter.notices, l10n.notices),
         ],
+        value: _filter,
+        onChanged: (f) => setState(() => _filter = f),
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<bool>(
-                segments: [
-                  ButtonSegment(value: false, label: Text(l10n.filterAll)),
-                  ButtonSegment(value: true, label: Text(l10n.notices)),
-                ],
-                selected: {_noticesOnly},
-                onSelectionChanged: (s) => setState(() => _noticesOnly = s.first),
-              ),
+      onRefresh: () async {
+        setState(() => _pages = 1);
+        ref.invalidate(notificationsPageProvider);
+        ref.invalidate(unreadCountProvider);
+      },
+      children: [
+        for (final n in shown)
+          Padding(key: ValueKey(n.id), padding: const EdgeInsets.only(bottom: 12), child: NotificationTile(item: n)),
+        ...pages.last.when(
+          data: (page) => [
+            if (shown.isEmpty)
+              EmptyNote(switch (_filter) {
+                _Filter.all => l10n.noNotifications,
+                _Filter.personal => l10n.noPersonal,
+                _Filter.notices => l10n.noNotices,
+              }),
+            if (page.hasMore) TextButton(onPressed: () => setState(() => _pages++), child: Text(l10n.loadOlder)),
+          ],
+          loading: () => const [LoadingBlock()],
+          error: (e, st) => [
+            ErrorRetry(
+              title: l10n.loadNotificationsFailed,
+              error: e,
+              onRetry: () => ref.invalidate(notificationsPageProvider(_pages)),
             ),
-          ),
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: () async {
-                setState(() => _pages = 1);
-                ref.invalidate(notificationsPageProvider);
-                ref.invalidate(unreadCountProvider);
-              },
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(16),
-                children: [
-                  for (final n in shown)
-                    Padding(
-                      key: ValueKey(n.id),
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: NotificationTile(item: n),
-                    ),
-                  pages.last.when(
-                    data: (page) => Column(
-                      children: [
-                        if (shown.isEmpty)
-                          Padding(
-                            padding: const EdgeInsets.all(24),
-                            child: Text(
-                              _noticesOnly ? l10n.noNotices : l10n.noNotifications,
-                              style: const TextStyle(color: AppColors.textSecondary),
-                            ),
-                          ),
-                        if (page.hasMore) TextButton(onPressed: () => setState(() => _pages++), child: Text(l10n.loadOlder)),
-                      ],
-                    ),
-                    loading: () => const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
-                    error: (e, st) => ErrorRetry(
-                      title: l10n.loadNotificationsFailed,
-                      error: e,
-                      onRetry: () => ref.invalidate(notificationsPageProvider(_pages)),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 }
