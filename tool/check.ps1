@@ -41,7 +41,8 @@ if ($Phone) {
   Write-Host "`nDone: build\app\outputs\flutter-apk\app-debug.apk" -ForegroundColor Green
   exit 0
 }
-Step 'Build for emulator' 'flutter build apk --debug --target-platform android-x64'
+# Includes the phone version too: an emulator-only file crashes at once on a real phone.
+Step 'Build for emulator' 'flutter build apk --debug --target-platform android-x64,android-arm64'
 if (-not ((& $adb devices) -match '^emulator-\d+\s+device')) {
   Write-Host "`nBuilt, but the emulator isn't running, so nothing was installed." -ForegroundColor Yellow
   exit 1

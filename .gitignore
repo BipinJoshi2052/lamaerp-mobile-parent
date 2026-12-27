@@ -52,3 +52,7 @@ app.*.map.json
 # where to get these).
 android/app/google-services.json
 ios/Runner/GoogleService-Info.plist
+
+# Local, plain-language changelog of day-to-day work — not committed, mirrors the same
+# documentation/1 updates/ convention used in the main FinalLamaErp repo.
+documentation/
