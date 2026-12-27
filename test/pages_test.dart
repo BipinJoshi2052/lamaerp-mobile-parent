@@ -175,8 +175,20 @@ void main() {
 
     await open(tester, const BusScreen(), children: 1);
     await tapMe();
-    expect(find.byWidgetPredicate((w) => w is Semantics && w.properties.label == l10n.youAreHere), findsOneWidget);
-    expect(find.byTooltip(l10n.showBus), findsOneWidget);
+    final me = find.byWidgetPredicate((w) => w is Semantics && w.properties.label == l10n.youAreHere);
+    expect(me, findsOneWidget);
+    // Markers outside the picture aren't drawn, so finding both means both are in view.
+    final bus = find.byWidgetPredicate((w) => w is Icon && w.semanticLabel == 'Bus 2');
+    expect(bus, findsOneWidget);
+    await tester.tap(find.byTooltip(l10n.showBus));
+    await settle(tester);
+    expect(bus, findsOneWidget);
+    expect(me, findsOneWidget);
+    // Again: close to the bus alone.
+    await tester.tap(find.byTooltip(l10n.showBus));
+    await settle(tester);
+    expect(bus, findsOneWidget);
+    expect(me, findsNothing);
     await tester.pumpWidget(const SizedBox());
 
     await open(tester, const BusScreen(), children: 1, me: const MyLocation.unknown(LocationProblem.blocked));

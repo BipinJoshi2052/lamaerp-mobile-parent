@@ -2,7 +2,7 @@
 # Stops at the first step that fails, so broken code is never pushed.
 #
 #   powershell -ExecutionPolicy Bypass -File tool\check.ps1 "What changed"
-#   Add -Phone to build for a real phone instead of the emulator.
+#   Add -Phone to build for a real phone instead, and install it if one is connected by cable.
 param(
   [Parameter(Mandatory = $true, Position = 0)][string]$Message,
   [switch]$Phone
@@ -38,6 +38,13 @@ Step 'Push' 'git push'
 # Always a debug build: release builds connect to the live server.
 if ($Phone) {
   Step 'Build for phone' 'flutter build apk --debug'
+  # A copy to send to testers, always the newest. It uses the test server.
+  Copy-Item build\app\outputs\flutter-apk\app-debug.apk "$HOME\Downloads\Nava-Suntakhan-test.apk" -Force
+  # A phone on the cable gets it straight away. Without one, the file is there to copy or share.
+  if ((& $adb devices) -match '^(?!emulator-)\S+\s+device$') {
+    Step 'Install on phone' "`"$adb`" -d install -r build\app\outputs\flutter-apk\app-debug.apk"
+    Step 'Open' "`"$adb`" -d shell am start -n np.com.softwaresharktech.lamaerp_mobile_parent/.MainActivity"
+  }
   Write-Host "`nDone: build\app\outputs\flutter-apk\app-debug.apk" -ForegroundColor Green
   exit 0
 }

@@ -231,6 +231,8 @@ class _BusCard extends ConsumerWidget {
   }
 }
 
+enum _Focus { bus, me }
+
 class _BusMap extends ConsumerStatefulWidget {
   final List<Bus> buses;
   final Place? stop;
@@ -253,12 +255,30 @@ class _BusMapState extends ConsumerState<_BusMap> {
     super.dispose();
   }
 
-  void _showBuses() {
-    final places = [for (final bus in widget.buses) _point(bus.place!)];
-    if (places.length == 1 || places.toSet().length == 1) {
+  /// Which button last brought everything into view. Tapping it again goes close to just that one,
+  /// which helps when the parent and the bus are far apart.
+  _Focus? _shown;
+
+  void _show(_Focus focus) {
+    final me = _me;
+    final buses = [for (final bus in widget.buses) _point(bus.place!)];
+    final close = me != null && _shown == focus;
+    _shown = close ? null : focus;
+    _fit(switch ((close, focus)) {
+      (true, _Focus.me) => [me!],
+      (true, _Focus.bus) => buses,
+      _ => [...buses, ?me],
+    });
+  }
+
+  void _fit(List<LatLng> places) {
+    final bounds = LatLngBounds.fromPoints(places);
+    // Almost the same spot: there is nothing to fit.
+    if (const Distance().distance(bounds.southWest, bounds.northEast) < 100) {
       _map.move(places.first, 16);
     } else {
-      _map.fitCamera(CameraFit.coordinates(coordinates: places, padding: const EdgeInsets.all(56), maxZoom: 16));
+      // More room on the right, so nothing ends up under the buttons.
+      _map.fitCamera(CameraFit.coordinates(coordinates: places, padding: const EdgeInsets.fromLTRB(40, 48, 76, 48), maxZoom: 16));
     }
   }
 
@@ -274,7 +294,7 @@ class _BusMapState extends ConsumerState<_BusMap> {
       if (problem == null) _me = LatLng(here.latitude, here.longitude);
     });
     if (problem == null) {
-      _map.move(_me!, 16);
+      _show(_Focus.me);
     } else {
       messenger
         ..hideCurrentSnackBar()
@@ -366,7 +386,7 @@ class _BusMapState extends ConsumerState<_BusMap> {
               right: 10,
               child: Column(
                 children: [
-                  CircleButton(icon: Icons.directions_bus_rounded, tooltip: l10n.showBus, onPressed: _showBuses),
+                  CircleButton(icon: Icons.directions_bus_rounded, tooltip: l10n.showBus, onPressed: () => _show(_Focus.bus)),
                   const SizedBox(height: 10),
                   if (_looking)
                     Container(
