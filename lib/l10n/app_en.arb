@@ -662,5 +662,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "calendarBs": "Nepali (BS)",
+  "calendarAd": "English (AD)"
 }

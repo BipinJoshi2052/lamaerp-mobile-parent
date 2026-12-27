@@ -8,6 +8,7 @@ import 'package:lamaerp_mobile_parent/core/storage/startup_prefs.dart';
 import 'package:lamaerp_mobile_parent/core/theme/app_colors.dart';
 import 'package:lamaerp_mobile_parent/core/theme/look.dart';
 import 'package:lamaerp_mobile_parent/core/widgets/brand_widgets.dart';
+import 'package:lamaerp_mobile_parent/features/home/application/home_providers.dart';
 import 'package:lamaerp_mobile_parent/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -29,11 +30,14 @@ void main() {
     final light = note();
 
     final context = tester.element(find.byType(BrandHeader));
-    await ProviderScope.containerOf(context).read(lookProvider.notifier).set(LookPref.dark);
+    final container = ProviderScope.containerOf(context);
+    expect(container.read(childColorsProvider('a child')).tint, ChildColors.at(0).tint);
+    await container.read(lookProvider.notifier).set(LookPref.dark);
     await tester.pump();
     expect(AppColors.isDark, isTrue);
     expect(note(), AppColors.textSecondary);
     expect(note(), isNot(light));
+    expect(container.read(childColorsProvider('a child')).tint, ChildColors.at(0).tint);
     expect(await AppPrefs.look, LookPref.dark);
   });
 

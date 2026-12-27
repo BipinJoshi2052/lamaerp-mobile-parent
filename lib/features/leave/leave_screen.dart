@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/dates/app_dates.dart';
+import '../../core/dates/date_picker.dart';
 import '../../core/network/providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../l10n/l10n.dart';
@@ -80,11 +81,12 @@ class _LeaveScreenState extends ConsumerState<LeaveScreen> {
 
   Future<void> _pickDate({required bool isFrom}) async {
     final today = DateUtils.dateOnly(DateTime.now());
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: isFrom ? _from : _to,
-      firstDate: isFrom ? today.subtract(const Duration(days: 365)) : _from,
-      lastDate: today.add(const Duration(days: 365)),
+    final picked = await pickDate(
+      context,
+      ref,
+      initial: isFrom ? _from : _to,
+      first: isFrom ? today.subtract(const Duration(days: 365)) : _from,
+      last: today.add(const Duration(days: 365)),
     );
     if (picked == null || !mounted) return;
     setState(() {

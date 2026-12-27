@@ -2182,6 +2182,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Version {number}'**
   String appVersion(String number);
+
+  /// No description provided for @calendarBs.
+  ///
+  /// In en, this message translates to:
+  /// **'Nepali (BS)'**
+  String get calendarBs;
+
+  /// No description provided for @calendarAd.
+  ///
+  /// In en, this message translates to:
+  /// **'English (AD)'**
+  String get calendarAd;
 }
 
 class _AppLocalizationsDelegate

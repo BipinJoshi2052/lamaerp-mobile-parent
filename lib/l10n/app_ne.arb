@@ -347,5 +347,7 @@
   "showingNow": "अहिले देखाइँदै",
   "nowShowingAll": "अब सबै बालबालिका देखाइँदै छ",
   "nowShowing": "अब {name} को विवरण देखाइँदै छ",
-  "appVersion": "संस्करण {number}"
+  "appVersion": "संस्करण {number}",
+  "calendarBs": "नेपाली (वि.सं.)",
+  "calendarAd": "अंग्रेजी (ई.सं.)"
 }

@@ -9,8 +9,8 @@ import 'page_frame.dart';
 class MonthSwitcher extends StatelessWidget {
   final CalendarMonth month;
   final ValueChanged<DateTime> onChanged;
-  final bool canGoForward;
-  const MonthSwitcher({super.key, required this.month, required this.onChanged, this.canGoForward = true});
+  final bool canGoBack, canGoForward;
+  const MonthSwitcher({super.key, required this.month, required this.onChanged, this.canGoBack = true, this.canGoForward = true});
 
   @override
   Widget build(BuildContext context) {
@@ -18,10 +18,13 @@ class MonthSwitcher extends StatelessWidget {
     final first = month.first, last = month.last, subtitle = month.subtitle;
     return Row(
       children: [
-        CircleButton(
-          icon: Icons.chevron_left_rounded,
-          tooltip: l10n.previousMonth,
-          onPressed: () => onChanged(DateTime(first.year, first.month, first.day - 1)),
+        Opacity(
+          opacity: canGoBack ? 1 : 0.4,
+          child: CircleButton(
+            icon: Icons.chevron_left_rounded,
+            tooltip: l10n.previousMonth,
+            onPressed: canGoBack ? () => onChanged(DateTime(first.year, first.month, first.day - 1)) : null,
+          ),
         ),
         Expanded(
           child: Column(

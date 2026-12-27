@@ -16,6 +16,7 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/look.dart';
 import 'features/auth/application/auth_controller.dart';
 import 'features/auth/application/auth_state.dart';
+import 'features/home/application/home_providers.dart';
 import 'features/notifications/notification_providers.dart';
 import 'l10n/l10n.dart';
 
@@ -77,6 +78,8 @@ class _LamaSchoolAppState extends ConsumerState<LamaSchoolApp> with WidgetsBindi
     final dark = _shouldBeDark(ref.read(lookProvider));
     if (!mounted || dark == AppColors.isDark) return;
     AppColors.isDark = dark;
+    // The only colours kept in a provider, so the only ones that would stay as they were.
+    ref.invalidate(childColorsProvider);
     void redraw(Element element) {
       element.markNeedsBuild();
       element.visitChildren(redraw);

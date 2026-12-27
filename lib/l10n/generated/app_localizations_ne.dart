@@ -1166,4 +1166,10 @@ class AppLocalizationsNe extends AppLocalizations {
   String appVersion(String number) {
     return 'संस्करण $number';
   }
+
+  @override
+  String get calendarBs => 'नेपाली (वि.सं.)';
+
+  @override
+  String get calendarAd => 'अंग्रेजी (ई.सं.)';
 }
