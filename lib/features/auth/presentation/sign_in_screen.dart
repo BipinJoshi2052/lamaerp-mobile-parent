@@ -152,6 +152,23 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     return [
       const BrandHeader(),
       const SizedBox(height: 22),
+      if (ref.watch(authControllerProvider.select((s) => s.wasSignedOut)))
+        Container(
+          margin: const EdgeInsets.only(bottom: 18),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(16)),
+          child: Semantics(
+            liveRegion: true,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.info_outline_rounded, color: AppColors.warning),
+                const SizedBox(width: 12),
+                Expanded(child: Text(l10n.wasSignedOut, style: TextStyle(height: 1.4, color: AppColors.warning))),
+              ],
+            ),
+          ),
+        ),
       WizardTitle(
         title: isStudent ? l10n.signInAsStudent : l10n.signInAsParent,
         subtitle: isStudent ? l10n.signInStudentHint : l10n.signInParentHint,

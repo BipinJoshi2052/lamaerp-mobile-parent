@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
@@ -69,14 +71,17 @@ class AppDock extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutBack,
-              width: selected ? 52 : 34,
-              height: selected ? 52 : 34,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: selected ? AppColors.accent : AppColors.accent.withValues(alpha: 0)),
-              alignment: Alignment.center,
-              child: item.badge == null ? icon : Badge(label: Text(item.badge!), child: icon),
+            _Bounce(
+              selected: selected,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOut,
+                width: selected ? 52 : 34,
+                height: selected ? 52 : 34,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: selected ? AppColors.accent : AppColors.accent.withValues(alpha: 0)),
+                alignment: Alignment.center,
+                child: item.badge == null ? icon : Badge(label: Text(item.badge!), child: icon),
+              ),
             ),
             const SizedBox(height: 3),
             SizedBox(
@@ -103,4 +108,55 @@ class AppDock extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Makes the icon hop and spring into place when its page is opened. Not when the phone asks for
+/// less motion.
+class _Bounce extends StatefulWidget {
+  final bool selected;
+  final Widget child;
+  const _Bounce({required this.selected, required this.child});
+
+  @override
+  State<_Bounce> createState() => _BounceState();
+}
+
+class _BounceState extends State<_Bounce> with SingleTickerProviderStateMixin {
+  late final _move = AnimationController(vsync: this, duration: const Duration(milliseconds: 700), value: 1);
+
+  @override
+  void didUpdateWidget(_Bounce old) {
+    super.didUpdateWidget(old);
+    if (widget.selected == old.selected) return;
+    if (!widget.selected || MediaQuery.disableAnimationsOf(context)) {
+      _move.value = 1;
+      return;
+    }
+    // Opening a page for the first time is slow on older phones. Started after that, so the bounce
+    // isn't over before anything is drawn.
+    _move.value = 0;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && widget.selected) _move.forward(from: 0);
+    });
+  }
+
+  @override
+  void dispose() {
+    _move.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _move,
+        child: widget.child,
+        builder: (context, child) {
+          final t = _move.value;
+          final hop = math.sin(math.pi * math.min(t / 0.45, 1));
+          return Transform.translate(
+            offset: Offset(0, -10 * hop),
+            child: Transform.scale(scale: 0.6 + 0.4 * Curves.elasticOut.transform(t), child: child),
+          );
+        },
+      );
 }

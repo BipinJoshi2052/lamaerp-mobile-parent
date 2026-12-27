@@ -67,7 +67,7 @@ class AuthController extends StateNotifier<AuthState> {
       // Access token invalid/expired and refresh (tried inside fetchMe's own 401 handling)
       // was rejected too — back to sign-in, but the school is still remembered.
       await SecureStorage.clearSession();
-      state = state.copyWith(status: AuthStatus.needsSignIn);
+      state = state.copyWith(status: AuthStatus.needsSignIn, wasSignedOut: true);
       return;
     }
 
@@ -94,7 +94,7 @@ class AuthController extends StateNotifier<AuthState> {
   Future<void> _enter(CurrentUser user) async {
     final setupDone = await AppPrefs.isSetupDone(user.userId);
     if (!mounted) return;
-    state = state.copyWith(status: AuthStatus.authenticated, user: user, needsSetup: !setupDone);
+    state = state.copyWith(status: AuthStatus.authenticated, user: user, needsSetup: !setupDone, wasSignedOut: false);
   }
 
   /// The pages after a first sign-in are finished: the router opens Home.
@@ -116,7 +116,7 @@ class AuthController extends StateNotifier<AuthState> {
   Future<void> _handleSessionExpired() async {
     if (state.status != AuthStatus.authenticated) return;
     _push.forgetRegistration();
-    state = state.copyWith(status: AuthStatus.needsSignIn, clearUser: true);
+    state = state.copyWith(status: AuthStatus.needsSignIn, clearUser: true, wasSignedOut: true);
     await SecureStorage.clearSession();
   }
 

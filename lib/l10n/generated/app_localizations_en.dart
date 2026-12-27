@@ -1174,4 +1174,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendarAd => 'English (AD)';
+
+  @override
+  String get signOutQuestion => 'Sign out?';
+
+  @override
+  String get signOutBody => 'You will need your password to sign in again.';
+
+  @override
+  String get wasSignedOut =>
+      'You have been signed out. This can happen after your password is changed, or if you haven\'t used the app for a long time. Please sign in again.';
 }

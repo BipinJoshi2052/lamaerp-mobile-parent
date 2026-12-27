@@ -16,11 +16,16 @@ class WizardPage extends StatelessWidget {
   final List<Widget> children;
   final List<Widget> actions;
 
-  const WizardPage({super.key, this.step, this.totalSteps = 0, this.onBack, required this.children, required this.actions});
+  /// Stretches the content to the height of the phone, so an [Expanded] child takes up what the
+  /// rest leaves over. It still scrolls when even that isn't enough.
+  final bool fillHeight;
+
+  const WizardPage({super.key, this.step, this.totalSteps = 0, this.onBack, required this.children, required this.actions, this.fillHeight = false});
 
   @override
   Widget build(BuildContext context) {
     final step = this.step;
+    final content = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children);
     return PopScope(
       canPop: onBack == null,
       onPopInvokedWithResult: (didPop, _) {
@@ -42,10 +47,17 @@ class WizardPage extends StatelessWidget {
                       const SizedBox(height: 18),
                     ],
                     Expanded(
-                      child: SingleChildScrollView(
-                        // Room for the cards' shadows, which would otherwise be cut off.
-                        clipBehavior: Clip.none,
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+                      child: LayoutBuilder(
+                        builder: (context, space) => SingleChildScrollView(
+                          // Room for the cards' shadows, which would otherwise be cut off.
+                          clipBehavior: Clip.none,
+                          child: fillHeight
+                              ? ConstrainedBox(
+                                  constraints: BoxConstraints(minHeight: space.maxHeight),
+                                  child: IntrinsicHeight(child: content),
+                                )
+                              : content,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 12),

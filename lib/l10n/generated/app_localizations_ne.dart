@@ -1172,4 +1172,14 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get calendarAd => 'अंग्रेजी (ई.सं.)';
+
+  @override
+  String get signOutQuestion => 'साइन आउट गर्ने?';
+
+  @override
+  String get signOutBody => 'फेरि साइन इन गर्न पासवर्ड चाहिन्छ।';
+
+  @override
+  String get wasSignedOut =>
+      'तपाईं साइन आउट हुनुभएको छ। पासवर्ड परिवर्तन भएपछि वा लामो समय एप नचलाउँदा यस्तो हुन सक्छ। कृपया फेरि साइन इन गर्नुहोस्।';
 }

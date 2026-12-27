@@ -4,10 +4,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lamaerp_mobile_parent/core/config/feature_flags.dart';
+import 'package:lamaerp_mobile_parent/core/network/api_result.dart';
+import 'package:lamaerp_mobile_parent/core/network/providers.dart';
 import 'package:lamaerp_mobile_parent/core/storage/startup_prefs.dart';
 import 'package:lamaerp_mobile_parent/core/theme/app_theme.dart';
 import 'package:lamaerp_mobile_parent/core/widgets/app_dock.dart';
 import 'package:lamaerp_mobile_parent/core/widgets/cartoon_face.dart';
+import 'package:lamaerp_mobile_parent/core/widgets/school_scene.dart';
+import 'package:lamaerp_mobile_parent/features/auth/application/auth_controller.dart';
+import 'package:lamaerp_mobile_parent/features/auth/data/auth_models.dart';
+import 'package:lamaerp_mobile_parent/features/auth/data/auth_repository.dart';
 import 'package:lamaerp_mobile_parent/features/auth/presentation/setup_screen.dart';
 import 'package:lamaerp_mobile_parent/features/home/application/home_providers.dart';
 import 'package:lamaerp_mobile_parent/features/home/data/guardian_student.dart';
@@ -94,8 +100,7 @@ void main() {
       await settle(tester);
 
       expect(find.text(l10n.foundChildren('2')), findsOneWidget);
-      expect(find.byType(CartoonFaceView), findsOneWidget); // Sara's gender isn't known: initials
-      expect(find.text('SS'), findsOneWidget);
+      expect(find.byType(CartoonFaceView), findsNWidgets(2));
       await tapText(tester, l10n.yesMyChildren);
       expect(find.text(l10n.alertsTitle), findsOneWidget);
 
@@ -139,10 +144,65 @@ void main() {
     expect(tapped, 3);
   });
 
-  test('a cartoon is only used when the gender is known', () {
+  testWidgets('both languages are in view on the first screen', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 700);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const ProviderScope(child: LamaSchoolApp()));
+    await settle(tester);
+    final start = tester.getRect(find.text(lookupAppLocalizations(const Locale('en')).getStarted));
+    expect(tester.getRect(find.text('मिति वि.सं. र ई.सं. मा')).bottom, lessThan(start.top));
+    expect(tester.getSize(find.byType(SchoolScene)).height, greaterThan(100));
+  });
+
+  testWidgets('the icon of a newly opened page bounces', (tester) async {
+    Widget dock(int index) => MaterialApp(
+          home: Scaffold(
+            bottomNavigationBar: AppDock(
+              index: index,
+              onTap: (_) {},
+              items: const [
+                DockItem(icon: Icons.home_outlined, label: 'Home'),
+                DockItem(icon: Icons.person_outline, label: 'Profile'),
+              ],
+            ),
+          ),
+        );
+    await tester.pumpWidget(dock(0));
+    final icon = find.byIcon(Icons.person_outline);
+    final resting = tester.getRect(icon).width;
+    await tester.pumpWidget(dock(1));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 140));
+    expect(tester.getRect(icon).width, greaterThan(resting * 1.05));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(icon).width, closeTo(resting, 0.1));
+  });
+
+  testWidgets('someone the server signed out is told so', (tester) async {
+    smallPhone(tester);
+    StartupPrefs.welcomeSeen = true;
+    StartupPrefs.role = SignInRole.parent;
+    FlutterSecureStorage.setMockInitialValues({'tenant_identifier': 'fit', 'access_token': 'old', 'refresh_token': 'old'});
+    await tester.pumpWidget(ProviderScope(
+      overrides: [authRepositoryProvider.overrideWith((ref) => _RejectsSession(ref.watch(apiClientProvider)))],
+      child: const LamaSchoolApp(),
+    ));
+    await settle(tester);
+    expect(find.text(lookupAppLocalizations(const Locale('en')).wasSignedOut), findsOneWidget);
+  });
+
+  test('a student without a recorded gender gets the neutral cartoon', () {
     expect(CartoonFace.forGender(' Female '), CartoonFace.girl);
     expect(CartoonFace.forGender('M'), CartoonFace.boy);
-    expect(CartoonFace.forGender('Other'), isNull);
-    expect(CartoonFace.forGender(null), isNull);
+    expect(CartoonFace.forGender('Other'), CartoonFace.neutral);
+    expect(CartoonFace.forGender(null), CartoonFace.neutral);
   });
+}
+
+class _RejectsSession extends AuthRepository {
+  _RejectsSession(super.api);
+
+  @override
+  Future<ApiResult<CurrentUser>> fetchMe() async => ApiResult.failure('Ended', statusCode: 401);
 }

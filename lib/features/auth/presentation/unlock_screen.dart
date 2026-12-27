@@ -6,7 +6,7 @@ import '../../../core/security/app_lock.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/brand_widgets.dart';
 import '../../../l10n/l10n.dart';
-import '../application/auth_controller.dart';
+import 'sign_out.dart';
 
 /// Shown when the app is opened with the app lock on. The router moves on once it's unlocked.
 class UnlockScreen extends ConsumerStatefulWidget {
@@ -58,7 +58,7 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
               const SizedBox(height: 8),
               // For someone who can't unlock: back to the password.
               TextButton(
-                onPressed: _asking ? null : () => ref.read(authControllerProvider.notifier).signOut(),
+                onPressed: _asking ? null : () => confirmSignOut(context, ref),
                 child: Text(l10n.signOut),
               ),
             ],

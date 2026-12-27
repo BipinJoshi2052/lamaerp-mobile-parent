@@ -22,6 +22,7 @@ class WelcomeScreen extends ConsumerWidget {
     void choose(AppLanguage value) => ref.read(savedLanguageProvider.notifier).set(value);
 
     return WizardPage(
+      fillHeight: true,
       actions: [
         ElevatedButton(
           onPressed: () async {
@@ -35,10 +36,14 @@ class WelcomeScreen extends ConsumerWidget {
         const SizedBox(height: 8),
         const BrandHeader(),
         const SizedBox(height: 10),
-        Center(
+        // The picture gets the room that is left, so the languages are in view without scrolling.
+        // Being positioned, it doesn't ask for any height itself.
+        Expanded(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 340),
-            child: SchoolScene(semanticLabel: l10n.schoolPicture),
+            constraints: const BoxConstraints(minHeight: 110),
+            child: Stack(
+              children: [Positioned.fill(child: Center(child: SchoolScene(semanticLabel: l10n.schoolPicture)))],
+            ),
           ),
         ),
         const SizedBox(height: 18),

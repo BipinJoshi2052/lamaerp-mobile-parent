@@ -197,6 +197,18 @@ void main() {
     expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
   });
 
+  testWidgets('signing out asks first', (tester) async {
+    await open(tester, const AccountTab());
+    final button = find.text(l10n.signOut);
+    await tester.scrollUntilVisible(button, 200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(button);
+    await settle(tester);
+    expect(find.text(l10n.signOutQuestion), findsOneWidget);
+    await tester.tap(find.text(l10n.cancel));
+    await settle(tester);
+    expect(find.text(l10n.signOutQuestion), findsNothing);
+  });
+
   testWidgets('a notice shows its picture, which opens full screen', (tester) async {
     await open(tester, const NotificationsScreen());
     await tester.tap(find.text('School closed on Sunday'));

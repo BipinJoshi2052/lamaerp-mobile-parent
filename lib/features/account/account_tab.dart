@@ -17,6 +17,7 @@ import '../../core/widgets/page_frame.dart';
 import '../../core/widgets/language_picker.dart';
 import '../../l10n/l10n.dart';
 import '../auth/application/auth_controller.dart';
+import '../auth/presentation/sign_out.dart';
 import '../home/application/home_providers.dart';
 import '../home/data/guardian_student.dart';
 import '../home/presentation/person_avatar.dart';
@@ -163,7 +164,7 @@ class AccountTab extends ConsumerWidget {
           width: double.infinity,
           child: OutlinedButton.icon(
             style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger, side: BorderSide(color: AppColors.danger)),
-            onPressed: () => ref.read(authControllerProvider.notifier).signOut(),
+            onPressed: () => confirmSignOut(context, ref),
             icon: const Icon(Icons.logout),
             label: Text(l10n.signOut),
           ),

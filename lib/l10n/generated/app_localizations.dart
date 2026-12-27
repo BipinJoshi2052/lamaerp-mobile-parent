@@ -2194,6 +2194,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'English (AD)'**
   String get calendarAd;
+
+  /// No description provided for @signOutQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get signOutQuestion;
+
+  /// No description provided for @signOutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will need your password to sign in again.'**
+  String get signOutBody;
+
+  /// No description provided for @wasSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'You have been signed out. This can happen after your password is changed, or if you haven\'t used the app for a long time. Please sign in again.'**
+  String get wasSignedOut;
 }
 
 class _AppLocalizationsDelegate
