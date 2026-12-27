@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../core/dates/app_dates.dart';
+import '../../core/location/my_location.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/brand_widgets.dart';
 import '../../core/widgets/error_retry.dart';
@@ -241,6 +242,8 @@ class _BusMap extends ConsumerStatefulWidget {
 
 class _BusMapState extends ConsumerState<_BusMap> {
   final _map = MapController();
+  LatLng? _me;
+  bool _looking = false;
 
   static LatLng _point(Place p) => LatLng(p.latitude, p.longitude);
 
@@ -250,10 +253,39 @@ class _BusMapState extends ConsumerState<_BusMap> {
     super.dispose();
   }
 
+  void _showBuses() {
+    final places = [for (final bus in widget.buses) _point(bus.place!)];
+    if (places.length == 1 || places.toSet().length == 1) {
+      _map.move(places.first, 16);
+    } else {
+      _map.fitCamera(CameraFit.coordinates(coordinates: places, padding: const EdgeInsets.all(56), maxZoom: 16));
+    }
+  }
+
+  Future<void> _showMe() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    setState(() => _looking = true);
+    final here = await ref.read(findMeProvider)();
+    if (!mounted) return;
+    final problem = here.problem;
+    setState(() {
+      _looking = false;
+      if (problem == null) _me = LatLng(here.latitude, here.longitude);
+    });
+    if (problem == null) {
+      _map.move(_me!, 16);
+    } else {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(locationProblemMessage(l10n, problem));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final stop = widget.stop;
+    final stop = widget.stop, me = _me;
     final first = widget.buses.first.place!;
     // Both in view at first, unless they are so close together that there is nothing to fit.
     final fitBoth = stop != null && metresBetween(first, stop) > 100;
@@ -291,6 +323,24 @@ class _BusMapState extends ConsumerState<_BusMap> {
                         alignment: Alignment.topCenter,
                         child: Icon(Icons.location_on, size: 40, color: const Color(0xFFD61F26), semanticLabel: l10n.busStop),
                       ),
+                    if (me != null)
+                      Marker(
+                        point: me,
+                        width: 24,
+                        height: 24,
+                        child: Semantics(
+                          container: true,
+                          label: l10n.youAreHere,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: const Color(0xFF1A73E8),
+                              border: Border.all(color: Colors.white, width: 3),
+                              boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 6)],
+                            ),
+                          ),
+                        ),
+                      ),
                     for (final bus in widget.buses)
                       Marker(
                         point: _point(bus.place!),
@@ -314,10 +364,21 @@ class _BusMapState extends ConsumerState<_BusMap> {
             Positioned(
               top: 10,
               right: 10,
-              child: CircleButton(
-                icon: Icons.my_location_rounded,
-                tooltip: l10n.showBus,
-                onPressed: () => _map.move(_point(widget.buses.first.place!), 16),
+              child: Column(
+                children: [
+                  CircleButton(icon: Icons.directions_bus_rounded, tooltip: l10n.showBus, onPressed: _showBuses),
+                  const SizedBox(height: 10),
+                  if (_looking)
+                    Container(
+                      width: 48,
+                      height: 48,
+                      padding: const EdgeInsets.all(13),
+                      decoration: BoxDecoration(color: AppColors.surface, shape: BoxShape.circle),
+                      child: CircularProgressIndicator(strokeWidth: 2.5, semanticsLabel: l10n.showMe),
+                    )
+                  else
+                    CircleButton(icon: Icons.my_location_rounded, tooltip: l10n.showMe, onPressed: _showMe),
+                ],
               ),
             ),
           ],

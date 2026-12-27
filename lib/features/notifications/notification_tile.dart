@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/dates/app_dates.dart';
+import '../../core/files/attachments.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/brand_widgets.dart';
 import '../../l10n/l10n.dart';
@@ -19,6 +20,7 @@ class NotificationTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final dates = ref.watch(appDatesProvider);
     final (icon, bg, fg) = _look(item);
+    final picture = item.files.where((f) => f.isImage).firstOrNull;
     return SoftCard(
       onTap: () {
         if (!item.isRead) unawaited(markNotificationRead(ref, item.id));
@@ -27,12 +29,15 @@ class NotificationTile extends ConsumerWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 46,
-            height: 46,
-            decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14)),
-            child: Icon(icon, color: fg),
-          ),
+          if (picture != null)
+            FileThumb(file: picture, size: 56)
+          else
+            Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14)),
+              child: Icon(icon, color: fg),
+            ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -52,7 +57,16 @@ class NotificationTile extends ConsumerWidget {
                     style: TextStyle(fontSize: 14.5, height: 1.35, color: AppColors.textSecondary),
                   ),
                 const SizedBox(height: 2),
-                Text(dates.short(item.createdAt), style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
+                Row(
+                  children: [
+                    Text(dates.short(item.createdAt), style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
+                    if (item.files.isNotEmpty) ...[
+                      const SizedBox(width: 10),
+                      Icon(Icons.attach_file_rounded, size: 15, color: AppColors.textMuted),
+                      Text(dates.digits(item.files.length), style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
+                    ],
+                  ],
+                ),
               ],
             ),
           ),
@@ -69,19 +83,21 @@ class NotificationTile extends ConsumerWidget {
   }
 
   void _open(BuildContext context, AppDates dates) {
+    final picture = item.files.where((f) => f.isImage).firstOrNull;
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (context) => SafeArea(
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.75),
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.85),
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (picture != null) ...[BigPicture(file: picture), const SizedBox(height: 16)],
                 if (item.isNotice)
                   Text(context.l10n.notices, style: TextStyle(color: AppColors.warning, fontWeight: FontWeight.w700, fontSize: 14)),
                 Text(item.title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
@@ -91,7 +107,9 @@ class NotificationTile extends ConsumerWidget {
                   style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
                 ),
                 const SizedBox(height: 14),
-                SelectableText(item.body, style: const TextStyle(height: 1.5)),
+                if (item.body.isNotEmpty) SelectableText(item.body, style: const TextStyle(height: 1.5)),
+                for (final file in item.files)
+                  if (!identical(file, picture)) FileTile(file: file),
               ],
             ),
           ),

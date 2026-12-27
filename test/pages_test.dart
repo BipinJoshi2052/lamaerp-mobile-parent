@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lamaerp_mobile_parent/core/files/attachments.dart';
 import 'package:lamaerp_mobile_parent/core/files/pdf_screen.dart';
+import 'package:lamaerp_mobile_parent/core/location/my_location.dart';
 import 'package:lamaerp_mobile_parent/core/network/api_client.dart';
 import 'package:lamaerp_mobile_parent/core/network/api_result.dart';
 import 'package:lamaerp_mobile_parent/core/network/providers.dart';
@@ -57,6 +59,7 @@ void main() {
     int children = 2,
     bool student = false,
     Set<String> failing = const {},
+    MyLocation me = const MyLocation.at(27.72, 85.34),
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(320, 640);
@@ -68,6 +71,7 @@ void main() {
         sessionUserIdProvider.overrideWithValue('me'),
         isStudentProvider.overrideWithValue(student),
         mapPicturesProvider.overrideWithValue(false),
+        findMeProvider.overrideWithValue(() async => me),
       ],
       child: MaterialApp(
         theme: AppTheme.current(),
@@ -157,6 +161,50 @@ void main() {
 
     await open(tester, const BusScreen(), children: 2);
     expect(find.text(l10n.notOnBus), findsOneWidget);
+  });
+
+  testWidgets('bus map: one button for the bus, one for the parent', (tester) async {
+    Future<void> tapMe() async {
+      final button = find.byTooltip(l10n.showMe);
+      await tester.scrollUntilVisible(button, 200, scrollable: find.byType(Scrollable).first);
+      await tester.ensureVisible(button);
+      await settle(tester);
+      await tester.tap(button);
+      await settle(tester);
+    }
+
+    await open(tester, const BusScreen(), children: 1);
+    await tapMe();
+    expect(find.byWidgetPredicate((w) => w is Semantics && w.properties.label == l10n.youAreHere), findsOneWidget);
+    expect(find.byTooltip(l10n.showBus), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+
+    await open(tester, const BusScreen(), children: 1, me: const MyLocation.unknown(LocationProblem.blocked));
+    await tapMe();
+    expect(find.text(l10n.locationBlocked), findsOneWidget);
+  });
+
+  testWidgets('profile: choosing a child says so and marks it', (tester) async {
+    await open(tester, const AccountTab());
+    final row = find.text('Sara Shrestha');
+    await tester.ensureVisible(row);
+    await settle(tester);
+    await tester.tap(row);
+    await settle(tester);
+    expect(find.text(l10n.nowShowing('Sara Shrestha')), findsOneWidget);
+    final tile = find.ancestor(of: row, matching: find.byType(ListTile));
+    expect(find.descendant(of: tile, matching: find.byIcon(Icons.check_circle_rounded)), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+  });
+
+  testWidgets('a notice shows its picture, which opens full screen', (tester) async {
+    await open(tester, const NotificationsScreen());
+    await tester.tap(find.text('School closed on Sunday'));
+    await settle(tester);
+    expect(find.text('Rules.pdf'), findsOneWidget);
+    await tester.tap(find.byType(BigPicture));
+    await settle(tester);
+    expect(find.byType(InteractiveViewer), findsOneWidget);
   });
 
   testWidgets('add a child: asks for a username before sending anything', (tester) async {
@@ -392,6 +440,8 @@ class _FakeApi extends ApiClient {
           {
             'notificationId': 'n1', 'title': 'School closed on Sunday', 'body': 'The school stays closed for the local festival.',
             'isNotice': true, 'createdAtUtc': _day(-1),
+            'metadata': '{"attachments":[{"id":"f1","name":"Notice.webp","url":"/api/files/blob/f1","mimeType":"image/webp"},'
+                '{"id":"f2","name":"Rules.pdf","url":"/api/files/blob/f2","mimeType":"application/pdf"}]}',
           },
           {'notificationId': 'n2', 'title': 'Fee reminder', 'category': 'FeeReminder', 'dispatchType': 'Personal', 'isRead': true, 'createdAtUtc': _day(-2)},
         ],

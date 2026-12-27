@@ -759,9 +759,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile => 'Profile';
 
   @override
-  String get licences => 'Licences';
-
-  @override
   String get filterPersonal => 'Personal';
 
   @override
@@ -1130,4 +1127,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get showBus => 'Show the bus';
+
+  @override
+  String get showMe => 'Show where I am';
+
+  @override
+  String get youAreHere => 'You are here';
+
+  @override
+  String get locationOff => 'Location is switched off on this phone.';
+
+  @override
+  String get locationRefused =>
+      'The app needs your permission to show where you are.';
+
+  @override
+  String get locationBlocked =>
+      'The app is not allowed to use your location. You can allow it in Settings.';
+
+  @override
+  String get locationNotFound =>
+      'Could not find where you are. Please try again.';
+
+  @override
+  String get childrenHint =>
+      'Tap a name to show only that child on every page.';
+
+  @override
+  String get showingNow => 'Showing now';
+
+  @override
+  String get nowShowingAll => 'Now showing all children';
+
+  @override
+  String nowShowing(String name) {
+    return 'Now showing $name';
+  }
+
+  @override
+  String appVersion(String number) {
+    return 'Version $number';
+  }
 }

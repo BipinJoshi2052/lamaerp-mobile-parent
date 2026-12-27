@@ -78,6 +78,9 @@ final viewedChildrenProvider = Provider<AsyncValue<List<GuardianStudent>>>((ref)
   return ref.watch(myChildrenProvider).whenData((children) => all ? children : [?current]);
 });
 
+/// Shows every child together on every page.
+void selectAllChildren(WidgetRef ref) => ref.read(showAllChildrenProvider.notifier).state = true;
+
 /// Shows just this child on every page.
 void selectChild(WidgetRef ref, GuardianStudent child) {
   ref.read(selectedChildProvider.notifier).state = child;

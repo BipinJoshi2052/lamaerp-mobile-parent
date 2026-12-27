@@ -759,9 +759,6 @@ class AppLocalizationsNe extends AppLocalizations {
   String get profile => 'प्रोफाइल';
 
   @override
-  String get licences => 'लाइसेन्स';
-
-  @override
   String get filterPersonal => 'व्यक्तिगत';
 
   @override
@@ -1128,4 +1125,45 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get showBus => 'बस देखाउनुहोस्';
+
+  @override
+  String get showMe => 'म कहाँ छु देखाउनुहोस्';
+
+  @override
+  String get youAreHere => 'तपाईं यहाँ हुनुहुन्छ';
+
+  @override
+  String get locationOff => 'यो फोनको लोकेसन बन्द छ।';
+
+  @override
+  String get locationRefused =>
+      'तपाईं कहाँ हुनुहुन्छ देखाउन एपलाई अनुमति चाहिन्छ।';
+
+  @override
+  String get locationBlocked =>
+      'एपलाई तपाईंको लोकेसन हेर्ने अनुमति छैन। सेटिङबाट अनुमति दिन सकिन्छ।';
+
+  @override
+  String get locationNotFound =>
+      'तपाईं कहाँ हुनुहुन्छ पत्ता लगाउन सकिएन। फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get childrenHint =>
+      'हरेक पेजमा एउटै बच्चाको विवरण हेर्न नाममा थिच्नुहोस्।';
+
+  @override
+  String get showingNow => 'अहिले देखाइँदै';
+
+  @override
+  String get nowShowingAll => 'अब सबै बालबालिका देखाइँदै छ';
+
+  @override
+  String nowShowing(String name) {
+    return 'अब $name को विवरण देखाइँदै छ';
+  }
+
+  @override
+  String appVersion(String number) {
+    return 'संस्करण $number';
+  }
 }

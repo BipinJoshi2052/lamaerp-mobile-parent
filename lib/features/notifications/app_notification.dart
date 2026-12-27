@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import '../../core/files/attachments.dart';
+
 /// One row of GET /api/notifications (NotificationDto).
 class AppNotification {
   final String id; // the notification's own id, which is what /read expects
@@ -7,6 +11,7 @@ class AppNotification {
   /// Sent to this person alone, rather than to a class, a group or the whole school.
   final bool isPersonal;
   final DateTime createdAt;
+  final List<Attachment> files;
 
   AppNotification({
     required this.id,
@@ -17,6 +22,7 @@ class AppNotification {
     required this.isNotice,
     required this.isPersonal,
     required this.createdAt,
+    this.files = const [],
   });
 
   factory AppNotification.fromJson(Map json) => AppNotification(
@@ -28,7 +34,30 @@ class AppNotification {
         isNotice: json['isNotice'] as bool? ?? false,
         isPersonal: json['dispatchType'] == 'Personal',
         createdAt: DateTime.parse(json['createdAtUtc'] as String).toLocal(),
+        files: filesIn(json['metadata']),
       );
+
+  /// The portal keeps attached files as JSON text inside `metadata`, under `attachments` (see
+  /// utils/attachments.ts there). Anything unreadable counts as no files, so the text still shows.
+  static List<Attachment> filesIn(Object? metadata) {
+    try {
+      final parsed = metadata is String ? jsonDecode(metadata) : metadata;
+      final list = parsed is Map ? parsed['attachments'] : null;
+      if (list is! List) return const [];
+      return [
+        for (final f in list)
+          if (f is Map && f['url'] is String)
+            Attachment(
+              name: f['name'] as String? ?? '',
+              mimeType: f['mimeType'] as String? ?? '',
+              originalUrl: f['url'] as String,
+              thumbUrl: f['thumbUrl'] as String?,
+            ),
+      ];
+    } catch (_) {
+      return const [];
+    }
+  }
 }
 
 class NotificationPage {

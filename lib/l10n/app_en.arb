@@ -402,7 +402,6 @@
   "academicsTimetable": "Classes for each day",
   "academicsLeave": "Ask for leave and see replies",
   "profile": "Profile",
-  "licences": "Licences",
   "filterPersonal": "Personal",
   "noPersonal": "No personal notifications yet.",
   "previousMonth": "Previous month",
@@ -638,5 +637,30 @@
     }
   },
   "straightLine": "In a straight line. The road is longer.",
-  "showBus": "Show the bus"
+  "showBus": "Show the bus",
+  "showMe": "Show where I am",
+  "youAreHere": "You are here",
+  "locationOff": "Location is switched off on this phone.",
+  "locationRefused": "The app needs your permission to show where you are.",
+  "locationBlocked": "The app is not allowed to use your location. You can allow it in Settings.",
+  "locationNotFound": "Could not find where you are. Please try again.",
+  "childrenHint": "Tap a name to show only that child on every page.",
+  "showingNow": "Showing now",
+  "nowShowingAll": "Now showing all children",
+  "nowShowing": "Now showing {name}",
+  "@nowShowing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "appVersion": "Version {number}",
+  "@appVersion": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  }
 }

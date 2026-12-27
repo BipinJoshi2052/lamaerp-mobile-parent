@@ -1469,12 +1469,6 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get profile;
 
-  /// No description provided for @licences.
-  ///
-  /// In en, this message translates to:
-  /// **'Licences'**
-  String get licences;
-
   /// No description provided for @filterPersonal.
   ///
   /// In en, this message translates to:
@@ -2122,6 +2116,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show the bus'**
   String get showBus;
+
+  /// No description provided for @showMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Show where I am'**
+  String get showMe;
+
+  /// No description provided for @youAreHere.
+  ///
+  /// In en, this message translates to:
+  /// **'You are here'**
+  String get youAreHere;
+
+  /// No description provided for @locationOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is switched off on this phone.'**
+  String get locationOff;
+
+  /// No description provided for @locationRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The app needs your permission to show where you are.'**
+  String get locationRefused;
+
+  /// No description provided for @locationBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The app is not allowed to use your location. You can allow it in Settings.'**
+  String get locationBlocked;
+
+  /// No description provided for @locationNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not find where you are. Please try again.'**
+  String get locationNotFound;
+
+  /// No description provided for @childrenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a name to show only that child on every page.'**
+  String get childrenHint;
+
+  /// No description provided for @showingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing now'**
+  String get showingNow;
+
+  /// No description provided for @nowShowingAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Now showing all children'**
+  String get nowShowingAll;
+
+  /// No description provided for @nowShowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Now showing {name}'**
+  String nowShowing(String name);
+
+  /// No description provided for @appVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {number}'**
+  String appVersion(String number);
 }
 
 class _AppLocalizationsDelegate

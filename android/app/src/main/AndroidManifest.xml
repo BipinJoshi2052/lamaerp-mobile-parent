@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Required at runtime for release/profile builds too — the debug manifest's own copy of
          this permission only covers the Flutter tool's dev connection (hot reload etc.), not the
          app's own API calls. -->
@@ -8,6 +9,14 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- Opening the app with a fingerprint or face (core/security/app_lock.dart). -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
+    <!-- "Show where I am" on the school bus map (core/location/my_location.dart). Asked for when the
+         button is first tapped, and used only while the app is open. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-feature android:name="android.hardware.location" android:required="false"/>
+    <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
+    <!-- The location package adds this for tracking in the background, which this app never does. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" tools:node="remove"/>
     <application
         android:label="Nava Suntakhan"
         android:name="${applicationName}"

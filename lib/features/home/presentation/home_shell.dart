@@ -9,6 +9,7 @@ import '../../account/account_tab.dart';
 import '../../calendar/calendar_screen.dart';
 import '../../notifications/notification_providers.dart';
 import '../../notifications/notifications_screen.dart';
+import '../application/home_providers.dart';
 import 'home_tab.dart';
 
 class HomeShell extends ConsumerStatefulWidget {
@@ -47,10 +48,14 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         ),
         bottomNavigationBar: AppDock(
           index: _index,
-          onTap: (i) => setState(() {
-            _index = i;
-            _opened.add(i);
-          }),
+          onTap: (i) {
+            // The school may have added a photo since the app was opened.
+            if (_tabs[i] is AccountTab && i != _index) ref.invalidate(myPhotoUrlProvider);
+            setState(() {
+              _index = i;
+              _opened.add(i);
+            });
+          },
           items: [
             DockItem(icon: Icons.home_outlined, label: l10n.home),
             DockItem(icon: Icons.menu_book_rounded, label: l10n.academics),

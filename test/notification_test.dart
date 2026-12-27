@@ -18,6 +18,17 @@ void main() {
     expect(item.isRead, isFalse);
   });
 
+  test('reads the files attached to a notice', () {
+    final files = AppNotification.filesIn(
+      '{"attachments":[{"id":"a","name":"Notice.webp","url":"/api/files/blob/a","thumbUrl":null,"mimeType":"image/webp","size":10}]}',
+    );
+    expect(files.single.isImage, isTrue);
+    expect(files.single.originalUrl, '/api/files/blob/a');
+    for (final nothing in [null, '', '{}', 'not json', '{"attachments":[{"id":"a"}]}']) {
+      expect(AppNotification.filesIn(nothing), isEmpty);
+    }
+  });
+
   test('knows when there are older pages', () {
     expect(NotificationPage.fromJson(page(1, 51)).hasMore, isTrue);
     expect(NotificationPage.fromJson(page(1, 50)).hasMore, isFalse);

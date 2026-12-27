@@ -66,6 +66,8 @@ dependencies:
   # The school bus map, on OpenStreetMap
   flutter_map: ^8.2.2
   latlong2: ^0.9.1
+  # The parent's own place on that map, only when they tap the button
+  geolocator: ^14.0.2
 
   # Push notifications (FCM on both platforms, mirroring the MAUI parents app)
   firebase_core: ^3.8.0

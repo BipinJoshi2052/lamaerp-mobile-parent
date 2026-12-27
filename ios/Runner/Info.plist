@@ -33,6 +33,8 @@
 	<string>To take photos of homework you hand in.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>To open the app with your face.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>To show where you are on the school bus map.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>To choose photos of homework you hand in.</string>
 	<key>LSRequiresIPhoneOS</key>

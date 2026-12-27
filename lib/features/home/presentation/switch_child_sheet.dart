@@ -48,7 +48,7 @@ class _SwitchChildSheet extends ConsumerWidget {
                       subtitle: Text(l10n.childrenCount(ref.watch(appDatesProvider).digits(children.length))),
                       trailing: showAll ? Icon(Icons.check_circle, color: AppColors.primary) : null,
                       onTap: () {
-                        ref.read(showAllChildrenProvider.notifier).state = true;
+                        selectAllChildren(ref);
                         Navigator.of(context).pop();
                       },
                     ),
