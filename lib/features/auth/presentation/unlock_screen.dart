@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/config/brand.dart';
+import '../../../core/config/app_kind.dart';
 import '../../../core/security/app_lock.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/brand_widgets.dart';
@@ -44,9 +44,9 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
           child: Column(
             children: [
               const Spacer(),
-              const BrandLogo(size: 104),
+              const AppMark(size: 104),
               const SizedBox(height: 20),
-              const Text(Brand.appName, textAlign: TextAlign.center, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600)),
+              Text(AppInfo.name, textAlign: TextAlign.center, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               Text(l10n.appLocked, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
               const Spacer(),

@@ -38,6 +38,19 @@ android {
         versionName = flutter.versionName
     }
 
+    // Two apps from one project. "parent" is the school's own app for parents and students. "staff" is
+    // LamaERP Staff (lib/main_staff.dart); its name, icon and permissions are in src/staff.
+    flavorDimensions += "app"
+    productFlavors {
+        create("parent") {
+            dimension = "app"
+        }
+        create("staff") {
+            dimension = "app"
+            applicationId = "np.com.softwaresharktech.lamaerp_staff"
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

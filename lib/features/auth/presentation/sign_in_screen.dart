@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/config/brand.dart';
+import '../../../core/config/app_kind.dart';
 import '../../../core/storage/app_prefs.dart';
 import '../../../core/storage/startup_prefs.dart';
 import '../../../core/theme/app_colors.dart';
@@ -23,14 +24,17 @@ class SignInScreen extends ConsumerStatefulWidget {
 }
 
 class _SignInScreenState extends ConsumerState<SignInScreen> {
-  /// Only an app that serves many schools has to ask which one.
-  static const _asksForSchool = Brand.schoolCode == null;
+  /// Only an app that serves many schools has to ask which one. The staff app does so on a page before this one.
+  final _asksForSchool = AppInfo.schoolCode == null && !AppInfo.isStaff;
 
   final _schoolCtrl = TextEditingController();
   final _loginCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
   final _codeCtrl = TextEditingController();
   final _role = StartupPrefs.role ?? SignInRole.parent;
+
+  /// Whose last login to remember.
+  late final _loginKey = AppInfo.isStaff ? 'staff' : _role.name;
   bool _hidePassword = true;
   bool _loading = false;
   String? _error;
@@ -41,6 +45,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   @override
   void initState() {
     super.initState();
+    AppPrefs.lastLogin(_loginKey).then((login) {
+      if (login != null && mounted && _loginCtrl.text.isEmpty) _loginCtrl.text = login;
+    });
     if (_asksForSchool) {
       AppPrefs.lastSchoolCode.then((code) {
         if (code != null && mounted && _schoolCtrl.text.isEmpty) _schoolCtrl.text = code;
@@ -59,7 +66,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
   void _back() {
     if (_pendingFactor == null) {
-      context.go('/role');
+      context.go(AppInfo.isStaff ? '/school' : '/role');
     } else {
       setState(() {
         _pendingFactor = null;
@@ -101,14 +108,21 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         }
         await AppPrefs.setLastSchoolCode(school);
       }
+      final login = _loginCtrl.text.trim();
       final outcome = await auth.signInWithPassword(
-        _loginCtrl.text.trim(),
+        login,
         _passwordCtrl.text,
         otp: sendsCode ? _codeCtrl.text.trim() : null,
       );
+      final needsCode = outcome == AuthController.pendingEmailCode || outcome == AuthController.pendingAuthenticatorCode;
+      if (outcome == null || needsCode) {
+        // The password was right, so the phone may offer to save it. Asked before the fields leave the screen.
+        if (_pendingFactor == null) TextInput.finishAutofillContext();
+        await AppPrefs.setLastLogin(_loginKey, login);
+      }
       if (outcome == null || !mounted) return;
       setState(() {
-        if (outcome == AuthController.pendingEmailCode || outcome == AuthController.pendingAuthenticatorCode) {
+        if (needsCode) {
           _pendingFactor = outcome;
           _codeCtrl.clear();
         } else {
@@ -127,7 +141,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     final error = _error;
     return WizardPage(
       step: 2,
-      totalSteps: signInStepCount(_role),
+      totalSteps: AppInfo.isStaff ? 2 : signInStepCount(_role),
       onBack: _back,
       actions: [
         LoadingButton(label: asksForCode ? l10n.verifyAndSignIn : l10n.signIn, loading: _loading, onPressed: _submit),
@@ -150,7 +164,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   List<Widget> _passwordFields(AppLocalizations l10n) {
     final isStudent = _role == SignInRole.student;
     return [
-      const BrandHeader(),
+      if (AppInfo.isStaff) const _ChosenSchool() else const BrandHeader(),
       const SizedBox(height: 22),
       if (ref.watch(authControllerProvider.select((s) => s.wasSignedOut)))
         Container(
@@ -170,10 +184,12 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           ),
         ),
       WizardTitle(
-        title: isStudent ? l10n.signInAsStudent : l10n.signInAsParent,
-        subtitle: isStudent ? l10n.signInStudentHint : l10n.signInParentHint,
+        title: AppInfo.isStaff ? l10n.signIn : (isStudent ? l10n.signInAsStudent : l10n.signInAsParent),
+        subtitle: AppInfo.isStaff ? l10n.staffSignInHint : (isStudent ? l10n.signInStudentHint : l10n.signInParentHint),
       ),
       AutofillGroup(
+        // Leaving this page must not offer to save a password that was never accepted (see _submit).
+        onDisposeAction: AutofillContextAction.cancel,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -192,7 +208,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
               autocorrect: false,
-              autofillHints: const [AutofillHints.username],
+              autofillHints: const [AutofillHints.username, AutofillHints.email],
             ),
             const SizedBox(height: 16),
             _Label(l10n.password),
@@ -250,6 +266,27 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         ],
       ),
     ];
+  }
+}
+
+/// The school picked on the page before, in the staff app. Its name isn't known yet when the app was
+/// restarted without internet.
+class _ChosenSchool extends ConsumerWidget {
+  const _ChosenSchool();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final school = ref.watch(authControllerProvider.select((s) => s.tenant));
+    return SoftCard(
+      child: Row(
+        children: [
+          SchoolLogo(url: school?.logoUrl, size: 48),
+          const SizedBox(width: 12),
+          Expanded(child: Text(school?.name ?? '', style: const TextStyle(fontSize: 16, height: 1.25, fontWeight: FontWeight.w600))),
+          TextButton(onPressed: () => context.go('/school'), child: Text(context.l10n.changeSchool)),
+        ],
+      ),
+    );
   }
 }
 

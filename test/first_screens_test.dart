@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lamaerp_mobile_parent/core/config/feature_flags.dart';
 import 'package:lamaerp_mobile_parent/core/network/api_result.dart';
 import 'package:lamaerp_mobile_parent/core/network/providers.dart';
+import 'package:lamaerp_mobile_parent/core/storage/app_prefs.dart';
 import 'package:lamaerp_mobile_parent/core/storage/startup_prefs.dart';
 import 'package:lamaerp_mobile_parent/core/theme/app_theme.dart';
 import 'package:lamaerp_mobile_parent/core/widgets/app_dock.dart';
@@ -192,6 +193,37 @@ void main() {
     expect(find.text(lookupAppLocalizations(const Locale('en')).wasSignedOut), findsOneWidget);
   });
 
+  testWidgets('the login is remembered and the phone may save the password, once it is right', (tester) async {
+    StartupPrefs.welcomeSeen = true;
+    StartupPrefs.role = SignInRole.parent;
+    SharedPreferences.setMockInitialValues({'last_login_parent': 'old@example.com', 'last_login_student': 'student1'});
+    FlutterSecureStorage.setMockInitialValues({'tenant_identifier': 'fit'});
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    bool offeredToSave() => tester.testTextInput.log
+        .any((call) => call.method == 'TextInput.finishAutofillContext' && call.arguments == true);
+
+    await tester.pumpWidget(ProviderScope(
+      overrides: [authRepositoryProvider.overrideWith((ref) => _AsksForCode(ref.watch(apiClientProvider)))],
+      child: const LamaSchoolApp(),
+    ));
+    await settle(tester);
+    expect(find.text('old@example.com'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).first, 'new@example.com');
+    await tester.enterText(find.byType(TextField).last, 'wrong');
+    await tapText(tester, l10n.signIn);
+    expect(find.text('Wrong password'), findsOneWidget);
+    expect(offeredToSave(), isFalse);
+    expect(await AppPrefs.lastLogin('parent'), 'old@example.com');
+
+    await tester.enterText(find.byType(TextField).last, 'right');
+    await tapText(tester, l10n.signIn);
+    expect(find.text(l10n.codeTitle), findsOneWidget);
+    expect(offeredToSave(), isTrue);
+    expect(await AppPrefs.lastLogin('parent'), 'new@example.com');
+    expect(await AppPrefs.lastLogin('student'), 'student1');
+  });
+
   test('a student without a recorded gender gets the neutral cartoon', () {
     expect(CartoonFace.forGender(' Female '), CartoonFace.girl);
     expect(CartoonFace.forGender('M'), CartoonFace.boy);
@@ -205,4 +237,25 @@ class _RejectsSession extends AuthRepository {
 
   @override
   Future<ApiResult<CurrentUser>> fetchMe() async => ApiResult.failure('Ended', statusCode: 401);
+}
+
+/// Accepts one password, then asks for the second code.
+class _AsksForCode extends AuthRepository {
+  _AsksForCode(super.api);
+
+  @override
+  Future<ApiResult<TenantInfo>> resolveTenant(String codeOrDomain) async =>
+      ApiResult.success(TenantInfo.fromJson({'identifier': 'fit', 'name': 'Test school'}));
+
+  @override
+  Future<ApiResult<LoginResult>> signInWithPassword(
+    String email,
+    String password, {
+    required String tenantId,
+    String? otp,
+    bool rememberMe = true,
+  }) async =>
+      password == 'right'
+          ? ApiResult.success(LoginResult.fromJson({'twoFactorRequired': true, 'pendingFactor': 'email'}))
+          : ApiResult.failure('Wrong password');
 }

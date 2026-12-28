@@ -9,20 +9,36 @@ import '../theme/app_colors.dart';
 class PageFrame extends StatelessWidget {
   final String title;
 
+  /// A smaller line under the title.
+  final String? subtitle;
+
   /// Sits at the end of the header, e.g. the child switcher.
   final Widget? trailing;
 
   /// Stays in place under the header while the list scrolls.
   final Widget? top;
+
+  /// The page's main button, always in reach under the list.
+  final Widget? bottom;
   final Future<void> Function()? onRefresh;
   final List<Widget> children;
 
-  const PageFrame({super.key, required this.title, this.trailing, this.top, this.onRefresh, required this.children});
+  const PageFrame({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.trailing,
+    this.top,
+    this.bottom,
+    this.onRefresh,
+    required this.children,
+  });
 
   @override
   Widget build(BuildContext context) {
     final canGoBack = ModalRoute.of(context)?.canPop ?? false;
-    final trailing = this.trailing, top = this.top, onRefresh = this.onRefresh;
+    final trailing = this.trailing, top = this.top, bottom = this.bottom, onRefresh = this.onRefresh;
+    final subtitle = this.subtitle;
     final list = ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
@@ -51,14 +67,26 @@ class PageFrame extends StatelessWidget {
                         const SizedBox(width: 14),
                       ],
                       Expanded(
-                        child: Semantics(
-                          header: true,
-                          child: Text(
-                            title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: canGoBack ? 21 : 26, height: 1.2, fontWeight: FontWeight.w600),
-                          ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Semantics(
+                              header: true,
+                              child: Text(
+                                title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: canGoBack ? 21 : 26, height: 1.2, fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                            if (subtitle != null)
+                              Text(
+                                subtitle,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: 14, height: 1.3, color: AppColors.textSecondary),
+                              ),
+                          ],
                         ),
                       ),
                       if (trailing != null) ...[const SizedBox(width: 10), trailing],
@@ -67,6 +95,14 @@ class PageFrame extends StatelessWidget {
                 ),
                 if (top != null) Padding(padding: const EdgeInsets.fromLTRB(20, 4, 20, 8), child: top),
                 Expanded(child: onRefresh == null ? list : RefreshIndicator(onRefresh: onRefresh, child: list)),
+                if (bottom != null)
+                  Material(
+                    color: AppColors.surface,
+                    child: SafeArea(
+                      top: false,
+                      child: Padding(padding: const EdgeInsets.fromLTRB(20, 12, 20, 14), child: bottom),
+                    ),
+                  ),
               ],
             ),
           ),

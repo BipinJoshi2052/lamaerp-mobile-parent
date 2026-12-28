@@ -1184,4 +1184,425 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get wasSignedOut =>
       'You have been signed out. This can happen after your password is changed, or if you haven\'t used the app for a long time. Please sign in again.';
+
+  @override
+  String get staffAppNote => 'For schools using LamaERP';
+
+  @override
+  String get staffWelcomeTitle => 'Your classes, ready before the bell';
+
+  @override
+  String get staffWelcomeBody =>
+      'Attendance and homework for teachers and staff, even without internet.';
+
+  @override
+  String get classroomPicture => 'A teacher and three children in a classroom';
+
+  @override
+  String get staffOnly =>
+      'This app is for teachers and staff. Parents and students, please use your school\'s own app.';
+
+  @override
+  String get staffSignInHint =>
+      'For teachers and staff. Use the email or username the school gave you.';
+
+  @override
+  String get changeSchool => 'Change';
+
+  @override
+  String get findYourSchool => 'Find your school';
+
+  @override
+  String get schoolCodeHelp =>
+      'Type the school code. Your school office can give it to you.';
+
+  @override
+  String get schoolCodeOnce => 'You only do this once on this phone.';
+
+  @override
+  String get findSchool => 'Find school';
+
+  @override
+  String get isThisYourSchool => 'Is this your school?';
+
+  @override
+  String get yesContinue => 'Yes, continue';
+
+  @override
+  String get noChangeCode => 'No, change the code';
+
+  @override
+  String get classes => 'Classes';
+
+  @override
+  String get myClasses => 'My classes';
+
+  @override
+  String get myTimetable => 'My timetable';
+
+  @override
+  String get youAreClassTeacher => 'You are the class teacher';
+
+  @override
+  String yourClass(String room) {
+    return '$room, your class';
+  }
+
+  @override
+  String get noClassesGiven =>
+      'The school hasn\'t given you any classes yet. Please ask the school office.';
+
+  @override
+  String get loadClassesFailed => 'Could not load your classes.';
+
+  @override
+  String get loadStudentsFailed => 'Could not load the students.';
+
+  @override
+  String get noStudentsInClass => 'There are no students in this class yet.';
+
+  @override
+  String studentCount(String count) {
+    return '$count students';
+  }
+
+  @override
+  String rollNumber(String number) {
+    return 'Roll $number';
+  }
+
+  @override
+  String get leaveToday => 'Leave today';
+
+  @override
+  String get onLeave => 'on leave';
+
+  @override
+  String get takeAttendance => 'Take attendance';
+
+  @override
+  String get seeAttendance => 'See attendance';
+
+  @override
+  String get attendanceTaken => 'Taken';
+
+  @override
+  String get takenToday => 'Taken today';
+
+  @override
+  String get notTakenToday => 'Not taken today';
+
+  @override
+  String get onThisPhone => 'On this phone';
+
+  @override
+  String get everyoneStartsPresent =>
+      'Everyone starts as present. Tap only those who are late or absent.';
+
+  @override
+  String get alreadyTaken =>
+      'This attendance is saved. You can still correct it.';
+
+  @override
+  String get savedNotSent => 'Saved on this phone, not sent yet';
+
+  @override
+  String get savedNotSentLong =>
+      'Saved on this phone, not sent yet. You can still correct it.';
+
+  @override
+  String get listFromAnotherDay =>
+      'This list was saved on another day, so leave and attendance for this day can\'t be shown.';
+
+  @override
+  String get markP => 'P';
+
+  @override
+  String get markL => 'L';
+
+  @override
+  String get markA => 'A';
+
+  @override
+  String markCounts(String present, String lateCount, String absent) {
+    return '$present present, $lateCount late, $absent absent';
+  }
+
+  @override
+  String get chooseDay => 'Choose another day';
+
+  @override
+  String get saveAttendance => 'Save attendance';
+
+  @override
+  String get saveChanges => 'Save changes';
+
+  @override
+  String saveAttendanceFor(String room) {
+    return 'Save attendance for $room?';
+  }
+
+  @override
+  String get familiesAreTold => 'Families get a message in their app.';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get attendanceSaved => 'Attendance saved.';
+
+  @override
+  String get savedOnPhoneMessage =>
+      'Saved on this phone. It is sent by itself when internet is back.';
+
+  @override
+  String get leaveUnsavedTitle => 'Leave without saving?';
+
+  @override
+  String get leaveUnsavedBody => 'What you marked on this page will be lost.';
+
+  @override
+  String get stay => 'Stay';
+
+  @override
+  String get leaveWithoutSaving => 'Leave';
+
+  @override
+  String nextClassIn(String minutes) {
+    return 'Next class, in $minutes minutes';
+  }
+
+  @override
+  String timeRange(String start, String end) {
+    return '$start to $end';
+  }
+
+  @override
+  String get allDoneForNow => 'All done for now';
+
+  @override
+  String get fullTimetable => 'Full timetable';
+
+  @override
+  String get noTeacherTimetable =>
+      'There are no classes for you in the school\'s timetable yet.';
+
+  @override
+  String get noClassesToday => 'You have no classes today.';
+
+  @override
+  String takenBy(String name) {
+    return '$name takes this one';
+  }
+
+  @override
+  String get extraClass => 'You take this one for another teacher';
+
+  @override
+  String get latestNotice => 'Latest notice';
+
+  @override
+  String get noInternet => 'No internet';
+
+  @override
+  String get noInternetBody =>
+      'Keep working. Your work is saved on this phone and sent later.';
+
+  @override
+  String get offlineShort =>
+      'No internet. Attendance and giving homework still work.';
+
+  @override
+  String get internetIsOn => 'Internet is on';
+
+  @override
+  String get waitingToSend => 'Waiting to send';
+
+  @override
+  String waitingCount(String count) {
+    return 'Waiting to send: $count';
+  }
+
+  @override
+  String get waitingByItself => 'Sent by itself when internet is back';
+
+  @override
+  String get waitingNeedsYou => 'Your decision is needed';
+
+  @override
+  String get nothingWaiting => 'Nothing is waiting';
+
+  @override
+  String get statusWaiting => 'Waiting';
+
+  @override
+  String get statusSending => 'Sending';
+
+  @override
+  String get statusChoose => 'Please choose';
+
+  @override
+  String get statusNotSent => 'Not sent';
+
+  @override
+  String savedAt(String time) {
+    return 'Saved $time';
+  }
+
+  @override
+  String get sendNow => 'Send now';
+
+  @override
+  String get stillNoInternet =>
+      'Not everything could be sent. It is tried again by itself.';
+
+  @override
+  String get everythingSent => 'Everything is sent.';
+
+  @override
+  String get keepAppInstalled =>
+      'Please don\'t remove the app while something is waiting.';
+
+  @override
+  String get correct => 'Correct';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get deleteUnsentTitle => 'Delete this?';
+
+  @override
+  String get deleteUnsentBody =>
+      'It was never sent to the school, so it can\'t be brought back.';
+
+  @override
+  String get anotherTeacher => 'Another teacher';
+
+  @override
+  String changedByOther(String name) {
+    return '$name also saved attendance for this class. Please check the differences.';
+  }
+
+  @override
+  String get compareAndChoose => 'Compare and choose';
+
+  @override
+  String get whichIsRight => 'Which is right?';
+
+  @override
+  String bothTook(String name, String count) {
+    return 'You and $name both took attendance. For $count students it is the same.';
+  }
+
+  @override
+  String bothTookSame(String name) {
+    return 'You and $name both took attendance, and it is the same for everyone.';
+  }
+
+  @override
+  String get you => 'You';
+
+  @override
+  String get useAllMine => 'Use all mine';
+
+  @override
+  String get useAllTheirs => 'Use all theirs';
+
+  @override
+  String chooseMore(String count) {
+    return 'Choose $count more';
+  }
+
+  @override
+  String get saveAndSend => 'Save and send';
+
+  @override
+  String get giveHomework => 'Give homework';
+
+  @override
+  String get classLabel => 'Class';
+
+  @override
+  String get subject => 'Subject';
+
+  @override
+  String get homeworkTitle => 'Title';
+
+  @override
+  String get homeworkTitleHint => 'e.g. Questions 1 to 5, page 41';
+
+  @override
+  String get whatToDo => 'What to do (optional)';
+
+  @override
+  String get handInBy => 'Hand in by';
+
+  @override
+  String get chooseClass => 'Choose a class.';
+
+  @override
+  String get chooseSubject => 'Choose a subject.';
+
+  @override
+  String get enterHomeworkTitle => 'Write a title.';
+
+  @override
+  String get homeworkGiven => 'Homework given.';
+
+  @override
+  String get dueDatePassed =>
+      'The hand-in date has already passed. Please choose a new one.';
+
+  @override
+  String get newDate => 'New date';
+
+  @override
+  String handedInCount(String count) {
+    return '$count handed in';
+  }
+
+  @override
+  String get checkOnWebsite =>
+      'Handed-in work can be checked on the school\'s website for now. It is coming to this app.';
+
+  @override
+  String get offlineUse => 'Offline use';
+
+  @override
+  String get offlineUseBody => 'What is saved on this phone';
+
+  @override
+  String get offlineUseHelp =>
+      'The app saves your class lists on this phone each day you open it with internet.';
+
+  @override
+  String get savedOnPhoneTitle => 'Saved on this phone';
+
+  @override
+  String get notOnPhone => 'Not on this phone';
+
+  @override
+  String get updateNow => 'Update now';
+
+  @override
+  String get updateNeedsInternet => 'Needs internet to update';
+
+  @override
+  String get upToDate => 'Everything is up to date.';
+
+  @override
+  String get updateFailed => 'Could not update everything. Please try again.';
+
+  @override
+  String get keepDetailsSafe => 'Keep student details safe';
+
+  @override
+  String get keepDetailsSafeBody =>
+      'These lists are removed when you sign out, or after 7 days without internet. Work waiting to be sent stays. You can turn on the app lock in Profile.';
+
+  @override
+  String signOutWaiting(String count) {
+    return 'Not sent yet: $count. It stays on this phone and is sent when you sign in here again.';
+  }
 }

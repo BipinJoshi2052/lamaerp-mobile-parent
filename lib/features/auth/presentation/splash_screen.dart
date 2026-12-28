@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../core/config/brand.dart';
+import '../../../core/config/app_kind.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/brand_widgets.dart';
 import '../../../l10n/l10n.dart';
@@ -24,12 +24,12 @@ class SplashScreen extends StatelessWidget {
             child: Column(
               children: [
                 const Spacer(flex: 3),
-                const BrandLogo(size: 120),
+                const AppMark(size: 120),
                 const SizedBox(height: 24),
-                const Text(
-                  Brand.appName,
+                Text(
+                  AppInfo.name,
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 28, height: 1.2, fontWeight: FontWeight.w700),
+                  style: const TextStyle(fontSize: 28, height: 1.2, fontWeight: FontWeight.w700),
                 ),
                 const Spacer(flex: 3),
                 const SizedBox(height: 28, width: 28, child: CircularProgressIndicator(strokeWidth: 2.5)),

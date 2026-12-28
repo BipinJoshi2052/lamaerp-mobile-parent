@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'core/config/brand.dart';
+import 'core/config/app_kind.dart';
 import 'core/push/push_providers.dart';
 import 'core/push/push_service.dart';
 import 'core/router/app_router.dart';
@@ -20,7 +20,10 @@ import 'features/home/application/home_providers.dart';
 import 'features/notifications/notification_providers.dart';
 import 'l10n/l10n.dart';
 
-Future<void> main() async {
+Future<void> main() => startApp();
+
+/// Starts either app. The staff app brings its own pages (see main_staff.dart).
+Future<void> startApp({List<Override> overrides = const []}) async {
   WidgetsFlutterBinding.ensureInitialized();
   await StartupPrefs.load();
   LicenseRegistry.addLicense(_fontLicences);
@@ -37,7 +40,7 @@ Future<void> main() async {
     debugPrint('Push notifications unavailable: $e');
   }
 
-  runApp(const ProviderScope(child: LamaSchoolApp()));
+  runApp(ProviderScope(overrides: overrides, child: const LamaSchoolApp()));
 }
 
 /// The fonts are free to use as long as their licence comes with the app (Profile > Licences).
@@ -111,7 +114,7 @@ class _LamaSchoolAppState extends ConsumerState<LamaSchoolApp> with WidgetsBindi
   Widget build(BuildContext context) {
     final router = ref.watch(goRouterProvider);
     return MaterialApp.router(
-      title: Brand.appName,
+      title: AppInfo.name,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.current(),
       routerConfig: router,

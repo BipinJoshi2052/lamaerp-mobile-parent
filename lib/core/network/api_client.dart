@@ -102,7 +102,7 @@ class ApiClient {
     try {
       resp = await _rawSend(method, path, query: query, body: body, requireAuth: requireAuth, tenantIdOverride: tenantIdOverride);
     } catch (e) {
-      return ApiResult.failure('${_l10n().errorCantReachServer} ${_friendlyNetworkError(e)}');
+      return ApiResult.offline('${_l10n().errorCantReachServer} ${_friendlyNetworkError(e)}');
     }
 
     // One transparent refresh-and-retry on 401, if we have a refresh token at all.
@@ -111,7 +111,7 @@ class ApiClient {
       if (outcome == _RefreshOutcome.unavailable) {
         // Couldn't ask, so we don't know the session is dead. No status code, so callers don't
         // mistake this for a rejected session.
-        return ApiResult.failure('${_l10n().errorCantReachServer} ${_l10n().errorCheckInternet}');
+        return ApiResult.offline('${_l10n().errorCantReachServer} ${_l10n().errorCheckInternet}');
       }
       if (outcome == _RefreshOutcome.rejected) {
         onSessionExpired?.call();
@@ -121,7 +121,7 @@ class ApiClient {
         try {
           resp = await _rawSend(method, path, query: query, body: body, requireAuth: requireAuth, tenantIdOverride: tenantIdOverride);
         } catch (e) {
-          return ApiResult.failure('${_l10n().errorCantReachServer} ${_friendlyNetworkError(e)}');
+          return ApiResult.offline('${_l10n().errorCantReachServer} ${_friendlyNetworkError(e)}');
         }
       }
     }
@@ -139,6 +139,7 @@ class ApiClient {
       return ApiResult.failure(
         (message == null || message.isEmpty) ? _l10n().errorGeneric : message,
         statusCode: resp.statusCode,
+        details: data is Map ? data : null,
       );
     }
 

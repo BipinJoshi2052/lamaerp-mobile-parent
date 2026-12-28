@@ -40,7 +40,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     navigatorKey: PushService.navigatorKey,
     initialLocation: '/splash',
-    refreshListenable: _AuthRefreshNotifier(ref),
+    refreshListenable: AuthRefreshNotifier(ref),
     redirect: (context, state) {
       final auth = ref.read(authControllerProvider);
       final loc = state.matchedLocation;
@@ -107,8 +107,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
 
 /// Bridges Riverpod's authControllerProvider and appLockProvider changes into go_router's Listenable-based
 /// refresh mechanism, so a sign-in/sign-out immediately re-evaluates `redirect` above.
-class _AuthRefreshNotifier extends ChangeNotifier {
-  _AuthRefreshNotifier(Ref ref) {
+class AuthRefreshNotifier extends ChangeNotifier {
+  AuthRefreshNotifier(Ref ref) {
     ref.listen(authControllerProvider, (_, _) => notifyListeners());
     ref.listen(appLockProvider, (_, _) => notifyListeners());
   }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../config/app_kind.dart';
 import '../config/brand.dart';
+import '../network/api_config.dart';
 import '../theme/app_colors.dart';
 
 class BrandLogo extends StatelessWidget {
@@ -10,6 +12,50 @@ class BrandLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       Image.asset(Brand.logo, width: size, height: size, fit: BoxFit.contain, semanticLabel: Brand.schoolName);
+}
+
+/// The mark of the app itself: the school's logo, or a plain one in the app every school uses.
+class AppMark extends StatelessWidget {
+  final double size;
+  const AppMark({super.key, required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    if (!AppInfo.isStaff) return BrandLogo(size: size);
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(gradient: AppColors.brandGradient, borderRadius: BorderRadius.circular(size * 0.32)),
+      child: Icon(Icons.groups_2_outlined, size: size * 0.56, color: Colors.white, semanticLabel: AppInfo.name),
+    );
+  }
+}
+
+/// The logo a school uploaded in the portal, for the app that serves every school.
+class SchoolLogo extends StatelessWidget {
+  final String? url;
+  final double size;
+  const SchoolLogo({super.key, required this.url, required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    final url = this.url;
+    final plain = Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: AppColors.primaryTint, shape: BoxShape.circle),
+      child: Icon(Icons.school_outlined, size: size * 0.55, color: AppColors.primary),
+    );
+    if (url == null || url.isEmpty) return plain;
+    return Image.network(
+      ApiConfig.resolveUrl(url),
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+      excludeFromSemantics: true,
+      errorBuilder: (_, _, _) => plain,
+    );
+  }
 }
 
 /// Logo with the school's name beside it.

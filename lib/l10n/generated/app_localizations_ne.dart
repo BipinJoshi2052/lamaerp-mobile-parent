@@ -1182,4 +1182,423 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get wasSignedOut =>
       'तपाईं साइन आउट हुनुभएको छ। पासवर्ड परिवर्तन भएपछि वा लामो समय एप नचलाउँदा यस्तो हुन सक्छ। कृपया फेरि साइन इन गर्नुहोस्।';
+
+  @override
+  String get staffAppNote => 'LamaERP प्रयोग गर्ने विद्यालयका लागि';
+
+  @override
+  String get staffWelcomeTitle => 'घण्टी बज्नुअघि नै कक्षा तयार';
+
+  @override
+  String get staffWelcomeBody =>
+      'शिक्षक र कर्मचारीका लागि हाजिरी र गृहकार्य, इन्टरनेट नभए पनि।';
+
+  @override
+  String get classroomPicture =>
+      'कक्षाकोठामा एक जना शिक्षक र तीन जना बालबालिका';
+
+  @override
+  String get staffOnly =>
+      'यो एप शिक्षक र कर्मचारीका लागि हो। अभिभावक र विद्यार्थीले आफ्नै विद्यालयको एप प्रयोग गर्नुहोस्।';
+
+  @override
+  String get staffSignInHint =>
+      'शिक्षक र कर्मचारीका लागि। विद्यालयले दिएको इमेल वा प्रयोगकर्ता नाम प्रयोग गर्नुहोस्।';
+
+  @override
+  String get changeSchool => 'बदल्नुहोस्';
+
+  @override
+  String get findYourSchool => 'आफ्नो विद्यालय खोज्नुहोस्';
+
+  @override
+  String get schoolCodeHelp =>
+      'विद्यालयको कोड लेख्नुहोस्। यो कोड विद्यालयको कार्यालयबाट पाइन्छ।';
+
+  @override
+  String get schoolCodeOnce => 'यो फोनमा यो एक पटक मात्र गर्नुपर्छ।';
+
+  @override
+  String get findSchool => 'विद्यालय खोज्नुहोस्';
+
+  @override
+  String get isThisYourSchool => 'के यो तपाईंको विद्यालय हो?';
+
+  @override
+  String get yesContinue => 'हो, अगाडि बढ्नुहोस्';
+
+  @override
+  String get noChangeCode => 'होइन, कोड बदल्नुहोस्';
+
+  @override
+  String get classes => 'कक्षा';
+
+  @override
+  String get myClasses => 'मेरा कक्षा';
+
+  @override
+  String get myTimetable => 'मेरो समय तालिका';
+
+  @override
+  String get youAreClassTeacher => 'तपाईं यस कक्षाको कक्षा शिक्षक हुनुहुन्छ';
+
+  @override
+  String yourClass(String room) {
+    return '$room, तपाईंको कक्षा';
+  }
+
+  @override
+  String get noClassesGiven =>
+      'विद्यालयले तपाईंलाई अझै कुनै कक्षा दिएको छैन। कृपया विद्यालयको कार्यालयमा सोध्नुहोस्।';
+
+  @override
+  String get loadClassesFailed => 'तपाईंका कक्षा खोल्न सकिएन।';
+
+  @override
+  String get loadStudentsFailed => 'विद्यार्थीको सूची खोल्न सकिएन।';
+
+  @override
+  String get noStudentsInClass => 'यस कक्षामा अझै विद्यार्थी छैनन्।';
+
+  @override
+  String studentCount(String count) {
+    return '$count विद्यार्थी';
+  }
+
+  @override
+  String rollNumber(String number) {
+    return 'रोल $number';
+  }
+
+  @override
+  String get leaveToday => 'आज बिदा';
+
+  @override
+  String get onLeave => 'बिदामा';
+
+  @override
+  String get takeAttendance => 'हाजिरी लिनुहोस्';
+
+  @override
+  String get seeAttendance => 'हाजिरी हेर्नुहोस्';
+
+  @override
+  String get attendanceTaken => 'लिइयो';
+
+  @override
+  String get takenToday => 'आज लिइयो';
+
+  @override
+  String get notTakenToday => 'आज लिइएको छैन';
+
+  @override
+  String get onThisPhone => 'यही फोनमा';
+
+  @override
+  String get everyoneStartsPresent =>
+      'सुरुमा सबै उपस्थित हुन्छन्। ढिलो वा अनुपस्थितलाई मात्र थिच्नुहोस्।';
+
+  @override
+  String get alreadyTaken => 'यो हाजिरी सुरक्षित छ। अझै सच्याउन सकिन्छ।';
+
+  @override
+  String get savedNotSent => 'यो फोनमा सुरक्षित, पठाइएको छैन';
+
+  @override
+  String get savedNotSentLong =>
+      'यो फोनमा सुरक्षित छ, अझै पठाइएको छैन। अझै सच्याउन सकिन्छ।';
+
+  @override
+  String get listFromAnotherDay =>
+      'यो सूची अर्को दिन सुरक्षित गरिएको हो। त्यसैले यस दिनको बिदा र हाजिरी देखाउन सकिँदैन।';
+
+  @override
+  String get markP => 'उ';
+
+  @override
+  String get markL => 'ढि';
+
+  @override
+  String get markA => 'अ';
+
+  @override
+  String markCounts(String present, String lateCount, String absent) {
+    return '$present उपस्थित, $lateCount ढिलो, $absent अनुपस्थित';
+  }
+
+  @override
+  String get chooseDay => 'अर्को दिन छान्नुहोस्';
+
+  @override
+  String get saveAttendance => 'हाजिरी सुरक्षित गर्नुहोस्';
+
+  @override
+  String get saveChanges => 'परिवर्तन सुरक्षित गर्नुहोस्';
+
+  @override
+  String saveAttendanceFor(String room) {
+    return '$room को हाजिरी सुरक्षित गर्ने?';
+  }
+
+  @override
+  String get familiesAreTold => 'परिवारले आफ्नो एपमा सन्देश पाउँछन्।';
+
+  @override
+  String get save => 'सुरक्षित गर्नुहोस्';
+
+  @override
+  String get attendanceSaved => 'हाजिरी सुरक्षित भयो।';
+
+  @override
+  String get savedOnPhoneMessage =>
+      'यो फोनमा सुरक्षित भयो। इन्टरनेट आएपछि आफैँ पठाइन्छ।';
+
+  @override
+  String get leaveUnsavedTitle => 'सुरक्षित नगरी जाने?';
+
+  @override
+  String get leaveUnsavedBody => 'यस पृष्ठमा लगाएका चिन्ह हराउनेछन्।';
+
+  @override
+  String get stay => 'यहीँ बस्नुहोस्';
+
+  @override
+  String get leaveWithoutSaving => 'जानुहोस्';
+
+  @override
+  String nextClassIn(String minutes) {
+    return 'अर्को कक्षा, $minutes मिनेटमा';
+  }
+
+  @override
+  String timeRange(String start, String end) {
+    return '$start देखि $end';
+  }
+
+  @override
+  String get allDoneForNow => 'अहिलेलाई सबै सकियो';
+
+  @override
+  String get fullTimetable => 'पूरा समय तालिका';
+
+  @override
+  String get noTeacherTimetable =>
+      'विद्यालयको समय तालिकामा तपाईंको कक्षा अझै छैन।';
+
+  @override
+  String get noClassesToday => 'आज तपाईंको कक्षा छैन।';
+
+  @override
+  String takenBy(String name) {
+    return 'यो $name ले लिनुहुन्छ';
+  }
+
+  @override
+  String get extraClass => 'अर्को शिक्षकको सट्टा तपाईंले लिने';
+
+  @override
+  String get latestNotice => 'पछिल्लो सूचना';
+
+  @override
+  String get noInternet => 'इन्टरनेट छैन';
+
+  @override
+  String get noInternetBody =>
+      'काम गर्दै गर्नुहोस्। काम यो फोनमा सुरक्षित हुन्छ र पछि पठाइन्छ।';
+
+  @override
+  String get offlineShort =>
+      'इन्टरनेट छैन। हाजिरी लिन र गृहकार्य दिन अझै मिल्छ।';
+
+  @override
+  String get internetIsOn => 'इन्टरनेट चलिरहेको छ';
+
+  @override
+  String get waitingToSend => 'पठाउन बाँकी';
+
+  @override
+  String waitingCount(String count) {
+    return 'पठाउन बाँकी: $count';
+  }
+
+  @override
+  String get waitingByItself => 'इन्टरनेट आएपछि आफैँ पठाइन्छ';
+
+  @override
+  String get waitingNeedsYou => 'तपाईंको निर्णय चाहिन्छ';
+
+  @override
+  String get nothingWaiting => 'पठाउन केही बाँकी छैन';
+
+  @override
+  String get statusWaiting => 'पर्खिँदै';
+
+  @override
+  String get statusSending => 'पठाउँदै';
+
+  @override
+  String get statusChoose => 'छान्नुहोस्';
+
+  @override
+  String get statusNotSent => 'पठाइएन';
+
+  @override
+  String savedAt(String time) {
+    return '$time मा सुरक्षित';
+  }
+
+  @override
+  String get sendNow => 'अहिले पठाउनुहोस्';
+
+  @override
+  String get stillNoInternet => 'सबै पठाउन सकिएन। फेरि आफैँ प्रयास हुन्छ।';
+
+  @override
+  String get everythingSent => 'सबै पठाइयो।';
+
+  @override
+  String get keepAppInstalled => 'केही पठाउन बाँकी हुँदा एप नहटाउनुहोस्।';
+
+  @override
+  String get correct => 'सच्याउनुहोस्';
+
+  @override
+  String get delete => 'मेटाउनुहोस्';
+
+  @override
+  String get deleteUnsentTitle => 'यो मेटाउने?';
+
+  @override
+  String get deleteUnsentBody =>
+      'यो विद्यालयमा पठाइएकै छैन, त्यसैले फिर्ता ल्याउन सकिँदैन।';
+
+  @override
+  String get anotherTeacher => 'अर्को शिक्षक';
+
+  @override
+  String changedByOther(String name) {
+    return '$name ले पनि यस कक्षाको हाजिरी सुरक्षित गर्नुभएको छ। कृपया फरक हेर्नुहोस्।';
+  }
+
+  @override
+  String get compareAndChoose => 'तुलना गरेर छान्नुहोस्';
+
+  @override
+  String get whichIsRight => 'कुन सही हो?';
+
+  @override
+  String bothTook(String name, String count) {
+    return 'तपाईं र $name दुवैले हाजिरी लिनुभयो। $count विद्यार्थीको एउटै छ।';
+  }
+
+  @override
+  String bothTookSame(String name) {
+    return 'तपाईं र $name दुवैले हाजिरी लिनुभयो, र सबैको एउटै छ।';
+  }
+
+  @override
+  String get you => 'तपाईं';
+
+  @override
+  String get useAllMine => 'सबै मेरो राख्नुहोस्';
+
+  @override
+  String get useAllTheirs => 'सबै उहाँको राख्नुहोस्';
+
+  @override
+  String chooseMore(String count) {
+    return 'अझै $count छान्नुहोस्';
+  }
+
+  @override
+  String get saveAndSend => 'सुरक्षित गरी पठाउनुहोस्';
+
+  @override
+  String get giveHomework => 'गृहकार्य दिनुहोस्';
+
+  @override
+  String get classLabel => 'कक्षा';
+
+  @override
+  String get subject => 'विषय';
+
+  @override
+  String get homeworkTitle => 'शीर्षक';
+
+  @override
+  String get homeworkTitleHint => 'जस्तै: पृष्ठ ४१, प्रश्न १ देखि ५';
+
+  @override
+  String get whatToDo => 'के गर्ने (ऐच्छिक)';
+
+  @override
+  String get handInBy => 'बुझाउने मिति';
+
+  @override
+  String get chooseClass => 'कक्षा छान्नुहोस्।';
+
+  @override
+  String get chooseSubject => 'विषय छान्नुहोस्।';
+
+  @override
+  String get enterHomeworkTitle => 'शीर्षक लेख्नुहोस्।';
+
+  @override
+  String get homeworkGiven => 'गृहकार्य दिइयो।';
+
+  @override
+  String get dueDatePassed =>
+      'बुझाउने मिति बितिसकेको छ। कृपया नयाँ मिति छान्नुहोस्।';
+
+  @override
+  String get newDate => 'नयाँ मिति';
+
+  @override
+  String handedInCount(String count) {
+    return '$count ले बुझाए';
+  }
+
+  @override
+  String get checkOnWebsite =>
+      'बुझाएको काम अहिले विद्यालयको वेबसाइटमा जाँच्न सकिन्छ। यो एपमा पनि आउँदैछ।';
+
+  @override
+  String get offlineUse => 'इन्टरनेट नहुँदा';
+
+  @override
+  String get offlineUseBody => 'यो फोनमा के सुरक्षित छ';
+
+  @override
+  String get offlineUseHelp =>
+      'इन्टरनेट हुँदा एप खोलेको हरेक दिन कक्षाका सूची यो फोनमा सुरक्षित हुन्छन्।';
+
+  @override
+  String get savedOnPhoneTitle => 'यो फोनमा सुरक्षित';
+
+  @override
+  String get notOnPhone => 'यो फोनमा छैन';
+
+  @override
+  String get updateNow => 'अहिले अद्यावधिक गर्नुहोस्';
+
+  @override
+  String get updateNeedsInternet => 'अद्यावधिक गर्न इन्टरनेट चाहिन्छ';
+
+  @override
+  String get upToDate => 'सबै अद्यावधिक छ।';
+
+  @override
+  String get updateFailed => 'सबै अद्यावधिक गर्न सकिएन। फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get keepDetailsSafe => 'विद्यार्थीको विवरण सुरक्षित राख्नुहोस्';
+
+  @override
+  String get keepDetailsSafeBody =>
+      'साइन आउट गर्दा वा ७ दिन इन्टरनेट नचल्दा यी सूची हट्छन्। पठाउन बाँकी काम भने रहन्छ। प्रोफाइलमा गएर एप लक चालु गर्न सकिन्छ।';
+
+  @override
+  String signOutWaiting(String count) {
+    return 'पठाउन बाँकी: $count। यो यही फोनमा रहन्छ र फेरि यहाँ साइन इन गर्दा पठाइन्छ।';
+  }
 }

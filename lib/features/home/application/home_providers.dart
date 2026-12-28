@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/config/app_kind.dart';
 import '../../../core/config/brand.dart';
 import '../../../core/network/providers.dart';
 import '../../../core/theme/app_colors.dart';
@@ -53,7 +54,7 @@ final childColorsProvider = Provider.family<ChildColors, String>((ref, studentUs
 
 /// The school's name for headings. An app made for one school already knows it.
 final schoolNameProvider = Provider<String>((ref) {
-  if (Brand.schoolCode != null) return Brand.schoolName;
+  if (AppInfo.schoolCode != null) return Brand.schoolName;
   final auth = ref.watch(authControllerProvider);
   return auth.tenant?.name ?? auth.user?.tenantIdentifier ?? '';
 });

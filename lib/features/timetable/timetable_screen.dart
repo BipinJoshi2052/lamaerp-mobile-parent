@@ -9,6 +9,7 @@ import '../../core/widgets/page_frame.dart';
 import '../../l10n/l10n.dart';
 import '../home/application/home_providers.dart';
 import '../home/presentation/children_page.dart';
+import 'day_picker.dart';
 import 'timetable_data.dart';
 
 /// One day's classes at a time, starting on today.
@@ -25,54 +26,11 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen> {
   @override
   Widget build(BuildContext context) {
     final all = ref.watch(isShowingAllProvider);
-    final dates = ref.watch(appDatesProvider);
     final l10n = context.l10n;
     return ChildrenPage(
       title: l10n.timetable,
       onRefresh: () => ref.invalidate(timetableProvider),
-      top: Row(
-        children: [
-          for (var i = 0; i < 7; i++)
-            Expanded(
-              child: Semantics(
-                button: true,
-                selected: i == _day,
-                label: weekdayName(l10n, i),
-                excludeSemantics: true,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 2),
-                  child: Material(
-                    color: i == _day ? AppColors.primary : AppColors.surface,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      side: i == todayIndex() ? const BorderSide(color: AppColors.accent, width: 2) : BorderSide.none,
-                    ),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(14),
-                      onTap: () => setState(() => _day = i),
-                      child: Container(
-                        height: 46,
-                        alignment: Alignment.center,
-                        padding: const EdgeInsets.symmetric(horizontal: 3),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            dates.weekdaysShort[i],
-                            style: TextStyle(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w600,
-                              color: i == _day ? AppColors.onPrimary : AppColors.textPrimary,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
+      top: DayPicker(day: _day, onChanged: (day) => setState(() => _day = day)),
       builder: (children) => [
         for (final child in children) ...[
           if (all) ChildHeading(child: child),

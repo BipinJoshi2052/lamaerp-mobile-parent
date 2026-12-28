@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/config/brand.dart';
+import '../../../core/config/app_kind.dart';
 import '../../../core/network/api_result.dart';
 import '../../../core/network/providers.dart';
 import '../../../core/push/push_providers.dart';
@@ -91,6 +91,12 @@ class AuthController extends StateNotifier<AuthState> {
     }));
   }
 
+  /// For when the app was opened without internet and the school's name is still missing.
+  Future<void> loadSchoolIfMissing() async {
+    final tenantId = await SecureStorage.tenantIdentifier;
+    if (mounted && state.tenant == null && tenantId != null) _loadSchoolInfo(tenantId);
+  }
+
   Future<void> _enter(CurrentUser user) async {
     final setupDone = await AppPrefs.isSetupDone(user.userId);
     if (!mounted) return;
@@ -105,10 +111,11 @@ class AuthController extends StateNotifier<AuthState> {
   }
 
   /// Makes sure the school is known before a request that needs it. An app made for one school
-  /// looks up its own code; one that serves many has already asked for it on the sign-in screen.
+  /// looks up its own code; one that serves many has already asked for it, and knows it again after
+  /// a restart from the last sign-in.
   Future<String?> _ensureSchool() async {
     if (state.tenant != null) return null;
-    const code = Brand.schoolCode;
+    final code = AppInfo.schoolCode ?? await SecureStorage.tenantIdentifier;
     if (code == null) return _l10n().errorEnterSchoolCodeFirst;
     return resolveTenant(code);
   }
@@ -169,6 +176,7 @@ class AuthController extends StateNotifier<AuthState> {
       return login.pendingFactor == 'authenticator' ? pendingAuthenticatorCode : pendingEmailCode;
     }
     if (!login.hasTokens) return _l10n().errorSignInFailed;
+    if (AppInfo.isStaff && const {'parent', 'student'}.contains(login.role.trim().toLowerCase())) return _l10n().staffOnly;
 
     // Tenant identifier is only persisted once sign-in actually succeeds — resolving an
     // organization alone shouldn't commit to it as "the remembered school" on this device.

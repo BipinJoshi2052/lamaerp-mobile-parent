@@ -1,18 +1,30 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/config/app_kind.dart';
 import '../../core/network/providers.dart';
+import '../../core/storage/phone_cache.dart';
 import '../home/application/home_providers.dart';
 import 'app_notification.dart';
 
 /// The signed-in user's inbox, newest first, one page at a time.
 final notificationsPageProvider = FutureProvider.autoDispose.family<NotificationPage, int>((ref, page) async {
-  ref.watch(sessionUserIdProvider);
+  final userId = ref.watch(sessionUserIdProvider) ?? '';
   final api = ref.watch(apiClientProvider);
+  // The staff app keeps the newest page on the phone, to read without internet.
+  final keeps = AppInfo.isStaff && page == 1;
   final result = await api.get(
     '/api/notifications',
     query: {'page': page, 'pageSize': 50},
-    fromData: (d) => NotificationPage.fromJson(d as Map),
+    fromData: (d) {
+      final parsed = NotificationPage.fromJson(d as Map);
+      if (keeps) PhoneCache.write(userId, 'notifications', d);
+      return parsed;
+    },
   );
+  if (keeps && result.isUnreachable) {
+    final copy = await PhoneCache.read(userId, 'notifications');
+    if (copy != null) return NotificationPage.fromJson(copy.data as Map);
+  }
   return result.dataOrThrow;
 });
 

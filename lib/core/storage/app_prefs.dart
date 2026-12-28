@@ -14,6 +14,7 @@ class AppPrefs {
   AppPrefs._();
 
   static const _kLastSchoolCode = 'last_school_code';
+  static const _kLastLogin = 'last_login_';
   static const _kLanguage = 'language';
   static const _kDateFormat = 'date_format';
   static const _kWelcomeSeen = 'welcome_seen';
@@ -27,6 +28,14 @@ class AppPrefs {
 
   static Future<void> setLastSchoolCode(String code) async =>
       (await SharedPreferences.getInstance()).setString(_kLastSchoolCode, code);
+
+  /// The email or username last used on this phone. Kept apart for "parent" and "student", because a
+  /// family may share one phone. The password is never kept here: the phone's own password manager does that.
+  static Future<String?> lastLogin(String role) async =>
+      (await SharedPreferences.getInstance()).getString('$_kLastLogin$role');
+
+  static Future<void> setLastLogin(String role, String login) async =>
+      (await SharedPreferences.getInstance()).setString('$_kLastLogin$role', login);
 
   static Future<AppLanguage> get language async {
     final raw = (await SharedPreferences.getInstance()).getString(_kLanguage);

@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- What is different in LamaERP Staff. Everything else comes from src/main. -->
+    <!-- Only the parents' bus map needs to know where the phone is. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" tools:node="remove"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove"/>
+    <!-- Class lists are kept on the phone for offline use, so they stay out of the phone's backup. -->
+    <application
+        android:label="LamaERP Staff"
+        android:allowBackup="false"
+        tools:replace="android:label,android:allowBackup"/>
+</manifest>
