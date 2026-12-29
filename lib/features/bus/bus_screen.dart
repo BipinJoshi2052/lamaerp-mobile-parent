@@ -39,15 +39,39 @@ String? distanceToStop(AppLocalizations l10n, AppDates dates, StudentBus info, B
   return l10n.distanceFrom(distance, info.stopName ?? l10n.busStop);
 }
 
-/// Where the school bus is. It asks again every few seconds, but only while it is on screen.
-class BusScreen extends ConsumerStatefulWidget {
+/// Where the school bus is.
+class BusScreen extends ConsumerWidget {
   const BusScreen({super.key});
 
   @override
-  ConsumerState<BusScreen> createState() => _BusScreenState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final all = ref.watch(isShowingAllProvider);
+    return _KeepsAsking(
+      child: ChildrenPage(
+        title: context.l10n.schoolBus,
+        onRefresh: () => ref.invalidate(studentBusProvider),
+        builder: (children) => [
+          for (final child in children)
+            if (all)
+              Padding(padding: const EdgeInsets.only(bottom: 14), child: _ChildLine(child: child))
+            else
+              _ChildBus(child: child),
+        ],
+      ),
+    );
+  }
 }
 
-class _BusScreenState extends ConsumerState<BusScreen> {
+/// Asks where the bus is every few seconds, but only while [child] is the page on screen.
+class _KeepsAsking extends ConsumerStatefulWidget {
+  final Widget child;
+  const _KeepsAsking({required this.child});
+
+  @override
+  ConsumerState<_KeepsAsking> createState() => _KeepsAskingState();
+}
+
+class _KeepsAskingState extends ConsumerState<_KeepsAsking> {
   late final Timer _timer;
 
   @override
@@ -67,18 +91,79 @@ class _BusScreenState extends ConsumerState<BusScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final all = ref.watch(isShowingAllProvider);
-    return ChildrenPage(
-      title: context.l10n.schoolBus,
-      onRefresh: () => ref.invalidate(studentBusProvider),
-      builder: (children) => [
-        for (final child in children)
-          if (all)
-            Padding(padding: const EdgeInsets.only(bottom: 14), child: _ChildLine(child: child))
-          else
-            _ChildBus(child: child),
-      ],
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// The map on the whole screen, with how the bus is doing underneath.
+class _BusMapPage extends ConsumerWidget {
+  final String studentUserId;
+
+  /// Where the parent is, when they had already asked for it on the page before.
+  final LatLng? me;
+  const _BusMapPage({required this.studentUserId, required this.me});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final dates = ref.watch(appDatesProvider);
+    final now = DateTime.now();
+    final info = ref.watch(studentBusProvider(studentUserId)).maybeWhen(skipError: true, data: (d) => d, orElse: () => null);
+    final onMap = [...?info?.buses.where((b) => b.place != null)];
+    return _KeepsAsking(
+      child: Scaffold(
+        body: Column(
+          children: [
+            Expanded(
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: onMap.isEmpty
+                        ? Center(child: Text(l10n.busNoLocation))
+                        : _BusMap(buses: onMap, stop: info?.stop, me: me),
+                  ),
+                  Positioned(
+                    top: MediaQuery.paddingOf(context).top + 10,
+                    left: 10,
+                    child: CircleButton(
+                      icon: Icons.chevron_left_rounded,
+                      tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (info != null)
+              Material(
+                color: AppColors.surface,
+                child: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final bus in onMap) ...[
+                          Text(
+                            '${bus.name}: ${busStatus(l10n, dates, info, bus, now)}',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: bus.isLive(now) ? AppColors.success : AppColors.textSecondary,
+                            ),
+                          ),
+                          if (distanceToStop(l10n, dates, info, bus, now) case final distance?) Text(distance),
+                        ],
+                        if (info.trackingConfigured && !info.trackingAvailable)
+                          Text(l10n.busTrackingDown, style: TextStyle(color: AppColors.warning)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -156,7 +241,14 @@ class _ChildBus extends ConsumerWidget {
                 if (onMap.isNotEmpty) ...[
                   const SizedBox(height: 14),
                   // A new map for each child, so it opens on that child's bus.
-                  _BusMap(key: ValueKey(child.studentUserId), buses: onMap, stop: info.stop),
+                  _BusMap(
+                    key: ValueKey(child.studentUserId),
+                    buses: onMap,
+                    stop: info.stop,
+                    onFullScreen: (me) => Navigator.of(context).push(
+                      MaterialPageRoute<void>(builder: (_) => _BusMapPage(studentUserId: child.studentUserId, me: me)),
+                    ),
+                  ),
                 ],
                 const SizedBox(height: 14),
                 if (info.buses.isEmpty) EmptyNote(l10n.noBusOnRoute),
@@ -236,7 +328,11 @@ enum _Focus { bus, me }
 class _BusMap extends ConsumerStatefulWidget {
   final List<Bus> buses;
   final Place? stop;
-  const _BusMap({super.key, required this.buses, required this.stop});
+  final LatLng? me;
+
+  /// Opens the same map on the whole screen. Null when it already is.
+  final void Function(LatLng? me)? onFullScreen;
+  const _BusMap({super.key, required this.buses, required this.stop, this.me, this.onFullScreen});
 
   @override
   ConsumerState<_BusMap> createState() => _BusMapState();
@@ -244,7 +340,7 @@ class _BusMap extends ConsumerStatefulWidget {
 
 class _BusMapState extends ConsumerState<_BusMap> {
   final _map = MapController();
-  LatLng? _me;
+  late LatLng? _me = widget.me;
   bool _looking = false;
 
   static LatLng _point(Place p) => LatLng(p.latitude, p.longitude);
@@ -309,101 +405,102 @@ class _BusMapState extends ConsumerState<_BusMap> {
     final first = widget.buses.first.place!;
     // Both in view at first, unless they are so close together that there is nothing to fit.
     final fitBoth = stop != null && metresBetween(first, stop) > 100;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: SizedBox(
-        height: 320,
-        child: Stack(
+    final openFull = widget.onFullScreen;
+    final map = Stack(
+      children: [
+        FlutterMap(
+          mapController: _map,
+          options: MapOptions(
+            initialCenter: _point(first),
+            initialZoom: 15,
+            initialCameraFit: fitBoth
+                ? CameraFit.coordinates(coordinates: [_point(first), _point(stop)], padding: const EdgeInsets.all(56), maxZoom: 16)
+                : null,
+            maxZoom: 18,
+            interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
+          ),
           children: [
-            FlutterMap(
-              mapController: _map,
-              options: MapOptions(
-                initialCenter: _point(first),
-                initialZoom: 15,
-                initialCameraFit: fitBoth
-                    ? CameraFit.coordinates(coordinates: [_point(first), _point(stop)], padding: const EdgeInsets.all(56), maxZoom: 16)
-                    : null,
-                maxZoom: 18,
-                interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
+            if (ref.watch(mapPicturesProvider))
+              TileLayer(
+                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                userAgentPackageName: 'np.com.softwaresharktech.lamaerp_mobile_parent',
+                maxNativeZoom: 19,
               ),
-              children: [
-                if (ref.watch(mapPicturesProvider))
-                  TileLayer(
-                    urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                    userAgentPackageName: 'np.com.softwaresharktech.lamaerp_mobile_parent',
-                    maxNativeZoom: 19,
+            MarkerLayer(
+              markers: [
+                if (stop != null)
+                  Marker(
+                    point: _point(stop),
+                    width: 40,
+                    height: 40,
+                    alignment: Alignment.topCenter,
+                    child: Icon(Icons.location_on, size: 40, color: const Color(0xFFD61F26), semanticLabel: l10n.busStop),
                   ),
-                MarkerLayer(
-                  markers: [
-                    if (stop != null)
-                      Marker(
-                        point: _point(stop),
-                        width: 40,
-                        height: 40,
-                        alignment: Alignment.topCenter,
-                        child: Icon(Icons.location_on, size: 40, color: const Color(0xFFD61F26), semanticLabel: l10n.busStop),
-                      ),
-                    if (me != null)
-                      Marker(
-                        point: me,
-                        width: 24,
-                        height: 24,
-                        child: Semantics(
-                          container: true,
-                          label: l10n.youAreHere,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: const Color(0xFF1A73E8),
-                              border: Border.all(color: Colors.white, width: 3),
-                              boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 6)],
-                            ),
-                          ),
+                if (me != null)
+                  Marker(
+                    point: me,
+                    width: 24,
+                    height: 24,
+                    child: Semantics(
+                      container: true,
+                      label: l10n.youAreHere,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: const Color(0xFF1A73E8),
+                          border: Border.all(color: Colors.white, width: 3),
+                          boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 6)],
                         ),
                       ),
-                    for (final bus in widget.buses)
-                      Marker(
-                        point: _point(bus.place!),
-                        width: 46,
-                        height: 46,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: bus.isLive(DateTime.now()) ? AppColors.accent : Colors.grey,
-                            border: Border.all(color: Colors.white, width: 3),
-                          ),
-                          child: Icon(Icons.directions_bus_rounded, size: 24, color: AppColors.onAccent, semanticLabel: bus.name),
-                        ),
+                    ),
+                  ),
+                for (final bus in widget.buses)
+                  Marker(
+                    point: _point(bus.place!),
+                    width: 46,
+                    height: 46,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: bus.isLive(DateTime.now()) ? AppColors.accent : Colors.grey,
+                        border: Border.all(color: Colors.white, width: 3),
                       ),
-                  ],
-                ),
-                // OpenStreetMap asks for this wherever its map is shown.
-                const SimpleAttributionWidget(source: Text('OpenStreetMap contributors', style: TextStyle(fontSize: 12))),
+                      child: Icon(Icons.directions_bus_rounded, size: 24, color: AppColors.onAccent, semanticLabel: bus.name),
+                    ),
+                  ),
               ],
             ),
-            Positioned(
-              top: 10,
-              right: 10,
-              child: Column(
-                children: [
-                  CircleButton(icon: Icons.directions_bus_rounded, tooltip: l10n.showBus, onPressed: () => _show(_Focus.bus)),
-                  const SizedBox(height: 10),
-                  if (_looking)
-                    Container(
-                      width: 48,
-                      height: 48,
-                      padding: const EdgeInsets.all(13),
-                      decoration: BoxDecoration(color: AppColors.surface, shape: BoxShape.circle),
-                      child: CircularProgressIndicator(strokeWidth: 2.5, semanticsLabel: l10n.showMe),
-                    )
-                  else
-                    CircleButton(icon: Icons.my_location_rounded, tooltip: l10n.showMe, onPressed: _showMe),
-                ],
-              ),
-            ),
+            // OpenStreetMap asks for this wherever its map is shown.
+            const SimpleAttributionWidget(source: Text('OpenStreetMap contributors', style: TextStyle(fontSize: 12))),
           ],
         ),
-      ),
+        Positioned(
+          top: openFull == null ? MediaQuery.paddingOf(context).top + 10 : 10,
+          right: 10,
+          child: Column(
+            children: [
+              if (openFull != null) ...[
+                CircleButton(icon: Icons.open_in_full_rounded, tooltip: l10n.fullScreenMap, onPressed: () => openFull(_me)),
+                const SizedBox(height: 10),
+              ],
+              CircleButton(icon: Icons.directions_bus_rounded, tooltip: l10n.showBus, onPressed: () => _show(_Focus.bus)),
+              const SizedBox(height: 10),
+              if (_looking)
+                Container(
+                  width: 48,
+                  height: 48,
+                  padding: const EdgeInsets.all(13),
+                  decoration: BoxDecoration(color: AppColors.surface, shape: BoxShape.circle),
+                  child: CircularProgressIndicator(strokeWidth: 2.5, semanticsLabel: l10n.showMe),
+                )
+              else
+                CircleButton(icon: Icons.my_location_rounded, tooltip: l10n.showMe, onPressed: _showMe),
+            ],
+          ),
+        ),
+      ],
     );
+    if (openFull == null) return map;
+    return ClipRRect(borderRadius: BorderRadius.circular(20), child: SizedBox(height: 320, child: map));
   }
 }

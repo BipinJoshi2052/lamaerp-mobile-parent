@@ -1605,4 +1605,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String signOutWaiting(String count) {
     return 'Not sent yet: $count. It stays on this phone and is sent when you sign in here again.';
   }
+
+  @override
+  String get fullScreenMap => 'Full screen map';
+
+  @override
+  String get sendLeaveQuestion => 'Send this leave request?';
+
+  @override
+  String get sendIt => 'Send';
+
+  @override
+  String get leaveNoteRequired =>
+      'Please write a note, so the teacher knows why.';
 }

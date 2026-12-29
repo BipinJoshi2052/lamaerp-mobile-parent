@@ -62,6 +62,8 @@ class AppPrefs {
   static Future<void> setSignInRole(String role) async =>
       (await SharedPreferences.getInstance()).setString(_kSignInRole, role);
 
+  static Future<void> clearSignInRole() async => (await SharedPreferences.getInstance()).remove(_kSignInRole);
+
   static Future<LookPref> get look async {
     final raw = (await SharedPreferences.getInstance()).getString(_kLook);
     return LookPref.values.firstWhere((l) => l.name == raw, orElse: () => LookPref.sameAsPhone);

@@ -1601,4 +1601,17 @@ class AppLocalizationsNe extends AppLocalizations {
   String signOutWaiting(String count) {
     return 'पठाउन बाँकी: $count। यो यही फोनमा रहन्छ र फेरि यहाँ साइन इन गर्दा पठाइन्छ।';
   }
+
+  @override
+  String get fullScreenMap => 'पूरा स्क्रिनमा नक्सा';
+
+  @override
+  String get sendLeaveQuestion => 'यो बिदाको अनुरोध पठाउने?';
+
+  @override
+  String get sendIt => 'पठाउनुहोस्';
+
+  @override
+  String get leaveNoteRequired =>
+      'कृपया टिप्पणी लेख्नुहोस्, ताकि शिक्षकले कारण बुझून्।';
 }

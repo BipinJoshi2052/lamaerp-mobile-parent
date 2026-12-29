@@ -40,4 +40,10 @@ class StartupPrefs {
     role = value;
     return AppPrefs.setSignInRole(value.name);
   }
+
+  /// After signing out someone else may sign in, so the question is asked again.
+  static Future<void> forgetRole() {
+    role = null;
+    return AppPrefs.clearSignInRole();
+  }
 }

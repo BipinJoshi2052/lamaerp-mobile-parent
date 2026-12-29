@@ -99,11 +99,43 @@ class _LeaveScreenState extends ConsumerState<LeaveScreen> {
     });
   }
 
+  /// Shows the whole request once more. Teachers see it as soon as it is sent.
+  Future<bool> _confirm(GuardianStudent student, String note) async {
+    final l10n = context.l10n;
+    final dates = ref.read(appDatesProvider);
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.sendLeaveQuestion),
+        scrollable: true,
+        content: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(student.studentName, style: const TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 4),
+            Text(_from == _to ? dates.full(_from) : l10n.timeRange(dates.full(_from), dates.full(_to))),
+            const SizedBox(height: 4),
+            Text('${_reasonLabel(l10n, _reason)}: $note'),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.cancel)),
+          TextButton(onPressed: () => Navigator.of(context).pop(true), child: Text(l10n.sendIt)),
+        ],
+      ),
+    );
+    return sure ?? false;
+  }
+
   Future<void> _submit(GuardianStudent? student) async {
-    if (student == null) {
-      setState(() => _error = context.l10n.chooseChildForLeave);
+    final note = _messageCtrl.text.trim();
+    if (student == null || note.isEmpty) {
+      setState(() => _error = student == null ? context.l10n.chooseChildForLeave : context.l10n.leaveNoteRequired);
       return;
     }
+    FocusScope.of(context).unfocus();
+    setState(() => _error = null);
+    if (!await _confirm(student, note) || !mounted) return;
     setState(() {
       _submitting = true;
       _error = null;
@@ -112,7 +144,7 @@ class _LeaveScreenState extends ConsumerState<LeaveScreen> {
       '/api/leave-notes',
       body: {
         'ClassId': student.classId,
-        'Message': _messageCtrl.text.trim(),
+        'Message': note,
         'LeaveFrom': AppDates.toApiDate(_from),
         'LeaveTo': AppDates.toApiDate(_to),
         'LeaveType': _reason,

@@ -8,6 +8,7 @@ import '../../../core/push/push_providers.dart';
 import '../../../core/push/push_service.dart';
 import '../../../core/storage/app_prefs.dart';
 import '../../../core/storage/secure_storage.dart';
+import '../../../core/storage/startup_prefs.dart';
 import '../../../l10n/l10n.dart';
 import '../data/auth_models.dart';
 import '../data/auth_repository.dart';
@@ -196,6 +197,8 @@ class AuthController extends StateNotifier<AuthState> {
       tenantVerticalName: null,
     );
     await SecureStorage.saveUser(user.toJson());
+    // A student may have signed in after choosing "parent". The account is what counts from here on.
+    if (!AppInfo.isStaff) await StartupPrefs.setRole(user.isStudent ? SignInRole.student : SignInRole.parent);
 
     await _enter(user);
     unawaited(_push.start());
@@ -207,6 +210,7 @@ class AuthController extends StateNotifier<AuthState> {
     await _push.deactivate();
     await _repo.signOut();
     await SecureStorage.clearSession();
+    await StartupPrefs.forgetRole();
     state = state.copyWith(status: AuthStatus.needsSignIn, clearUser: true);
   }
 

@@ -196,6 +196,52 @@ void main() {
     expect(find.text(l10n.locationBlocked), findsOneWidget);
   });
 
+  testWidgets('bus map: opens on the whole screen and comes back', (tester) async {
+    await open(tester, const BusScreen(), children: 1);
+    final button = find.byTooltip(l10n.fullScreenMap);
+    await tester.scrollUntilVisible(button, 200, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(button);
+    await settle(tester);
+    await tester.tap(button);
+    await settle(tester);
+    expect(button, findsNothing);
+    expect(find.byWidgetPredicate((w) => w is Icon && w.semanticLabel == 'Bus 2'), findsOneWidget);
+    expect(find.textContaining(l10n.busMoving('32')), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await settle(tester);
+    expect(button, findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('leave: a note is needed, and it is only sent after a yes', (tester) async {
+    final api = await open(tester, const LeaveScreen(), children: 1);
+    Iterable<(String, Object?)> sent() => api.posted.where((p) => p.$1 == '/api/leave-notes');
+    Future<void> send() async {
+      final button = find.text(l10n.sendRequest);
+      await tester.scrollUntilVisible(button, 200, scrollable: find.byType(Scrollable).first);
+      await tester.ensureVisible(button);
+      await settle(tester);
+      await tester.tap(button);
+      await settle(tester);
+    }
+
+    await send();
+    expect(find.text(l10n.leaveNoteRequired), findsOneWidget);
+    expect(find.text(l10n.sendLeaveQuestion), findsNothing);
+
+    await tester.enterText(find.byType(TextField), 'Has a fever');
+    await send();
+    expect(find.text(l10n.sendLeaveQuestion), findsOneWidget);
+    await tester.tap(find.text(l10n.cancel));
+    await settle(tester);
+    expect(sent(), isEmpty);
+
+    await send();
+    await tester.tap(find.text(l10n.sendIt));
+    await settle(tester);
+    expect((sent().single.$2 as Map)['Message'], 'Has a fever');
+  });
+
   testWidgets('profile: choosing a child says so and marks it', (tester) async {
     await open(tester, const AccountTab());
     final row = find.text('Sara Shrestha');

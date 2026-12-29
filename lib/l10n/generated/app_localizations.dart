@@ -2950,6 +2950,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not sent yet: {count}. It stays on this phone and is sent when you sign in here again.'**
   String signOutWaiting(String count);
+
+  /// No description provided for @fullScreenMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen map'**
+  String get fullScreenMap;
+
+  /// No description provided for @sendLeaveQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Send this leave request?'**
+  String get sendLeaveQuestion;
+
+  /// No description provided for @sendIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get sendIt;
+
+  /// No description provided for @leaveNoteRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please write a note, so the teacher knows why.'**
+  String get leaveNoteRequired;
 }
 
 class _AppLocalizationsDelegate

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lamaerp_mobile_parent/core/config/feature_flags.dart';
+import 'package:lamaerp_mobile_parent/core/network/api_client.dart';
 import 'package:lamaerp_mobile_parent/core/network/api_result.dart';
 import 'package:lamaerp_mobile_parent/core/network/providers.dart';
 import 'package:lamaerp_mobile_parent/core/storage/app_prefs.dart';
@@ -224,6 +225,39 @@ void main() {
     expect(await AppPrefs.lastLogin('student'), 'student1');
   });
 
+  testWidgets('a student who signs in as a parent is remembered as a student, and signing out asks again', (tester) async {
+    smallPhone(tester);
+    StartupPrefs.welcomeSeen = true;
+    StartupPrefs.role = SignInRole.parent;
+    FlutterSecureStorage.setMockInitialValues({'tenant_identifier': 'fit'});
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        apiClientProvider.overrideWithValue(_NoServer()),
+        authRepositoryProvider.overrideWith((ref) => _StudentAccount(ref.watch(apiClientProvider))),
+      ],
+      child: const LamaSchoolApp(),
+    ));
+    await settle(tester);
+    expect(find.text(l10n.signInAsParent), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, 'student1');
+    await tester.enterText(find.byType(TextField).last, 'right');
+    await tapText(tester, l10n.signIn);
+    await settle(tester);
+    expect(StartupPrefs.role, SignInRole.student);
+    expect(await AppPrefs.lastLogin('student'), 'student1');
+    expect(await AppPrefs.lastLogin('parent'), isNull);
+
+    final container = ProviderScope.containerOf(tester.element(find.byType(LamaSchoolApp)));
+    final signingOut = container.read(authControllerProvider.notifier).signOut();
+    await settle(tester);
+    await signingOut;
+    expect(find.text(l10n.roleTitle), findsOneWidget);
+    expect(await AppPrefs.signInRole, isNull);
+    await tester.pumpWidget(const SizedBox());
+    await settle(tester);
+  });
+
   test('a student without a recorded gender gets the neutral cartoon', () {
     expect(CartoonFace.forGender(' Female '), CartoonFace.girl);
     expect(CartoonFace.forGender('M'), CartoonFace.boy);
@@ -258,4 +292,48 @@ class _AsksForCode extends AuthRepository {
       password == 'right'
           ? ApiResult.success(LoginResult.fromJson({'twoFactorRequired': true, 'pendingFactor': 'email'}))
           : ApiResult.failure('Wrong password');
+}
+
+/// One student's account.
+class _StudentAccount extends _AsksForCode {
+  _StudentAccount(super.api);
+
+  @override
+  Future<ApiResult<LoginResult>> signInWithPassword(
+    String email,
+    String password, {
+    required String tenantId,
+    String? otp,
+    bool rememberMe = true,
+  }) async =>
+      ApiResult.success(LoginResult.fromJson({
+        'userId': 'u1', 'name': 'Sara', 'email': 'sara', 'role': 'Student', 'accessToken': 'a', 'refreshToken': 'r',
+      }));
+
+  @override
+  Future<void> signOut() async {}
+}
+
+class _NoServer extends ApiClient {
+  _NoServer() : super(l10n: () => lookupAppLocalizations(const Locale('en')));
+
+  @override
+  Future<ApiResult<T>> get<T>(
+    String path, {
+    Map<String, dynamic>? query,
+    bool requireAuth = true,
+    String? tenantIdOverride,
+    T Function(dynamic json)? fromData,
+  }) async =>
+      ApiResult.offline('No internet.');
+
+  @override
+  Future<ApiResult<T>> post<T>(
+    String path, {
+    Object? body,
+    bool requireAuth = true,
+    String? tenantIdOverride,
+    T Function(dynamic json)? fromData,
+  }) async =>
+      ApiResult.offline('No internet.');
 }

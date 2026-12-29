@@ -914,5 +914,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "fullScreenMap": "Full screen map",
+  "sendLeaveQuestion": "Send this leave request?",
+  "sendIt": "Send",
+  "leaveNoteRequired": "Please write a note, so the teacher knows why."
 }

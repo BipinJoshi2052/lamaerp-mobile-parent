@@ -118,7 +118,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       if (outcome == null || needsCode) {
         // The password was right, so the phone may offer to save it. Asked before the fields leave the screen.
         if (_pendingFactor == null) TextInput.finishAutofillContext();
-        await AppPrefs.setLastLogin(_loginKey, login);
+        // Once signed in, it is remembered for the kind of account it turned out to be.
+        final key = outcome == null && !AppInfo.isStaff ? (StartupPrefs.role ?? _role).name : _loginKey;
+        await AppPrefs.setLastLogin(key, login);
       }
       if (outcome == null || !mounted) return;
       setState(() {
