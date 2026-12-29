@@ -18,6 +18,7 @@ import 'auth/staff_welcome_screen.dart';
 import 'classes/class_screen.dart';
 import 'classes/my_timetable_screen.dart';
 import 'data/class_list.dart';
+import 'fleet/fleet_screen.dart';
 import 'home/offline_use_screen.dart';
 import 'home/staff_shell.dart';
 import 'homework/give_homework_screen.dart';
@@ -68,6 +69,7 @@ GoRouter staffRouter(Ref ref) => GoRouter(
         GoRoute(path: '/give-homework', builder: (c, s) => GiveHomeworkScreen(room: s.uri.queryParameters['room'])),
         GoRoute(path: '/outbox', builder: (c, s) => const OutboxScreen()),
         GoRoute(path: '/compare/:id', builder: (c, s) => CompareAttendanceScreen(id: s.pathParameters['id']!)),
+        GoRoute(path: '/fleet', builder: (c, s) => const FleetScreen()),
         GoRoute(path: '/offline-use', builder: (c, s) => const OfflineUseScreen()),
       ],
     );

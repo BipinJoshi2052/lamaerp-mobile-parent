@@ -178,7 +178,7 @@ void main() {
     final me = find.byWidgetPredicate((w) => w is Semantics && w.properties.label == l10n.youAreHere);
     expect(me, findsOneWidget);
     // Markers outside the picture aren't drawn, so finding both means both are in view.
-    final bus = find.byWidgetPredicate((w) => w is Icon && w.semanticLabel == 'Bus 2');
+    final bus = find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'Bus 2');
     expect(bus, findsOneWidget);
     await tester.tap(find.byTooltip(l10n.showBus));
     await settle(tester);
@@ -205,7 +205,7 @@ void main() {
     await tester.tap(button);
     await settle(tester);
     expect(button, findsNothing);
-    expect(find.byWidgetPredicate((w) => w is Icon && w.semanticLabel == 'Bus 2'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'Bus 2'), findsOneWidget);
     expect(find.textContaining(l10n.busMoving('32')), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     await settle(tester);
@@ -529,8 +529,9 @@ class _FakeApi extends ApiClient {
         'buses': [
           {
             'id': 'b1', 'name': 'Bus 2', 'numberPlate': 'Ba 2 Kha 4512', 'driverName': 'Ram Bahadur', 'driverPhone': '9800000000',
-            'hasTracker': true,
+            'hasTracker': true, 'vehicleType': 'Micro-Bus', 'color': '#2563eb',
             'position': {
+              'course': 45,
               'latitude': 27.7362, 'longitude': 85.3466, 'speedKmh': 31.6,
               'fixTimeUtc': DateTime.now().toUtc().subtract(const Duration(minutes: 1)).toIso8601String(),
             },
@@ -544,6 +545,7 @@ class _FakeApi extends ApiClient {
         {'id': 'r2', 'username': 'gita', 'status': 'Rejected', 'reason': 'This username is not correct', 'createdAtUtc': _day(-9)},
       ];
     }
+    if (path == '/api/configuration/organization') return const {'latitude': 27.7362, 'longitude': 85.3466};
     if (path == '/api/users/me') return const <String, Object?>{};
     if (path == '/api/sis/students/me') {
       return {'id': 's1', 'userId': 'u1', 'name': names[0], 'classId': 'c1', 'className': 'Grade 4', 'sectionName': 'A', 'gender': 'Male'};

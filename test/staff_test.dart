@@ -16,6 +16,7 @@ import 'package:lamaerp_mobile_parent/core/storage/startup_prefs.dart';
 import 'package:lamaerp_mobile_parent/core/theme/app_theme.dart';
 import 'package:lamaerp_mobile_parent/features/home/application/home_providers.dart';
 import 'package:lamaerp_mobile_parent/l10n/l10n.dart';
+import 'package:lamaerp_mobile_parent/core/vehicles/vehicle_map.dart';
 import 'package:lamaerp_mobile_parent/main.dart';
 import 'package:lamaerp_mobile_parent/staff/attendance/take_attendance_screen.dart';
 import 'package:lamaerp_mobile_parent/staff/auth/school_screen.dart';
@@ -27,6 +28,7 @@ import 'package:lamaerp_mobile_parent/staff/data/class_list.dart';
 import 'package:lamaerp_mobile_parent/staff/data/class_room.dart';
 import 'package:lamaerp_mobile_parent/staff/data/online.dart';
 import 'package:lamaerp_mobile_parent/staff/data/teacher_timetable.dart';
+import 'package:lamaerp_mobile_parent/staff/fleet/fleet_screen.dart';
 import 'package:lamaerp_mobile_parent/staff/home/offline_use_screen.dart';
 import 'package:lamaerp_mobile_parent/staff/home/staff_home_tab.dart';
 import 'package:lamaerp_mobile_parent/staff/home/staff_profile_tab.dart';
@@ -308,6 +310,7 @@ void main() {
         apiClientProvider.overrideWithValue(server),
         sessionUserIdProvider.overrideWithValue('me'),
         isStudentProvider.overrideWithValue(false),
+        mapPicturesProvider.overrideWithValue(false),
       ],
       child: MaterialApp(
         theme: AppTheme.current(),
@@ -372,6 +375,7 @@ void main() {
     'waiting to send': () => const OutboxScreen(),
     'which is right': () => const CompareAttendanceScreen(id: 'changed'),
     'offline use': () => const OfflineUseScreen(),
+    'fleet': () => const FleetScreen(),
     'profile': () => const StaffProfileTab(),
   };
   for (final MapEntry(key: name, value: page) in pages.entries) {
@@ -459,6 +463,39 @@ void main() {
     expect(server.posted.single.$2['subjectId'], 'sci');
   });
 
+  testWidgets('fleet: vehicles on one spot are one with a number, and each gets its turn', (tester) async {
+    await open(tester, const FleetScreen(), _Server());
+    Finder marker(String label) => find.byWidgetPredicate((w) => w is Semantics && w.properties.label == label);
+    // Three at the same place, one far away. The inactive one isn't there.
+    expect(marker('Bus 1, 3 vehicles here'), findsOneWidget);
+    expect(marker('Van 9'), findsOneWidget);
+    expect(find.text('Old bus'), findsNothing);
+
+    // The first tap only zooms in; after that every tap opens the next one.
+    await tester.tapAt(tester.getCenter(marker('Bus 1, 3 vehicles here')));
+    await settle(tester);
+    expect(find.byTooltip(l10n.closeDetails), findsNothing);
+    for (final name in ['Bus 1', 'Bus 2', 'Bus 3', 'Bus 1']) {
+      await tester.tapAt(tester.getCenter(find.byWidgetPredicate(
+        (w) => w is Semantics && (w.properties.label ?? '').endsWith('3 vehicles here'),
+      )));
+      await settle(tester);
+      expect(marker('$name, 3 vehicles here'), findsOneWidget);
+      expect(find.byTooltip(l10n.closeDetails), findsOneWidget);
+    }
+    await tester.pumpWidget(const SizedBox());
+    await settle(tester);
+  });
+
+  testWidgets('fleet: not offered or shown without the permission', (tester) async {
+    final server = _Server()..mayViewVehicles = false;
+    await open(tester, const StaffProfileTab(), server);
+    expect(find.text(l10n.fleet), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, const FleetScreen(), server);
+    expect(find.text(l10n.fleetNotAllowed), findsOneWidget);
+  });
+
   testWidgets('the way in: school code, is this your school, sign in, home', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(320, 640);
@@ -516,6 +553,7 @@ class _Server extends ApiClient {
   final answers = <ApiResult<Object?>>[];
   final posted = <(String, Map<String, dynamic>)>[];
   String role = 'Teacher';
+  bool mayViewVehicles = true;
 
   @override
   Future<ApiResult<T>> get<T>(
@@ -568,6 +606,30 @@ class _Server extends ApiClient {
       };
 
   Object? _answer(String path) => switch (path) {
+        '/api/auth/my-permissions' => {
+            'isAdmin': false,
+            'permissions': ['attendance.view', if (mayViewVehicles) 'vehicle.view'],
+          },
+        '/api/configuration/organization' => {'latitude': 27.70, 'longitude': 85.36},
+        '/api/transportation/vehicles/visible' => [
+            for (final name in ['Bus 3', 'Bus 1', 'Bus 2', 'Van 9'])
+              {
+                'id': name, 'name': name, 'vehicleType': name.split(' ').first, 'color': name == 'Bus 1' ? '#2563eb' : null,
+                'numberPlate': 'Ba 2 Kha 4512', 'driverName': 'Prabhatkumar Bahadur Shrestha', 'driverPhone': '9800000000',
+                'isActive': true,
+              },
+            {'id': 'old', 'name': 'Old bus', 'isActive': false},
+          ],
+        '/api/transportation/vehicles/visible/positions' => {
+            'configured': true, 'available': true,
+            'positions': [
+              for (final name in ['Bus 1', 'Bus 2', 'Bus 3', 'Van 9'])
+                {
+                  'vehicleId': name, 'latitude': name == 'Van 9' ? 27.75 : 27.72, 'longitude': name == 'Van 9' ? 85.30 : 85.34,
+                  'speedKmh': 0, 'course': 90, 'fixTimeUtc': DateTime.now().toUtc().toIso8601String(),
+                },
+            ],
+          },
         '/api/auth/tenant/resolve' => {'identifier': 'fit', 'name': 'Test School'},
         '/api/academic/my-classes' => [
             {

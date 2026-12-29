@@ -585,30 +585,6 @@
     }
   },
   "busStopped": "Stopped",
-  "busSeenMinutes": "Last seen {count} min ago",
-  "@busSeenMinutes": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "busSeenHours": "Last seen {count} h ago",
-  "@busSeenHours": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "busSeenOn": "Last seen {date}",
-  "@busSeenOn": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "metres": "{count} m",
   "@metres": {
     "placeholders": {
@@ -918,5 +894,46 @@
   "fullScreenMap": "Full screen map",
   "sendLeaveQuestion": "Send this leave request?",
   "sendIt": "Send",
-  "leaveNoteRequired": "Please write a note, so the teacher knows why."
+  "leaveNoteRequired": "Please write a note, so the teacher knows why.",
+  "lastSeenAt": "Last seen {when}",
+  "@lastSeenAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "schoolOnMap": "The school",
+  "vehiclesHere": "{count} vehicles here",
+  "@vehiclesHere": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "fleet": "School vehicles",
+  "fleetBody": "Where each vehicle is now",
+  "vehicleMoving": "Moving",
+  "vehicleIdle": "Idle",
+  "vehicleOffline": "Offline",
+  "noVehicles": "The school hasn't added any active vehicles yet.",
+  "loadFleetFailed": "Could not load the vehicles.",
+  "fleetNotAllowed": "Only staff who may view vehicles can open this page.",
+  "fleetNoTracking": "Live tracking isn't set up for this school yet.",
+  "vehicleSpeed": "Speed",
+  "vehiclePlate": "Number plate",
+  "kmPerHour": "{speed} km/h",
+  "@kmPerHour": {
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "lastSeen": "Last seen",
+  "closeDetails": "Close",
+  "followVehicle": "Show on the map",
+  "hideList": "Bigger map",
+  "showList": "Show the list"
 }

@@ -109,6 +109,18 @@ class AppDates {
     return bs == null ? ad : '${digits(bs.day)} ${_bsMonth(bs)} ${digits(bs.year)} ($ad)';
   }
 
+  /// "10 Poush 2083, 7:07 PM", or "Dec 25, 2026, 7:07 PM". Only the calendar the person chose, as a time
+  /// has to fit on the same line.
+  String withTime(DateTime d) {
+    final bs = _showBs ? BsDate.fromAd(d) : null;
+    final day = bs != null
+        ? '${digits(bs.day)} ${_bsMonth(bs)} ${digits(bs.year)}'
+        : _nepali
+            ? digits('${d.day} ${_adMonthsNe[d.month - 1]} ${d.year}')
+            : DateFormat.yMMMd('en_US').format(d);
+    return '$day, ${digits(DateFormat('h:mm a', 'en_US').format(d))}';
+  }
+
   /// "10 Poush", or "Dec 25". For tight spaces.
   String short(DateTime d) {
     final bs = _showBs ? BsDate.fromAd(d) : null;

@@ -107,6 +107,7 @@ flutter:
 
   assets:
     - assets/brand/
+    - assets/vehicles/
     - assets/fonts/Urbanist-OFL.txt
     - assets/fonts/Mukta-OFL.txt
 

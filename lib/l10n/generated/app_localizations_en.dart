@@ -1093,21 +1093,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get busStopped => 'Stopped';
 
   @override
-  String busSeenMinutes(String count) {
-    return 'Last seen $count min ago';
-  }
-
-  @override
-  String busSeenHours(String count) {
-    return 'Last seen $count h ago';
-  }
-
-  @override
-  String busSeenOn(String date) {
-    return 'Last seen $date';
-  }
-
-  @override
   String metres(String count) {
     return '$count m';
   }
@@ -1618,4 +1603,72 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get leaveNoteRequired =>
       'Please write a note, so the teacher knows why.';
+
+  @override
+  String lastSeenAt(String when) {
+    return 'Last seen $when';
+  }
+
+  @override
+  String get schoolOnMap => 'The school';
+
+  @override
+  String vehiclesHere(String count) {
+    return '$count vehicles here';
+  }
+
+  @override
+  String get fleet => 'School vehicles';
+
+  @override
+  String get fleetBody => 'Where each vehicle is now';
+
+  @override
+  String get vehicleMoving => 'Moving';
+
+  @override
+  String get vehicleIdle => 'Idle';
+
+  @override
+  String get vehicleOffline => 'Offline';
+
+  @override
+  String get noVehicles => 'The school hasn\'t added any active vehicles yet.';
+
+  @override
+  String get loadFleetFailed => 'Could not load the vehicles.';
+
+  @override
+  String get fleetNotAllowed =>
+      'Only staff who may view vehicles can open this page.';
+
+  @override
+  String get fleetNoTracking =>
+      'Live tracking isn\'t set up for this school yet.';
+
+  @override
+  String get vehicleSpeed => 'Speed';
+
+  @override
+  String get vehiclePlate => 'Number plate';
+
+  @override
+  String kmPerHour(String speed) {
+    return '$speed km/h';
+  }
+
+  @override
+  String get lastSeen => 'Last seen';
+
+  @override
+  String get closeDetails => 'Close';
+
+  @override
+  String get followVehicle => 'Show on the map';
+
+  @override
+  String get hideList => 'Bigger map';
+
+  @override
+  String get showList => 'Show the list';
 }

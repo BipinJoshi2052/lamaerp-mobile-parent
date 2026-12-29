@@ -12,6 +12,7 @@ import '../../features/auth/presentation/sign_out.dart';
 import '../../features/home/application/home_providers.dart';
 import '../../features/home/presentation/person_avatar.dart';
 import '../../l10n/l10n.dart';
+import '../data/permissions.dart';
 import '../outbox/outbox.dart';
 import '../staff_widgets.dart';
 
@@ -60,6 +61,13 @@ class StaffProfileTab extends ConsumerWidget {
               title: l10n.myTimetable,
               onTap: () => context.push('/my-timetable'),
             ),
+            if (ref.watch(maySeeFleetProvider))
+              CardRow(
+                leading: IconTile.at(1, Icons.directions_bus_outlined),
+                title: l10n.fleet,
+                subtitle: l10n.fleetBody,
+                onTap: () => context.push('/fleet'),
+              ),
             CardRow(
               leading: IconTile.at(2, Icons.cloud_upload_outlined),
               title: l10n.waitingToSend,

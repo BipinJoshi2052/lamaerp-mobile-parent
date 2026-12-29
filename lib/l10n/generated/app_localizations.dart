@@ -2069,24 +2069,6 @@ abstract class AppLocalizations {
   /// **'Stopped'**
   String get busStopped;
 
-  /// No description provided for @busSeenMinutes.
-  ///
-  /// In en, this message translates to:
-  /// **'Last seen {count} min ago'**
-  String busSeenMinutes(String count);
-
-  /// No description provided for @busSeenHours.
-  ///
-  /// In en, this message translates to:
-  /// **'Last seen {count} h ago'**
-  String busSeenHours(String count);
-
-  /// No description provided for @busSeenOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Last seen {date}'**
-  String busSeenOn(String date);
-
   /// No description provided for @metres.
   ///
   /// In en, this message translates to:
@@ -2974,6 +2956,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please write a note, so the teacher knows why.'**
   String get leaveNoteRequired;
+
+  /// No description provided for @lastSeenAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Last seen {when}'**
+  String lastSeenAt(String when);
+
+  /// No description provided for @schoolOnMap.
+  ///
+  /// In en, this message translates to:
+  /// **'The school'**
+  String get schoolOnMap;
+
+  /// No description provided for @vehiclesHere.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} vehicles here'**
+  String vehiclesHere(String count);
+
+  /// No description provided for @fleet.
+  ///
+  /// In en, this message translates to:
+  /// **'School vehicles'**
+  String get fleet;
+
+  /// No description provided for @fleetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Where each vehicle is now'**
+  String get fleetBody;
+
+  /// No description provided for @vehicleMoving.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving'**
+  String get vehicleMoving;
+
+  /// No description provided for @vehicleIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Idle'**
+  String get vehicleIdle;
+
+  /// No description provided for @vehicleOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get vehicleOffline;
+
+  /// No description provided for @noVehicles.
+  ///
+  /// In en, this message translates to:
+  /// **'The school hasn\'t added any active vehicles yet.'**
+  String get noVehicles;
+
+  /// No description provided for @loadFleetFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the vehicles.'**
+  String get loadFleetFailed;
+
+  /// No description provided for @fleetNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Only staff who may view vehicles can open this page.'**
+  String get fleetNotAllowed;
+
+  /// No description provided for @fleetNoTracking.
+  ///
+  /// In en, this message translates to:
+  /// **'Live tracking isn\'t set up for this school yet.'**
+  String get fleetNoTracking;
+
+  /// No description provided for @vehicleSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get vehicleSpeed;
+
+  /// No description provided for @vehiclePlate.
+  ///
+  /// In en, this message translates to:
+  /// **'Number plate'**
+  String get vehiclePlate;
+
+  /// No description provided for @kmPerHour.
+  ///
+  /// In en, this message translates to:
+  /// **'{speed} km/h'**
+  String kmPerHour(String speed);
+
+  /// No description provided for @lastSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Last seen'**
+  String get lastSeen;
+
+  /// No description provided for @closeDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get closeDetails;
+
+  /// No description provided for @followVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show on the map'**
+  String get followVehicle;
+
+  /// No description provided for @hideList.
+  ///
+  /// In en, this message translates to:
+  /// **'Bigger map'**
+  String get hideList;
+
+  /// No description provided for @showList.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the list'**
+  String get showList;
 }
 
 class _AppLocalizationsDelegate

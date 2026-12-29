@@ -16,6 +16,7 @@ import '../data/class_list.dart';
 import '../data/class_room.dart';
 import '../data/given_homework.dart';
 import '../data/online.dart';
+import '../data/permissions.dart';
 import '../data/teacher_timetable.dart';
 import '../homework/given_homework_tab.dart';
 import '../outbox/outbox.dart';
@@ -98,6 +99,7 @@ class _StaffShellState extends ConsumerState<StaffShell> with WidgetsBindingObse
 
   void _refreshAll() {
     ref.invalidate(myRoomsProvider);
+    ref.invalidate(myPermissionsProvider);
     ref.invalidate(teacherTimetableProvider);
     ref.invalidate(classListProvider);
     ref.invalidate(phoneCopiesProvider);

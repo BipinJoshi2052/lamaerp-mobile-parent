@@ -16,6 +16,7 @@ import '../../l10n/l10n.dart';
 import '../data/class_list.dart';
 import '../data/class_room.dart';
 import '../data/online.dart';
+import '../data/permissions.dart';
 import '../data/teacher_timetable.dart';
 import '../outbox/outbox.dart';
 import '../staff_widgets.dart';
@@ -64,6 +65,19 @@ class StaffHomeTab extends ConsumerWidget {
             ErrorRetry(title: l10n.loadClassesFailed, error: e, onRetry: () => ref.invalidate(myRoomsProvider)),
           ],
         ),
+        if (ref.watch(maySeeFleetProvider)) ...[
+          const SizedBox(height: 14),
+          CardList(
+            rows: [
+              CardRow(
+                leading: IconTile.at(1, Icons.directions_bus_outlined),
+                title: l10n.fleet,
+                subtitle: l10n.fleetBody,
+                onTap: () => context.push('/fleet'),
+              ),
+            ],
+          ),
+        ],
         _LatestNotice(onSeeAll: onOpenNotices),
       ],
     );

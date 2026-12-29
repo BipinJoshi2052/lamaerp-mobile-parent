@@ -1091,21 +1091,6 @@ class AppLocalizationsNe extends AppLocalizations {
   String get busStopped => 'रोकिएको';
 
   @override
-  String busSeenMinutes(String count) {
-    return '$count मिनेटअघि देखिएको';
-  }
-
-  @override
-  String busSeenHours(String count) {
-    return '$count घण्टाअघि देखिएको';
-  }
-
-  @override
-  String busSeenOn(String date) {
-    return '$date मा देखिएको';
-  }
-
-  @override
   String metres(String count) {
     return '$count मिटर';
   }
@@ -1614,4 +1599,72 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get leaveNoteRequired =>
       'कृपया टिप्पणी लेख्नुहोस्, ताकि शिक्षकले कारण बुझून्।';
+
+  @override
+  String lastSeenAt(String when) {
+    return 'अन्तिम पटक देखिएको: $when';
+  }
+
+  @override
+  String get schoolOnMap => 'विद्यालय';
+
+  @override
+  String vehiclesHere(String count) {
+    return 'यहाँ $count सवारी';
+  }
+
+  @override
+  String get fleet => 'विद्यालयका सवारी साधन';
+
+  @override
+  String get fleetBody => 'हरेक सवारी अहिले कहाँ छ';
+
+  @override
+  String get vehicleMoving => 'चल्दै';
+
+  @override
+  String get vehicleIdle => 'रोकिएको';
+
+  @override
+  String get vehicleOffline => 'सम्पर्कमा छैन';
+
+  @override
+  String get noVehicles => 'विद्यालयले अझै कुनै सक्रिय सवारी थपेको छैन।';
+
+  @override
+  String get loadFleetFailed => 'सवारी साधन खोल्न सकिएन।';
+
+  @override
+  String get fleetNotAllowed =>
+      'सवारी हेर्ने अनुमति भएका कर्मचारीले मात्र यो पृष्ठ खोल्न सक्छन्।';
+
+  @override
+  String get fleetNoTracking =>
+      'यस विद्यालयमा लाइभ ट्र्याकिङ अझै मिलाइएको छैन।';
+
+  @override
+  String get vehicleSpeed => 'गति';
+
+  @override
+  String get vehiclePlate => 'नम्बर प्लेट';
+
+  @override
+  String kmPerHour(String speed) {
+    return '$speed कि.मी./घण्टा';
+  }
+
+  @override
+  String get lastSeen => 'अन्तिम पटक देखिएको';
+
+  @override
+  String get closeDetails => 'बन्द गर्नुहोस्';
+
+  @override
+  String get followVehicle => 'नक्सामा देखाउनुहोस्';
+
+  @override
+  String get hideList => 'ठूलो नक्सा';
+
+  @override
+  String get showList => 'सूची देखाउनुहोस्';
 }

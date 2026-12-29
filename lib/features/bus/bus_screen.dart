@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +6,10 @@ import 'package:latlong2/latlong.dart';
 import '../../core/dates/app_dates.dart';
 import '../../core/location/my_location.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/vehicles/keeps_asking.dart';
+import '../../core/vehicles/place.dart';
+import '../../core/vehicles/vehicle_map.dart';
+import '../../core/vehicles/vehicle_sprite.dart';
 import '../../core/widgets/brand_widgets.dart';
 import '../../core/widgets/error_retry.dart';
 import '../../core/widgets/page_frame.dart';
@@ -21,11 +23,9 @@ import 'bus_data.dart';
 /// "Moving, 32 km/h", or why there is no such answer.
 String busStatus(AppLocalizations l10n, AppDates dates, StudentBus info, Bus bus, DateTime now) {
   if (!info.trackingConfigured || !bus.hasTracker) return l10n.busNoTracker;
-  final minutes = bus.minutesOld(now);
   if (bus.isLive(now)) return bus.isMoving ? l10n.busMoving(dates.digits(bus.speedKmh!.round())) : l10n.busStopped;
-  if (bus.place == null || minutes == null) return l10n.busNoLocation;
-  if (minutes < 60) return l10n.busSeenMinutes(dates.digits(minutes));
-  return minutes < 60 * 24 ? l10n.busSeenHours(dates.digits(minutes ~/ 60)) : l10n.busSeenOn(dates.short(bus.seenAt!));
+  final seen = bus.seenAt;
+  return bus.place == null || seen == null ? l10n.busNoLocation : l10n.lastSeenAt(dates.withTime(seen));
 }
 
 /// "About 2.1 km from Chabahil", while the position is live and the stop is on the map.
@@ -46,52 +46,34 @@ class BusScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final all = ref.watch(isShowingAllProvider);
-    return _KeepsAsking(
-      child: ChildrenPage(
-        title: context.l10n.schoolBus,
-        onRefresh: () => ref.invalidate(studentBusProvider),
-        builder: (children) => [
-          for (final child in children)
-            if (all)
-              Padding(padding: const EdgeInsets.only(bottom: 14), child: _ChildLine(child: child))
-            else
-              _ChildBus(child: child),
-        ],
-      ),
+    return ChildrenPage(
+      title: context.l10n.schoolBus,
+      onRefresh: () => ref.invalidate(studentBusProvider),
+      builder: (children) => [
+        for (final child in children)
+          if (all)
+            Padding(padding: const EdgeInsets.only(bottom: 14), child: _Asking(child: child, page: _ChildLine(child: child)))
+          else
+            _Asking(child: child, page: _ChildBus(child: child)),
+      ],
     );
   }
 }
 
-/// Asks where the bus is every few seconds, but only while [child] is the page on screen.
-class _KeepsAsking extends ConsumerStatefulWidget {
-  final Widget child;
-  const _KeepsAsking({required this.child});
+/// Keeps asking where [child]'s bus is while [page] is on screen.
+class _Asking extends ConsumerWidget {
+  final GuardianStudent child;
+  final Widget page;
+  const _Asking({required this.child, required this.page});
 
   @override
-  ConsumerState<_KeepsAsking> createState() => _KeepsAskingState();
+  Widget build(BuildContext context, WidgetRef ref) =>
+      KeepsAsking(ask: () => _ask(ref, child.studentUserId), child: page);
 }
 
-class _KeepsAskingState extends ConsumerState<_KeepsAsking> {
-  late final Timer _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 15), (_) {
-      final state = WidgetsBinding.instance.lifecycleState;
-      final inFront = state == null || state == AppLifecycleState.resumed;
-      if (mounted && inFront && (ModalRoute.of(context)?.isCurrent ?? true)) ref.invalidate(studentBusProvider);
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
+/// Asks again where this student's bus is, unless the last answer is still on its way.
+void _ask(WidgetRef ref, String studentUserId) {
+  if (!ref.read(studentBusProvider(studentUserId)).isLoading) ref.invalidate(studentBusProvider(studentUserId));
 }
 
 /// The map on the whole screen, with how the bus is doing underneath.
@@ -109,7 +91,8 @@ class _BusMapPage extends ConsumerWidget {
     final now = DateTime.now();
     final info = ref.watch(studentBusProvider(studentUserId)).maybeWhen(skipError: true, data: (d) => d, orElse: () => null);
     final onMap = [...?info?.buses.where((b) => b.place != null)];
-    return _KeepsAsking(
+    return KeepsAsking(
+      ask: () => _ask(ref, studentUserId),
       child: Scaffold(
         body: Column(
           children: [
@@ -284,12 +267,7 @@ class _BusCard extends ConsumerWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 46,
-            height: 46,
-            decoration: BoxDecoration(color: live ? AppColors.successBg : AppColors.tileGray, borderRadius: BorderRadius.circular(14)),
-            child: Icon(Icons.directions_bus_rounded, color: live ? AppColors.success : AppColors.textSecondary),
-          ),
+          VehiclePicture(type: bus.type, colour: bus.colour, size: 64, faded: !live && bus.place != null),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -339,17 +317,9 @@ class _BusMap extends ConsumerStatefulWidget {
 }
 
 class _BusMapState extends ConsumerState<_BusMap> {
-  final _map = MapController();
+  final _map = GlobalKey<VehicleMapState>();
   late LatLng? _me = widget.me;
   bool _looking = false;
-
-  static LatLng _point(Place p) => LatLng(p.latitude, p.longitude);
-
-  @override
-  void dispose() {
-    _map.dispose();
-    super.dispose();
-  }
 
   /// Which button last brought everything into view. Tapping it again goes close to just that one,
   /// which helps when the parent and the bus are far apart.
@@ -357,24 +327,21 @@ class _BusMapState extends ConsumerState<_BusMap> {
 
   void _show(_Focus focus) {
     final me = _me;
-    final buses = [for (final bus in widget.buses) _point(bus.place!)];
+    final buses = [for (final bus in widget.buses) bus.place!.point];
     final close = me != null && _shown == focus;
     _shown = close ? null : focus;
-    _fit(switch ((close, focus)) {
+    final places = switch ((close, focus)) {
       (true, _Focus.me) => [me!],
       (true, _Focus.bus) => buses,
       _ => [...buses, ?me],
-    });
-  }
-
-  void _fit(List<LatLng> places) {
-    final bounds = LatLngBounds.fromPoints(places);
-    // Almost the same spot: there is nothing to fit.
-    if (const Distance().distance(bounds.southWest, bounds.northEast) < 100) {
-      _map.move(places.first, 16);
+    };
+    final map = _map.currentState;
+    map?.fit(places);
+    if (close && focus == _Focus.me) {
+      map?.stopFollowing();
     } else {
-      // More room on the right, so nothing ends up under the buttons.
-      _map.fitCamera(CameraFit.coordinates(coordinates: places, padding: const EdgeInsets.fromLTRB(40, 48, 76, 48), maxZoom: 16));
+      // With more than the bus in view, it only has to stay on the map.
+      map?.follow(widget.buses.first.id, within: places.length > 1 ? 0.42 : 0.2);
     }
   }
 
@@ -402,76 +369,43 @@ class _BusMapState extends ConsumerState<_BusMap> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final stop = widget.stop, me = _me;
+    final now = DateTime.now();
     final first = widget.buses.first.place!;
-    // Both in view at first, unless they are so close together that there is nothing to fit.
-    final fitBoth = stop != null && metresBetween(first, stop) > 100;
     final openFull = widget.onFullScreen;
     final map = Stack(
       children: [
-        FlutterMap(
-          mapController: _map,
-          options: MapOptions(
-            initialCenter: _point(first),
-            initialZoom: 15,
-            initialCameraFit: fitBoth
-                ? CameraFit.coordinates(coordinates: [_point(first), _point(stop)], padding: const EdgeInsets.all(56), maxZoom: 16)
-                : null,
-            maxZoom: 18,
-            interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
-          ),
-          children: [
-            if (ref.watch(mapPicturesProvider))
-              TileLayer(
-                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'np.com.softwaresharktech.lamaerp_mobile_parent',
-                maxNativeZoom: 19,
+        VehicleMap(
+          key: _map,
+          vehicles: [for (final bus in widget.buses) ?bus.onMap(now)],
+          startWith: [first.point, ?stop?.point],
+          followFirst: widget.buses.first.id,
+          markers: [
+            if (stop != null)
+              Marker(
+                point: stop.point,
+                width: 40,
+                height: 40,
+                alignment: Alignment.topCenter,
+                child: Icon(Icons.location_on, size: 40, color: const Color(0xFFD61F26), semanticLabel: l10n.busStop),
               ),
-            MarkerLayer(
-              markers: [
-                if (stop != null)
-                  Marker(
-                    point: _point(stop),
-                    width: 40,
-                    height: 40,
-                    alignment: Alignment.topCenter,
-                    child: Icon(Icons.location_on, size: 40, color: const Color(0xFFD61F26), semanticLabel: l10n.busStop),
-                  ),
-                if (me != null)
-                  Marker(
-                    point: me,
-                    width: 24,
-                    height: 24,
-                    child: Semantics(
-                      container: true,
-                      label: l10n.youAreHere,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: const Color(0xFF1A73E8),
-                          border: Border.all(color: Colors.white, width: 3),
-                          boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 6)],
-                        ),
-                      ),
+            if (me != null)
+              Marker(
+                point: me,
+                width: 24,
+                height: 24,
+                child: Semantics(
+                  container: true,
+                  label: l10n.youAreHere,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: const Color(0xFF1A73E8),
+                      border: Border.all(color: Colors.white, width: 3),
+                      boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 6)],
                     ),
                   ),
-                for (final bus in widget.buses)
-                  Marker(
-                    point: _point(bus.place!),
-                    width: 46,
-                    height: 46,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: bus.isLive(DateTime.now()) ? AppColors.accent : Colors.grey,
-                        border: Border.all(color: Colors.white, width: 3),
-                      ),
-                      child: Icon(Icons.directions_bus_rounded, size: 24, color: AppColors.onAccent, semanticLabel: bus.name),
-                    ),
-                  ),
-              ],
-            ),
-            // OpenStreetMap asks for this wherever its map is shown.
-            const SimpleAttributionWidget(source: Text('OpenStreetMap contributors', style: TextStyle(fontSize: 12))),
+                ),
+              ),
           ],
         ),
         Positioned(
