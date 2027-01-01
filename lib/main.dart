@@ -29,9 +29,8 @@ Future<void> startApp({List<Override> overrides = const []}) async {
   LicenseRegistry.addLicense(_fontLicences);
 
   // Needs android/app/google-services.json + ios/Runner/GoogleService-Info.plist in place (see
-  // FinalLamaErp's documentation/mobile-parent-app/push-notifications-setup.md) — missing the
-  // iOS plist throws here; missing the Android json instead fails the Gradle build itself,
-  // before this ever runs.
+  // FinalLamaErp's documentation/mobile-parent-app/push-notifications-setup.md). Without them this
+  // throws, and the app works without notifications.
   try {
     await Firebase.initializeApp();
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
@@ -64,6 +63,11 @@ class _LamaSchoolAppState extends ConsumerState<LamaSchoolApp> with WidgetsBindi
     WidgetsBinding.instance.addObserver(this);
     AppColors.isDark = _shouldBeDark(ref.read(lookProvider));
     ref.listenManual(lookProvider, (_, _) => _updateLook());
+    PushService.onArrived = () {
+      if (!mounted) return;
+      ref.invalidate(unreadCountProvider);
+      ref.invalidate(notificationsPageProvider);
+    };
   }
 
   static bool _shouldBeDark(LookPref look) => switch (look) {
@@ -94,6 +98,7 @@ class _LamaSchoolAppState extends ConsumerState<LamaSchoolApp> with WidgetsBindi
 
   @override
   void dispose() {
+    PushService.onArrived = null;
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }

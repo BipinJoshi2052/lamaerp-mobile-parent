@@ -11,7 +11,9 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../config/app_kind.dart';
 import '../network/api_client.dart';
+import '../storage/secure_storage.dart';
 
 /// Top-level FCM background handler — required by firebase_messaging to run in its own
 /// background isolate, so it can't be a class method. Registered once in `main()` before
@@ -27,9 +29,7 @@ import '../network/api_client.dart';
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
-  if (Platform.isAndroid) {
-    await PushService.showLocalNotification(message.data);
-  }
+  if (Platform.isAndroid) await PushService.showIfMine(message.data);
 }
 
 /// Owns the device's FCM token and incoming-notification routing for the Flutter app — the
@@ -52,6 +52,13 @@ class PushService {
     description: 'LamaERP notifications',
     importance: Importance.high,
   );
+
+  /// Called when a notification arrives while the app is open.
+  static void Function()? onArrived;
+
+  /// A tap that opened the app from closed, kept until the person is signed in and there are pages to
+  /// open.
+  static Map<String, dynamic>? _waitingTap;
 
   bool _wired = false;
   String? _lastRegisteredToken;
@@ -77,6 +84,21 @@ class PushService {
     if (launchDetails?.didNotificationLaunchApp == true) {
       _handleTapPayload(launchDetails!.notificationResponse?.payload);
     }
+  }
+
+  /// Whether a notification is meant for the signed-in user. Signing out without internet can't tell
+  /// the server to stop, and the next person on this phone shouldn't see someone else's.
+  static bool isFor(Map<String, dynamic> data, String? signedInUserId) {
+    if (signedInUserId == null || signedInUserId.isEmpty) return false;
+    final recipient = (data['userId'] as String?)?.trim() ?? '';
+    return recipient.isEmpty || recipient.toLowerCase() == signedInUserId.toLowerCase();
+  }
+
+  static Future<bool> showIfMine(Map<String, dynamic> data) async {
+    final user = await SecureStorage.user;
+    if (!isFor(data, user?['userId']?.toString())) return false;
+    await showLocalNotification(data);
+    return true;
   }
 
   /// Builds and shows the tray notification ourselves (Android: always, since the backend sends
@@ -127,7 +149,10 @@ class PushService {
   // a tap opens the inbox, with Home underneath for the back button.
   static void _route(Map<String, dynamic> data) {
     final ctx = navigatorKey.currentContext;
-    if (ctx == null) return;
+    if (ctx == null) {
+      _waitingTap = data;
+      return;
+    }
     final router = GoRouter.of(ctx);
     router.go('/home');
     router.push('/notifications');
@@ -138,16 +163,19 @@ class PushService {
   /// resume — so a user who denied the prompt and later enabled notifications from OS Settings
   /// gets picked up without reinstalling.
   Future<void> start() async {
+    final tap = _waitingTap;
+    if (tap != null) {
+      _waitingTap = null;
+      _route(tap);
+    }
     try {
       await _ensureDeviceId();
 
-      final settings = await FirebaseMessaging.instance.requestPermission(
+      await FirebaseMessaging.instance.requestPermission(
         alert: true,
         badge: true,
         sound: true,
       );
-      final allowed = settings.authorizationStatus == AuthorizationStatus.authorized ||
-          settings.authorizationStatus == AuthorizationStatus.provisional;
 
       if (!_wired) {
         _wired = true;
@@ -161,7 +189,9 @@ class PushService {
           sound: false,
         );
 
-        FirebaseMessaging.onMessage.listen((msg) => showLocalNotification(msg.data));
+        FirebaseMessaging.onMessage.listen((msg) async {
+          if (await showIfMine(msg.data)) onArrived?.call();
+        });
         // Fires when a BACKGROUND/killed-state tap reopens the app via an OS-rendered
         // notification — i.e. iOS (Android taps go through flutter_local_notifications instead,
         // since Android's tray entry is one we built ourselves).
@@ -181,9 +211,7 @@ class PushService {
         await Future.delayed(const Duration(milliseconds: 1500));
       }
 
-      if (token != null && token.isNotEmpty) {
-        await _register(token, notificationsEnabled: allowed);
-      }
+      if (token != null && token.isNotEmpty) await _register(token);
     } catch (_) {
       // Best-effort — a missed token is picked up later via onTokenRefresh or the next resume.
     }
@@ -205,7 +233,9 @@ class PushService {
 
   void forgetRegistration() => _lastRegisteredToken = null;
 
-  Future<void> _register(String token, {bool? notificationsEnabled}) async {
+  /// Registers even when notifications are blocked on the phone. The server keeps the on/off value of
+  /// the first registration, so saying "off" here would keep them off after the person allows them.
+  Future<void> _register(String token) async {
     if (token == _lastRegisteredToken) return;
 
     final platform = Platform.isAndroid ? 'Android' : (Platform.isIOS ? 'Ios' : 'MauiWebview');
@@ -219,7 +249,6 @@ class PushService {
       'DeviceId': _deviceId,
       'DeviceName': deviceName,
       'AppVersion': appVersion,
-      if (notificationsEnabled != null) 'NotificationsEnabled': notificationsEnabled,
     });
     // Only remember it once the backend has it, so a failed attempt is retried on next resume.
     if (result.ok) _lastRegisteredToken = token;
@@ -235,7 +264,7 @@ class PushService {
 
     final cached = await _secureStorage.read(key: _deviceIdKey);
     if (cached != null && cached.isNotEmpty) {
-      _deviceId = cached;
+      _deviceId = _forThisApp(cached);
       return;
     }
 
@@ -253,13 +282,17 @@ class PushService {
     id ??= DateTime.now().microsecondsSinceEpoch.toRadixString(16) +
         (1000 + DateTime.now().millisecond).toRadixString(16);
 
-    _deviceId = id;
+    _deviceId = _forThisApp(id);
     try {
       await _secureStorage.write(key: _deviceIdKey, value: id);
     } catch (_) {
       // best-effort — worst case a fresh id is minted again next launch.
     }
   }
+
+  /// The server keeps one registration per person and device. A teacher who is also a parent can have
+  /// both apps on one phone, so each app needs an id of its own.
+  static String _forThisApp(String id) => AppInfo.isStaff ? '$id-staff' : id;
 
   Future<String?> _deviceName() async {
     try {

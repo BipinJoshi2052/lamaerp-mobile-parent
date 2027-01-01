@@ -2,12 +2,27 @@ plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
-    // Requires android/app/google-services.json — see FinalLamaErp's
-    // documentation/mobile-parent-app/push-notifications-setup.md.
-    // TEMP: disabled for a local test build on a machine with no google-services.json —
-    // re-enable before any real build. Firebase.initializeApp() in main.dart is already
-    // try/catch-wrapped, so the app runs fine without it, just with push notifications disabled.
-    // id("com.google.gms.google-services")
+}
+
+// Notifications need android/app/google-services.json, which isn't in git: see FinalLamaErp's
+// documentation/mobile-parent-app/push-notifications-setup.md. Without the file the app still builds
+// and runs, with no notifications.
+val firebaseFile = file("google-services.json")
+if (firebaseFile.exists()) {
+    apply(plugin = "com.google.gms.google-services")
+    // The plugin stops the build when the file doesn't list the app being built. An app that hasn't
+    // been added in Firebase yet is built without notifications instead.
+    val listed = firebaseFile.readText()
+    val apps = mapOf(
+        "Parent" to "np.com.softwaresharktech.lamaerp_mobile_parent",
+        "Staff" to "np.com.softwaresharktech.lamaerp_staff",
+    )
+    for ((flavor, id) in apps) {
+        if ("\"$id\"" in listed) continue
+        logger.warn("google-services.json doesn't list $id: this app is built without notifications.")
+        tasks.matching { it.name.startsWith("process$flavor") && it.name.endsWith("GoogleServices") }
+            .configureEach { enabled = false }
+    }
 }
 
 android {

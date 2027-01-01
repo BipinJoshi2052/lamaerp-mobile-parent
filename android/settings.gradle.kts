@@ -24,7 +24,7 @@ plugins {
     // Processes android/app/google-services.json (see FinalLamaErp's
     // documentation/mobile-parent-app/push-notifications-setup.md) into the Firebase config the
     // firebase_core/firebase_messaging plugins read at runtime.
-    id("com.google.gms.google-services") version "4.4.2" apply false
+    id("com.google.gms.google-services") version "4.6.0" apply false
 }
 
 include(":app")

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lamaerp_mobile_parent/core/push/push_service.dart';
 import 'package:lamaerp_mobile_parent/features/notifications/app_notification.dart';
 
 void main() {
@@ -16,6 +17,13 @@ void main() {
     expect(item.id, 'n1');
     expect(item.isNotice, isTrue);
     expect(item.isRead, isFalse);
+  });
+
+  test("doesn't show a notification that is for someone else", () {
+    expect(PushService.isFor({'userId': 'AB-1'}, 'ab-1'), isTrue);
+    expect(PushService.isFor({'userId': 'ab-2'}, 'ab-1'), isFalse);
+    expect(PushService.isFor({'userId': 'ab-1'}, null), isFalse);
+    expect(PushService.isFor({}, 'ab-1'), isTrue);
   });
 
   test('reads the files attached to a notice', () {
