@@ -416,7 +416,7 @@ class _FakeApi extends ApiClient {
       Map<String, Object?> item(String id, String title, int due, {bool done = false, String? grade}) => {
             'homeworkId': id, 'homeworkTitle': title, 'subjectName': 'Social Studies', 'dueDate': _day(due),
             'submittedAt': done ? _day(due) : null, 'grade': grade, 'description': 'Read chapter four, then answer every question.',
-            'remarks': grade == null ? null : 'Neat work', 'studentComments': done ? 'Finished' : null,
+            'remarks': grade == null ? null : '{"comments": [{"date": "2026-12-20", "text": "Neat work", "teacherName": "Sita Rai"}]}', 'studentComments': done ? 'Finished' : null,
           };
       return [
         item('h1', 'Draw the map of Nepal and mark all seven provinces', 1),

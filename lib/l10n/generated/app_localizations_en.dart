@@ -833,6 +833,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get waitingToBeChecked => 'Waiting to be checked';
 
   @override
+  String goToPage(String page) {
+    return 'Go to $page';
+  }
+
+  @override
   String get homeworkGone => 'This homework is no longer in the list.';
 
   @override

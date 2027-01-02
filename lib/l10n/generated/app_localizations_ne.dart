@@ -832,6 +832,11 @@ class AppLocalizationsNe extends AppLocalizations {
   String get waitingToBeChecked => 'जाँच्न बाँकी';
 
   @override
+  String goToPage(String page) {
+    return '$page हेर्नुहोस्';
+  }
+
+  @override
   String get homeworkGone => 'यो गृहकार्य अब सूचीमा छैन।';
 
   @override

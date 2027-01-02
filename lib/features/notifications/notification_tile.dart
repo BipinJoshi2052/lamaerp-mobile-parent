@@ -2,14 +2,18 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/dates/app_dates.dart';
 import '../../core/files/attachments.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/brand_widgets.dart';
 import '../../l10n/l10n.dart';
+import '../home/application/home_providers.dart';
+import '../home/data/guardian_student.dart';
 import 'app_notification.dart';
 import 'notification_providers.dart';
+import 'notification_target.dart';
 
 /// One notification. Tapping it opens the full text and marks it read.
 class NotificationTile extends ConsumerWidget {
@@ -84,6 +88,7 @@ class NotificationTile extends ConsumerWidget {
 
   void _open(BuildContext context, AppDates dates) {
     final picture = item.files.where((f) => f.isImage).firstOrNull;
+    final target = NotificationTarget.of(item);
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -110,12 +115,30 @@ class NotificationTile extends ConsumerWidget {
                 if (item.body.isNotEmpty) SelectableText(item.body, style: const TextStyle(height: 1.5)),
                 for (final file in item.files)
                   if (!identical(file, picture)) FileTile(file: file),
+                if (target != null) ...[
+                  const SizedBox(height: 20),
+                  FilledButton.icon(
+                    onPressed: () => _goTo(context, target),
+                    icon: const Icon(Icons.arrow_forward_rounded),
+                    label: Text(context.l10n.goToPage(target.name(context.l10n))),
+                  ),
+                ],
               ],
             ),
           ),
         ),
       ),
     );
+  }
+
+  /// Closes the notification and opens the page it is about.
+  static void _goTo(BuildContext sheet, NotificationTarget target) {
+    final container = ProviderScope.containerOf(sheet, listen: false);
+    final router = GoRouter.of(sheet);
+    final children = container.read(myChildrenProvider).valueOrNull ?? const <GuardianStudent>[];
+    target.refresh(container);
+    Navigator.of(sheet).pop();
+    router.push(target.route(children));
   }
 
   static (IconData, Color, Color) _look(AppNotification n) {

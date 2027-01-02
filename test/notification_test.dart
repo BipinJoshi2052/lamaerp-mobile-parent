@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lamaerp_mobile_parent/core/push/push_service.dart';
+import 'package:lamaerp_mobile_parent/features/home/data/guardian_student.dart';
 import 'package:lamaerp_mobile_parent/features/notifications/app_notification.dart';
+import 'package:lamaerp_mobile_parent/features/notifications/notification_target.dart';
 
 void main() {
   Map<String, Object?> page(int page, int total) => {
@@ -17,6 +19,31 @@ void main() {
     expect(item.id, 'n1');
     expect(item.isNotice, isTrue);
     expect(item.isRead, isFalse);
+  });
+
+  test('opens the page in the app that the website would open', () {
+    final one = [GuardianStudent.fromJson({'studentId': 's1', 'studentUserId': 'u1', 'studentName': 'Aarav', 'classId': 'c1'})];
+    final two = [...one, ...one];
+    String? page(String? link, {String? type, String category = 'General', List<GuardianStudent>? children}) =>
+        NotificationTarget.of(AppNotification.fromJson({
+          'notificationId': 'n1',
+          'createdAtUtc': '2026-12-24T10:00:00Z',
+          'category': category,
+          'entityType': type,
+          'deepLink': link,
+        }))?.route(children ?? one);
+
+    expect(page('/portal/homework/h1', type: 'homework_assigned'), '/homework/u1/h1');
+    expect(page('/portal/homework/h1', children: two), '/homework');
+    expect(page('/portal/homework/h1', children: []), '/homework');
+    expect(page('/portal/exams?report=e1'), '/report-card/u1/e1');
+    expect(page('/portal/exams?report=e1', children: two), '/exams');
+    expect(page('/portal/exams?schedule=e1'), '/exams');
+    expect(page('/portal/exams?admit=e1'), '/exams');
+    expect(page('/portal/newsfeed', type: 'student_absent_notification'), '/attendance');
+    expect(page(null, category: 'FeeReminder'), '/fees');
+    expect(page(null), isNull);
+    expect(page('/portal/crm/pipeline'), isNull);
   });
 
   test("doesn't show a notification that is for someone else", () {

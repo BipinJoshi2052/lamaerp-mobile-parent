@@ -6,6 +6,12 @@ import '../../core/files/attachments.dart';
 class AppNotification {
   final String id; // the notification's own id, which is what /read expects
   final String category, title, body;
+
+  /// What raised it, such as "homework_assigned". Empty for one the school wrote by hand.
+  final String type;
+
+  /// The page it is about, as an address on the school's website: "/portal/homework/{id}".
+  final String? link;
   final bool isRead, isNotice;
 
   /// Sent to this person alone, rather than to a class, a group or the whole school.
@@ -18,6 +24,8 @@ class AppNotification {
     required this.category,
     required this.title,
     required this.body,
+    this.type = '',
+    this.link,
     required this.isRead,
     required this.isNotice,
     required this.isPersonal,
@@ -30,6 +38,8 @@ class AppNotification {
         category: json['category'] as String? ?? 'General',
         title: json['title'] as String? ?? '',
         body: json['body'] as String? ?? '',
+        type: json['entityType'] as String? ?? '',
+        link: json['deepLink'] as String?,
         isRead: json['isRead'] as bool? ?? false,
         isNotice: json['isNotice'] as bool? ?? false,
         isPersonal: json['dispatchType'] == 'Personal',

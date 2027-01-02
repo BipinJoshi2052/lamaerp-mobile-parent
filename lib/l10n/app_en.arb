@@ -439,6 +439,14 @@
   "noHomeworkToDo": "No homework to do.",
   "noHomeworkHandedIn": "Nothing handed in yet.",
   "waitingToBeChecked": "Waiting to be checked",
+  "goToPage": "Go to {page}",
+  "@goToPage": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
   "homeworkGone": "This homework is no longer in the list.",
   "fromTheTeacher": "From the teacher",
   "handedInOn": "Handed in {date}",

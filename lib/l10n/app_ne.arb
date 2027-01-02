@@ -252,6 +252,7 @@
   "noHomeworkToDo": "गर्न बाँकी गृहकार्य छैन।",
   "noHomeworkHandedIn": "अझै केही बुझाएको छैन।",
   "waitingToBeChecked": "जाँच्न बाँकी",
+  "goToPage": "{page} हेर्नुहोस्",
   "homeworkGone": "यो गृहकार्य अब सूचीमा छैन।",
   "fromTheTeacher": "शिक्षकबाट",
   "handedInOn": "{date} मा बुझाएको",

@@ -30,7 +30,10 @@ class HomeworkDetailScreen extends ConsumerWidget {
       title: item?.subjectName ?? l10n.homework,
       onRefresh: () async => ref.invalidate(homeworkListProvider(studentUserId)),
       children: async.when(
-        data: (_) => item == null ? [EmptyNote(l10n.homeworkGone)] : _content(context, ref, item),
+        data: (_) => item != null
+            ? _content(context, ref, item)
+            // Opened from a notification, the list may still be the one from before this homework.
+            : [if (async.isLoading) const LoadingBlock() else EmptyNote(l10n.homeworkGone)],
         loading: () => const [LoadingBlock()],
         error: (e, st) => [
           ErrorRetry(
@@ -93,7 +96,15 @@ class HomeworkDetailScreen extends ConsumerWidget {
             children: [
               if (item.grade != null)
                 Text(l10n.grade(item.grade!), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: AppColors.success)),
-              if (item.remarks != null) Text(item.remarks!, style: const TextStyle(height: 1.45)),
+              for (final (i, remark) in item.remarks.indexed) ...[
+                if (i > 0 || item.grade != null) const SizedBox(height: 10),
+                Text(remark.text, style: const TextStyle(height: 1.45)),
+                if (remark.teacherName != null || remark.date != null)
+                  Text(
+                    [?remark.teacherName, if (remark.date case final date?) dates.short(date)].join(', '),
+                    style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+                  ),
+              ],
             ],
           ),
         ),

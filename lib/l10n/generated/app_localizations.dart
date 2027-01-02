@@ -1607,6 +1607,12 @@ abstract class AppLocalizations {
   /// **'Waiting to be checked'**
   String get waitingToBeChecked;
 
+  /// No description provided for @goToPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to {page}'**
+  String goToPage(String page);
+
   /// No description provided for @homeworkGone.
   ///
   /// In en, this message translates to:
